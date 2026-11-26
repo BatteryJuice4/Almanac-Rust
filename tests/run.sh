@@ -6,6 +6,7 @@
 #      device loader's checks (the OS's test_native_bin)
 #   3. Tally built for the simulator runs tests/tally.txt in both themes, checked against
 #      the OS's pictures of the Lua Tally
+#   4. Hedgerow (the maze game) plays a scripted game without a panic
 # The simulator comes from PDA_SIM_BUILD (an OS repo's build-sim folder), or is built from
 # os/ into target/os-sim (needs SDL2 and libpng; the OS's driver submodules are fetched).
 set -e
@@ -45,4 +46,15 @@ for theme in mono color; do
         || { cat "$out/sim-$theme.log"; echo "tests: tally ($theme) FAILED"; exit 1; }
     echo "tests: tally ($theme) ok"
 done
+# Hedgerow, the maze game: a scripted game must run without a panic.
+mkdir -p "$out/pkg/hedgerow.pda"
+"$pda" build --sim --manifest-path examples/hedgerow.pda/Cargo.toml --out "$out/pkg/hedgerow.pda" >/dev/null
+cp examples/hedgerow.pda/manifest.json examples/hedgerow.pda/icon.pbm "$out/pkg/hedgerow.pda/"
+sed -e "s#@PKG@#$out/pkg/hedgerow.pda#" -e "s#@OUT@#$out#" tests/hedgerow.txt > "$out/hedgerow.txt"
+"$sim/pda-sim" --headless --script "$out/hedgerow.txt" --data-dir "$out/sim-data-hedgerow" \
+    --clean-data > "$out/sim-hedgerow.log" 2>&1 || { cat "$out/sim-hedgerow.log"; echo "tests: hedgerow FAILED"; exit 1; }
+if grep -q "panic\|App Error\|native:.*\(error\|fail\)" "$out/sim-hedgerow.log"; then
+    cat "$out/sim-hedgerow.log"; echo "tests: hedgerow FAILED"; exit 1
+fi
+echo "tests: hedgerow ok"
 echo "tests: all passed"

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["pda-sys", "pda", "cargo-pda", "examples/tally.pda"]
+members = ["pda-sys", "pda", "cargo-pda", "examples/tally.pda", "examples/hedgerow.pda"]
 
 [workspace.package]
 version = "0.1.0"

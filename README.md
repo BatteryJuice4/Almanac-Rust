@@ -11,6 +11,7 @@ as C and Lua apps (the OS repo's `sdk/include/pda.h`).
 | `pda` | The safe API: `App` trait and `pda::app!`, drawing, controls, menus, alerts, files, time |
 | `cargo-pda` | `cargo pda build` (app.so and app.bin) and `cargo pda new` |
 | `examples/tally.pda` | Tally, the SDK tutorial's app, in Rust |
+| `examples/hedgerow.pda` | Hedgerow, an original maze-chase game: a hedgehog, berries, foxes and acorns; the direction buttons steer |
 
 The OS repo is the submodule `os/` (pda.h, the linker script, the simulator, the tests'
 pictures).

@@ -1,0 +1,26 @@
+# Hedgerow (examples/hedgerow.pda): a scripted game. The hedgehog runs to the bottom-left
+# acorn and the foxes turn scared; tests/run.sh fails on a panic or a script error, and
+# leaves the screenshots in target/tests.
+copydir @PKG@ /sd/PDA/apps/hedgerow.pda
+usb connect
+usb eject
+wait 100
+app hedgerow
+wait 200
+key left
+wait 1600
+key left
+wait 300
+key down
+wait 1500
+key left
+wait 1000
+key up
+wait 1200
+key left
+wait 600
+screenshot @OUT@/hedgerow-a1.png
+wait 1500
+screenshot @OUT@/hedgerow-a2.png
+wait 4500
+screenshot @OUT@/hedgerow-a3.png
