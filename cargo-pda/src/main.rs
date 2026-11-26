@@ -103,6 +103,7 @@ fn build(args: &[String]) -> Result<(), String> {
             "profile.release.codegen-units=1",
             "profile.release.debug=false",
         ];
+        check_target()?;
         let lib = cargo_lib(&manifest, "staticlib", Some(TARGET), true, &cfg)?;
         let dir = lib.parent().unwrap();
         let ld = dir.join("pda_app.ld");
@@ -220,6 +221,27 @@ fn cargo_lib(
         }
     }
     found.ok_or_else(|| format!("cargo made no {kind} for {}", manifest.display()))
+}
+
+/// The device target's libraries are installed in the toolchain that builds the app.
+fn check_target() -> Result<(), String> {
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    let o = Command::new(&rustc)
+        .args(["--print", "sysroot"])
+        .output()
+        .map_err(|e| format!("rustc: {e}"))?;
+    let sysroot = String::from_utf8_lossy(&o.stdout).trim().to_string();
+    if Path::new(&sysroot)
+        .join("lib/rustlib")
+        .join(TARGET)
+        .exists()
+    {
+        return Ok(());
+    }
+    Err(format!(
+        "the device target is not installed in {sysroot}: rustup target add {TARGET} \
+         (a distribution's Rust has no device target: use rustup's, ~/.cargo/bin first on PATH)"
+    ))
 }
 
 /// rust-lld from the toolchain that builds the app.
