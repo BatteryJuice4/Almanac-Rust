@@ -1,0 +1,10 @@
+[package]
+name = "cargo-pda"
+description = "Builds Almanac apps written in Rust: cargo pda build | new"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+pda-sys = { path = "../pda-sys" }

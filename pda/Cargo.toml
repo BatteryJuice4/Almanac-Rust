@@ -1,0 +1,13 @@
+[package]
+name = "pda"
+description = "Write apps for the Almanac handheld in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+pda-sys = { path = "../pda-sys" }
+
+[lib]
+doctest = false

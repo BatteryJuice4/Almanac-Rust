@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["pda-sys", "pda", "cargo-pda", "examples/tally.pda"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.80"
+
+# Device builds (cargo pda build --device) are always release builds.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = false

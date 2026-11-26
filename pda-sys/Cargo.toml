@@ -1,0 +1,10 @@
+[package]
+name = "pda-sys"
+description = "Raw bindings to the Almanac app API (pda.h, pda_native.h)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+doctest = false

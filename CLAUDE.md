@@ -1,0 +1,35 @@
+# CLAUDE.md — Almanac Rust SDK
+
+Rust apps for the **Almanac** handheld (Phase 10 of the OS roadmap). Its own repository
+(the OS's `docs/decisions.md`, 2026-11-24/26), like Almanac Desktop and Almanac Studio.
+The OS repo is the submodule `os/`, pinned to a commit; its `os/CLAUDE.md` holds the
+project-wide rules (licensing, trademarks, file formats, "ask before changing pda.h").
+
+## Build and test
+
+```sh
+export PATH=$HOME/.cargo/bin:$PATH             # rustup lives in ~/.rustup, ~/.cargo
+cargo build && cargo build -p pda --target thumbv8m.main-none-eabihf
+PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
+```
+
+## Rules
+
+- **Never edit `os/` here.** Change the OS repo, commit, then move the submodule
+  (`git -C os fetch && git -C os checkout <commit>`; local clones need
+  `-c protocol.file.allow=always`).
+- `pda-sys/src/bindings.rs` is generated: after pda.h changes, move `os/` and run
+  `tools/bindgen.sh` (needs bindgen-cli and libclang). New pda.h functions also need a
+  wrapper in the `pda` crate.
+- `cargo-pda/src/pdabin.rs` mirrors the OS's `tools/mkpdabin.py` (app.bin format in
+  `pda_native.h`): change both together; `tests/run.sh` compares their output.
+- The `pda` crate is `#![no_std]` + `alloc`. On the device it provides the panic handler
+  and the global allocator (pda_malloc); on the host (simulator) it links `std` for
+  `catch_unwind` and the system allocator.
+- What the system keeps pointers to (list items, field buffers, bitmaps, gadget/table
+  closures) is owned by `ctl.rs`'s store until the control is removed, the form cleared
+  or the app stopped. Keep that rule for new controls.
+- Tally's screens must match the Lua Tally's pictures (`tests/tally.txt`, refs in
+  `os/tests/ui/ref`).
+- Apps on the device are untested on hardware until a board arrives: say so.
+- Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.

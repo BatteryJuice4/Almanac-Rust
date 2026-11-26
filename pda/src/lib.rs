@@ -1,0 +1,273 @@
+//! Apps for the Almanac handheld in Rust.
+//!
+//! An app is a type implementing [`App`], registered with [`app!`]:
+//!
+//! ```ignore
+//! #![no_std]
+//! use pda::{App, Event};
+//!
+//! struct Hello;
+//!
+//! impl App for Hello {
+//!     fn start() -> Self {
+//!         pda::title("Hello");
+//!         Hello
+//!     }
+//!     fn event(&mut self, e: &Event) {
+//!         if let Event::Redraw = e {
+//!             pda::text(pda::Font::Std, 20, 40, "Hello, world", pda::Color::TEXT);
+//!         }
+//!     }
+//! }
+//!
+//! pda::app!(Hello);
+//! ```
+//!
+//! Everything goes through the system's API (`pda.h`, the same one C and Lua apps use):
+//! drawing ([`gfx`] items, re-exported here), controls ([`ctl`]), menus ([`menu`]), the
+//! app's files ([`fs`]), time ([`time`]) and the rest. Build with `cargo pda build`:
+//! `--sim` makes `app.so` for the simulator, `--device` makes `app.bin` for the device.
+//!
+//! Apps are `#![no_std]` with `alloc` (`Vec`, `String`, `format!`): on the device memory
+//! comes from `pda_malloc` and is all released when the app stops.
+#![no_std]
+
+extern crate alloc;
+#[cfg(not(target_os = "none"))]
+extern crate std;
+
+pub use pda_sys as sys;
+
+mod cstr;
+pub mod ctl;
+pub mod fs;
+mod gfx;
+pub mod menu;
+#[doc(hidden)]
+pub mod rt;
+pub mod time;
+
+pub use gfx::*;
+
+use sys::pda_call;
+
+/// An app: made by `start`, given every event, told to `stop` (save) at the end.
+///
+/// After `start` the system draws the form (title and controls) and sends
+/// [`Event::Redraw`]; draw your own content then, and whenever another `Redraw` comes.
+pub trait App: Sized + 'static {
+    fn start() -> Self;
+    fn event(&mut self, e: &Event);
+    fn stop(&mut self) {}
+}
+
+/// Registers the app type: `pda::app!(MyApp);` once, at the top level of the crate.
+#[macro_export]
+macro_rules! app {
+    ($t:ty) => {
+        #[no_mangle]
+        pub unsafe extern "C" fn pda__entry(
+            api: *const $crate::sys::pda_api_table_t,
+        ) -> *const $crate::sys::pda_app_t {
+            static APP: $crate::sys::pda_app_t = $crate::sys::pda_app_t {
+                api_version: $crate::sys::PDA_API_VERSION,
+                start: Some($crate::rt::start::<$t>),
+                event: Some($crate::rt::event::<$t>),
+                stop: Some($crate::rt::stop::<$t>),
+            };
+            // SAFETY: called once by the system with its table.
+            unsafe { $crate::rt::entry(api, &APP) }
+        }
+    };
+}
+
+/// What happened.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Event {
+    /// The pen touched the app area (x, y in pixels).
+    PenDown {
+        x: i32,
+        y: i32,
+    },
+    PenMove {
+        x: i32,
+        y: i32,
+    },
+    PenUp {
+        x: i32,
+        y: i32,
+    },
+    KeyDown(Key),
+    KeyUp(Key),
+    /// A character was written or typed ('\u{8}' backspace, '\n' return).
+    Char(char),
+    /// A control was used: its id and new value (see [`ctl::Kind`]). For a table, `x` is
+    /// the column tapped.
+    Control {
+        id: u16,
+        value: i32,
+        x: i32,
+    },
+    /// A menu command was chosen.
+    Menu(u16),
+    /// The [`set_timer`] deadline passed.
+    Timer,
+    /// Draw everything (after start, and when the theme changes): the system has drawn
+    /// the form.
+    Redraw,
+    /// An event this version of the crate does not know.
+    Other(u16),
+}
+
+/// The keys an app gets (power, app and Home buttons belong to the system).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Key {
+    Up,
+    Down,
+    Left,
+    Right,
+    /// Only when the app has no menu.
+    Menu,
+    Find,
+    Other(u16),
+}
+
+impl Key {
+    fn from_raw(k: u16) -> Key {
+        match k as u32 {
+            sys::PDA_KEY_UP => Key::Up,
+            sys::PDA_KEY_DOWN => Key::Down,
+            sys::PDA_KEY_LEFT => Key::Left,
+            sys::PDA_KEY_RIGHT => Key::Right,
+            sys::PDA_KEY_MENU => Key::Menu,
+            sys::PDA_KEY_FIND => Key::Find,
+            _ => Key::Other(k),
+        }
+    }
+}
+
+impl Event {
+    /// The event as the system sent it.
+    pub fn from_raw(e: &sys::pda_event_t) -> Event {
+        let (x, y) = (e.x as i32, e.y as i32);
+        match e.type_ as u32 {
+            sys::PDA_EVT_PEN_DOWN => Event::PenDown { x, y },
+            sys::PDA_EVT_PEN_MOVE => Event::PenMove { x, y },
+            sys::PDA_EVT_PEN_UP => Event::PenUp { x, y },
+            sys::PDA_EVT_KEY_DOWN => Event::KeyDown(Key::from_raw(e.key)),
+            sys::PDA_EVT_KEY_UP => Event::KeyUp(Key::from_raw(e.key)),
+            sys::PDA_EVT_CHAR => Event::Char(char::from_u32(e.key as u32).unwrap_or('?')),
+            sys::PDA_EVT_CONTROL => Event::Control {
+                id: e.id,
+                value: e.value as i32,
+                x,
+            },
+            sys::PDA_EVT_MENU => Event::Menu(e.id),
+            sys::PDA_EVT_TIMER => Event::Timer,
+            sys::PDA_EVT_REDRAW => Event::Redraw,
+            t => Event::Other(t as u16),
+        }
+    }
+}
+
+/// What went wrong (pda.h's `PDA_E_*`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Error {
+    /// Storage error.
+    Io,
+    /// No such file.
+    NotFound,
+    Exists,
+    /// Storage full.
+    NoSpace,
+    /// A bad argument (name, id, size).
+    Invalid,
+    /// A fixed limit was reached (controls, menu items, files).
+    Limit,
+    NoMemory,
+    Other(i32),
+}
+
+pub type Result<T> = core::result::Result<T, Error>;
+
+/// A pda.h result: 0 or more is success, negative a `PDA_E_*`.
+pub(crate) fn check(r: i32) -> Result<i32> {
+    if r >= 0 {
+        return Ok(r);
+    }
+    Err(match r {
+        sys::PDA_E_IO => Error::Io,
+        sys::PDA_E_NOENT => Error::NotFound,
+        sys::PDA_E_EXIST => Error::Exists,
+        sys::PDA_E_NOSPC => Error::NoSpace,
+        sys::PDA_E_INVAL => Error::Invalid,
+        sys::PDA_E_LIMIT => Error::Limit,
+        sys::PDA_E_NOMEM => Error::NoMemory,
+        e => Error::Other(e),
+    })
+}
+
+/// The API version and revision of the system the app runs on.
+pub fn api_version() -> (u32, u32) {
+    (pda_call!(api_version()), pda_call!(api_revision()))
+}
+
+/// The kind of alert, which picks its icon.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AlertKind {
+    Info,
+    Confirm,
+    Warning,
+    Error,
+}
+
+/// A modal alert. `buttons` like "OK" or "Delete|Cancel". Returns the button chosen (0 =
+/// leftmost), or `None` if the app is being stopped.
+pub fn alert(kind: AlertKind, title: &str, message: &str, buttons: &str) -> Option<usize> {
+    let k = match kind {
+        AlertKind::Info => sys::PDA_ALERT_INFO,
+        AlertKind::Confirm => sys::PDA_ALERT_CONFIRM,
+        AlertKind::Warning => sys::PDA_ALERT_WARNING,
+        AlertKind::Error => sys::PDA_ALERT_ERROR,
+    };
+    let r = cstr::with3(title, message, buttons, |t, m, b| {
+        pda_call!(alert(k, t, m, b))
+    });
+    usize::try_from(r).ok()
+}
+
+/// A one-shot timer: [`Event::Timer`] arrives after `ms` milliseconds; a new call replaces
+/// the deadline, `None` cancels it. The device sleeps between events: keep timers rare.
+pub fn set_timer(ms: Option<u32>) {
+    let ms = ms.map_or(-1, |m| m.min(i32::MAX as u32) as i32);
+    pda_call!(set_timer(ms))
+}
+
+/// Ends the app and returns to the launcher (after [`App::stop`]).
+pub fn exit() {
+    pda_call!(exit())
+}
+
+/// A line in the debug log (USB serial, the simulator's console, Studio's console).
+pub fn log(msg: &str) {
+    cstr::with(msg, |m| pda_call!(log(m)))
+}
+
+/// [`log`] with `format!` arguments: `pda::log!("count {}", n)`.
+#[macro_export]
+macro_rules! log {
+    ($($t:tt)*) => { $crate::log(&::alloc::format!($($t)*)) };
+}
+
+/// Battery charge 0..=100, or `None` if unknown.
+pub fn battery_percent() -> Option<u8> {
+    u8::try_from(pda_call!(battery_percent())).ok()
+}
+
+/// A tone on the speaker (nothing where there is none).
+pub fn beep(hz: u32, ms: u32) {
+    pda_call!(beep(
+        hz.min(i32::MAX as u32) as i32,
+        ms.min(i32::MAX as u32) as i32
+    ))
+}

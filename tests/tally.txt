@@ -1,0 +1,30 @@
+# themes: both
+# Tally in Rust (examples/tally.pda): the same steps as the OS repo's tests/ui/tally.txt,
+# checked against the same pictures. tests/run.sh puts the built package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/tally-rs.pda
+usb connect
+usb eject
+wait 100
+app tally-rs
+wait 100
+check tally_start_$THEME        # 0 People
+tap 175 190                     # +
+tap 175 190
+tap 175 190
+key up
+key down
+tap 65 190                      # -
+check tally_two_$THEME          # 2
+tap 194 8                       # the popup
+check tally_popup_$THEME
+tap 194 25                      # Laps
+check tally_laps_$THEME
+key menu
+check tally_menu_$THEME
+tap 30 30                       # Options > Reset
+check tally_reset_$THEME        # the confirm alert
+tap 95 221                      # Cancel
+key home
+app tally-rs                       # kept
+wait 100
+check tally_laps_$THEME
