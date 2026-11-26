@@ -31,5 +31,10 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   or the app stopped. Keep that rule for new controls.
 - Tally's screens must match the Lua Tally's pictures (`tests/tally.txt`, refs in
   `os/tests/ui/ref`).
+- The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its
+  `ANCHOR` lines and cuts its screenshots from `tests/ref/` (`docs/images.txt`,
+  `tools/docimages.py`): never draw them by hand. After changing the game, re-run
+  `tests/run.sh` (and `--update-refs` if its look changed: look at every picture), then
+  `tools/docs.sh`, and check the chapters still describe the code.
 - Apps on the device are untested on hardware until a board arrives: say so.
 - Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.

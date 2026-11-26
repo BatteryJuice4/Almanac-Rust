@@ -75,6 +75,14 @@ rust-lld, the OS's `sdk/native/pda_app.ld` and `--emit-relocs`, and turns it int
 address words and Thumb MOVT instructions). `cargo-pda/src/pdabin.rs` mirrors the OS's
 `tools/mkpdabin.py`; the tests check they produce the same bytes.
 
+## Guide: Making a Game in Rust
+
+`docs/` is a step-by-step guide that builds Hedgerow (`examples/hedgerow.pda`): the
+app and its timer, 1-bit pictures, the buttons, the foxes' chasing, drawing only what
+changed, menus, saving, tests and the device. Build it with `tools/docs.sh` (mdBook and
+Pillow) and open `target/docs/index.html`, or `tools/docs.sh serve`. Its code is quoted
+from the game's source and its screenshots are cut from the game's test pictures.
+
 ## Tests
 
 ```sh
@@ -83,7 +91,10 @@ PDA_SIM_BUILD=../Pico-PDA/build-sim tests/run.sh   # or uses an existing build
 ```
 
 Unit tests, then Tally for the device (cargo-pda vs mkpdabin.py, the loader's checks), then
-Tally in the simulator against the pictures of the Lua Tally, mono and color.
+Tally in the simulator against the pictures of the Lua Tally, mono and color, then a
+scripted game of Hedgerow against `tests/ref/`, and the guide's images and quoted code.
+`tests/run.sh --update-refs` writes Hedgerow's pictures instead: look at each one before
+committing it.
 
 ## License
 

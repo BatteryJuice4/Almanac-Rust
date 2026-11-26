@@ -1,17 +1,21 @@
-# Hedgerow (examples/hedgerow.pda): a scripted game. The hedgehog runs to the bottom-left
-# acorn and the foxes turn scared; tests/run.sh fails on a panic or a script error, and
-# leaves the screenshots in target/tests.
+# Hedgerow (examples/hedgerow.pda), the game in the guide (docs/): a scripted game,
+# checked against the pictures in tests/ref/ (the guide's screenshots are cut from them).
+# tests/run.sh puts the built package at @PKG@. The game's timer and its random numbers
+# are deterministic in the simulator, so the same steps always draw the same pictures.
 copydir @PKG@ /sd/PDA/apps/hedgerow.pda
 usb connect
 usb eject
 wait 100
 app hedgerow
 wait 200
+check hedgerow_title            # waits for a button
 key left
-wait 1600
+wait 200
+check hedgerow_ready            # Ready!, then play starts
+wait 1400
 key left
 wait 300
-key down
+key down                        # remembered until the hedgehog reaches a turning
 wait 1500
 key left
 wait 1000
@@ -19,8 +23,17 @@ key up
 wait 1200
 key left
 wait 600
-screenshot @OUT@/hedgerow-a1.png
+check hedgerow_playing          # the acorn ahead, the foxes out of their den
 wait 1500
-screenshot @OUT@/hedgerow-a2.png
-wait 4500
-screenshot @OUT@/hedgerow-a3.png
+check hedgerow_scared           # the acorn eaten: a fox runs scared
+key menu
+wait 100
+check hedgerow_menu             # the Game menu
+key menu
+wait 60000                      # no more steering: the foxes win
+check hedgerow_over
+key home
+wait 200
+app hedgerow
+wait 200
+check hedgerow_best             # the best score was saved

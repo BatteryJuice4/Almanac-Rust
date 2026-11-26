@@ -4,6 +4,9 @@
 //!
 //! The game ticks on a timer only while play is on; the title, pause and game-over
 //! screens wait for a button, so the device can sleep.
+//!
+//! The guide docs/ ("Making a game") quotes this file between the ANCHOR lines: keep them
+//! when editing, and check the guide still reads right.
 #![no_std]
 
 extern crate alloc;
@@ -13,6 +16,7 @@ use pda::{AlertKind, App, Color, Event, Font, Key};
 
 // ---- The maze ------------------------------------------------------------------------
 
+// ANCHOR: maze
 const COLS: usize = 19;
 const ROWS: usize = 17;
 const T: i32 = 12; // tile size in pixels
@@ -54,9 +58,11 @@ enum Tile {
     Gate,
     Den,
 }
+// ANCHOR_END: maze
 
 // ---- Pictures (12 x 12, 1 bit) ---------------------------------------------------------
 
+// ANCHOR: sprite
 const fn sprite(rows: [&str; 12]) -> [u8; 24] {
     let mut out = [0u8; 24];
     let mut r = 0;
@@ -73,6 +79,7 @@ const fn sprite(rows: [&str; 12]) -> [u8; 24] {
     }
     out
 }
+// ANCHOR_END: sprite
 
 const fn mirror(s: [u8; 24]) -> [u8; 24] {
     let mut out = [0u8; 24];
@@ -107,6 +114,7 @@ const HEDGE: [u8; 24] = sprite([
     "............",
 ]);
 
+// ANCHOR: hog
 const HOG_RIGHT: [u8; 24] = sprite([
     "...#.#.#....",
     ".#.#.#.#.#..",
@@ -122,6 +130,7 @@ const HOG_RIGHT: [u8; 24] = sprite([
     "............",
 ]);
 const HOG_LEFT: [u8; 24] = mirror(HOG_RIGHT);
+// ANCHOR_END: hog
 
 const FOX: [u8; 24] = sprite([
     "##........##",
@@ -185,6 +194,7 @@ const ACORN: [u8; 24] = sprite([
 
 // ---- Actors ---------------------------------------------------------------------------
 
+// ANCHOR: actor
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Dir {
     None,
@@ -253,6 +263,7 @@ impl Actor {
         }
     }
 }
+// ANCHOR_END: actor
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
@@ -270,6 +281,7 @@ struct Fox {
     corner: (i32, i32),
 }
 
+// ANCHOR: state
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum State {
     Title,
@@ -280,6 +292,7 @@ enum State {
     Paused,
     Over,
 }
+// ANCHOR_END: state
 
 const MENU_NEW: u16 = 10;
 const MENU_PAUSE: u16 = 11;
@@ -308,11 +321,13 @@ struct Hedgerow {
 }
 
 impl Hedgerow {
+    // ANCHOR: loadbest
     fn new() -> Hedgerow {
         let best = pda::fs::read_to_string("best.txt")
             .ok()
             .and_then(|s| s.trim().parse().ok())
             .unwrap_or(0);
+        // ANCHOR_END: loadbest
         let mut g = Hedgerow {
             tiles: [[Tile::Open; COLS]; ROWS],
             hog: Actor::at(9, 12),
@@ -342,6 +357,7 @@ impl Hedgerow {
         g
     }
 
+    // ANCHOR: load
     fn load_maze(&mut self) {
         self.berries = 0;
         for (r, line) in MAZE.iter().enumerate() {
@@ -360,6 +376,7 @@ impl Hedgerow {
             }
         }
     }
+    // ANCHOR_END: load
 
     /// Everyone back to the start (a new level, or after the hedgehog is caught).
     fn reset_round(&mut self) {
@@ -426,6 +443,7 @@ impl Hedgerow {
 
     // ---- One tick of play -----------------------------------------------------------
 
+    // ANCHOR: timer
     fn start_ticking(&mut self) {
         if !self.ticking {
             self.ticking = true;
@@ -475,7 +493,9 @@ impl Hedgerow {
         }
         self.start_ticking();
     }
+    // ANCHOR_END: timer
 
+    // ANCHOR: play
     fn play(&mut self) {
         self.round += 1;
         let before = [self.hog, self.foxes[0].a, self.foxes[1].a, self.foxes[2].a];
@@ -519,7 +539,9 @@ impl Hedgerow {
         self.redraw_moved(&before);
         self.check_catch();
     }
+    // ANCHOR_END: play
 
+    // ANCHOR: eat
     fn eat(&mut self) {
         let (c, r) = self.hog.tile();
         if r < 0 || r >= ROWS as i32 {
@@ -555,6 +577,7 @@ impl Hedgerow {
             self.message("Well done!");
         }
     }
+    // ANCHOR_END: eat
 
     fn fox_speed(&self, f: &Fox) -> u32 {
         match f.mode {
@@ -608,6 +631,7 @@ impl Hedgerow {
     }
 
     /// Where fox `i` heads at a tile centre: never straight back unless it must.
+    // ANCHOR: chase
     fn choose(&mut self, i: usize) -> Dir {
         let f = self.foxes[i];
         let mut opts = [Dir::None; 4];
@@ -675,7 +699,9 @@ impl Hedgerow {
             }
         }
     }
+    // ANCHOR_END: chase
 
+    // ANCHOR: catch
     fn check_catch(&mut self) {
         for i in 0..3 {
             let f = self.foxes[i];
@@ -700,7 +726,9 @@ impl Hedgerow {
             }
         }
     }
+    // ANCHOR_END: catch
 
+    // ANCHOR: best
     fn game_over(&mut self) {
         self.state = State::Over;
         if self.score > self.best {
@@ -713,7 +741,9 @@ impl Hedgerow {
     fn save_best(&self) {
         let _ = pda::fs::write("best.txt", format!("{}", self.best));
     }
+    // ANCHOR_END: best
 
+    // ANCHOR: steer
     fn steer(&mut self, d: Dir) {
         match self.state {
             State::Title | State::Over => self.new_game(),
@@ -721,6 +751,7 @@ impl Hedgerow {
             _ => self.want = d,
         }
     }
+    // ANCHOR_END: steer
 
     fn toggle_pause(&mut self) {
         match self.state {
@@ -739,6 +770,7 @@ impl Hedgerow {
 
     // ---- Drawing --------------------------------------------------------------------
 
+    // ANCHOR: tile
     fn draw_tile(&self, c: i32, r: i32) {
         let (x, y) = (OX + c * T, OY + r * T);
         if c < 0 || c >= COLS as i32 || r < 0 || r >= ROWS as i32 {
@@ -783,8 +815,10 @@ impl Hedgerow {
             Tile::Open | Tile::Den => {}
         }
     }
+    // ANCHOR_END: tile
 
     /// Redraws the tiles under where an actor was.
+    // ANCHOR: redraw
     fn erase(&self, a: &Actor) {
         let (c0, r0) = ((a.x - T / 2).div_euclid(T), (a.y - T / 2).div_euclid(T));
         let (c1, r1) = (
@@ -840,6 +874,7 @@ impl Hedgerow {
         }
         self.draw_hog(true);
     }
+    // ANCHOR_END: redraw
 
     fn draw_hud(&self) {
         let s = format!("{}", self.score);
@@ -865,7 +900,7 @@ impl Hedgerow {
     fn message2(&self, text: &str, sub: &str) {
         let w = pda::text_width(Font::Bold, text).max(pda::text_width(Font::Std, sub)) + 20;
         let h = if sub.is_empty() { 22 } else { 38 };
-        let (x, y) = ((pda::SCREEN_W - w) / 2, OY + 7 * T - 3);
+        let (x, y) = ((pda::SCREEN_W - w) / 2, OY + 6 * T - 3);
         pda::fill_rect(x, y, w, h, Color::BG);
         pda::rect(x, y, w, h, Color::FRAME);
         pda::rect(x + 1, y + 1, w - 2, h - 2, Color::FRAME);
@@ -919,6 +954,7 @@ impl Hedgerow {
     }
 }
 
+// ANCHOR: app
 impl App for Hedgerow {
     fn start() -> Self {
         pda::title("Hedgerow");
@@ -955,8 +991,7 @@ impl App for Hedgerow {
             Event::Menu(MENU_NEW) => self.new_game(),
             Event::Menu(MENU_PAUSE) => self.toggle_pause(),
             Event::Menu(MENU_ABOUT) => {
-                let was = self.state;
-                if was == State::Playing {
+                if self.state == State::Playing {
                     self.toggle_pause();
                 }
                 pda::alert(
@@ -978,5 +1013,6 @@ impl App for Hedgerow {
         }
     }
 }
+// ANCHOR_END: app
 
 pda::app!(Hedgerow);

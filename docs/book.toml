@@ -1,0 +1,15 @@
+[book]
+title = "Making a Game in Rust for Almanac"
+description = "A step-by-step guide to Hedgerow, a maze game for the Almanac handheld, written in Rust."
+authors = ["The Almanac project"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../target/docs"
+create-missing = false
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+additional-css = ["theme/almanac.css"]   # copied from os/ by tools/docs.sh

@@ -1,0 +1,13 @@
+# Screenshots used by the guide, cut from the game test's pictures (tests/ref/) by
+# tools/docimages.py. Format: NAME.png  REF  [app|full|X,Y,W,H]  [scale]
+# Never draw or edit these by hand: change tests/hedgerow.txt, look at the new pictures
+# (tests/run.sh --update-refs), and run tools/docs.sh again.
+title.png      hedgerow_title
+title-full.png hedgerow_title     full  1
+ready.png      hedgerow_ready
+playing.png    hedgerow_playing
+scared.png     hedgerow_scared
+menu.png       hedgerow_menu
+over.png       hedgerow_over
+best.png       hedgerow_best
+hedges.png     hedgerow_playing   6,24,96,96  4

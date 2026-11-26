@@ -6,10 +6,14 @@
 #      device loader's checks (the OS's test_native_bin)
 #   3. Tally built for the simulator runs tests/tally.txt in both themes, checked against
 #      the OS's pictures of the Lua Tally
-#   4. Hedgerow (the maze game) plays a scripted game without a panic
+#   4. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
+#      against tests/ref/, without a panic; the guide's images and quoted code are there
+# tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
+# committing them (the guide's screenshots are cut from them).
 # The simulator comes from PDA_SIM_BUILD (an OS repo's build-sim folder), or is built from
 # os/ into target/os-sim (needs SDL2 and libpng; the OS's driver submodules are fetched).
 set -e
+update=""; [ "$1" = "--update-refs" ] && update="--update-refs"
 here=$(cd "$(dirname "$0")/.." && pwd)
 cd "$here"
 out="$here/target/tests"
@@ -46,15 +50,21 @@ for theme in mono color; do
         || { cat "$out/sim-$theme.log"; echo "tests: tally ($theme) FAILED"; exit 1; }
     echo "tests: tally ($theme) ok"
 done
-# Hedgerow, the maze game: a scripted game must run without a panic.
+# Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"
 "$pda" build --sim --manifest-path examples/hedgerow.pda/Cargo.toml --out "$out/pkg/hedgerow.pda" >/dev/null
 cp examples/hedgerow.pda/manifest.json examples/hedgerow.pda/icon.pbm "$out/pkg/hedgerow.pda/"
-sed -e "s#@PKG@#$out/pkg/hedgerow.pda#" -e "s#@OUT@#$out#" tests/hedgerow.txt > "$out/hedgerow.txt"
-"$sim/pda-sim" --headless --script "$out/hedgerow.txt" --data-dir "$out/sim-data-hedgerow" \
+sed "s#@PKG@#$out/pkg/hedgerow.pda#" tests/hedgerow.txt > "$out/hedgerow.txt"
+"$sim/pda-sim" --headless --script "$out/hedgerow.txt" --ref-dir "$here/tests/ref" $update \
+    --out-dir "$out" --data-dir "$out/sim-data-hedgerow" \
     --clean-data > "$out/sim-hedgerow.log" 2>&1 || { cat "$out/sim-hedgerow.log"; echo "tests: hedgerow FAILED"; exit 1; }
 if grep -q "panic\|App Error\|native:.*\(error\|fail\)" "$out/sim-hedgerow.log"; then
     cat "$out/sim-hedgerow.log"; echo "tests: hedgerow FAILED"; exit 1
 fi
-echo "tests: hedgerow ok"
+echo "tests: hedgerow ok${update:+ (pictures written: look at tests/ref/ before committing)}"
+python3 tools/docimages.py --check
+for a in $(grep -o '{{#include [^}]*}}' docs/src/*.md | sed -n 's/.*lib.rs:\([a-z]*\)}}/\1/p' | sort -u); do
+    grep -q "ANCHOR: $a\$" examples/hedgerow.pda/src/lib.rs || { echo "tests: the guide quotes a missing anchor '$a'"; exit 1; }
+done
+echo "tests: the guide's images and anchors ok"
 echo "tests: all passed"
