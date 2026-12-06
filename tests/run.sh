@@ -8,7 +8,9 @@
 #      the OS's pictures of the Lua Tally
 #   4. Recipes (tests/recipes.pda), opened by a scanned code in the simulator's camera,
 #      reads it with pda::qr_body / qr_field: the OS's pictures of its Lua twin
-#   5. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
+#   5. Where (tests/where.pda) reads pda::location from the simulated GPS module: the OS's
+#      pictures of the Lua example sdk/examples/where.pda
+#   6. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
 #      against tests/ref/, without a panic; the guide's images and quoted code are there
 # tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
 # committing them (the guide's screenshots are cut from them).
@@ -63,6 +65,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-recipes-$theme" --clean-data > "$out/sim-recipes-$theme.log" 2>&1 \
         || { cat "$out/sim-recipes-$theme.log"; echo "tests: recipes ($theme) FAILED"; exit 1; }
     echo "tests: recipes ($theme) ok"
+done
+# Where: the location (revision 6), the same pictures as the OS's Lua example.
+mkdir -p "$out/pkg/where.pda"
+"$pda" build --sim --manifest-path tests/where.pda/Cargo.toml --out "$out/pkg/where.pda" >/dev/null
+cp tests/where.pda/manifest.json "$out/pkg/where.pda/"
+sed "s#@PKG@#$out/pkg/where.pda#" tests/where.txt > "$out/where.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/where.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-where-$theme" --clean-data > "$out/sim-where-$theme.log" 2>&1 \
+        || { cat "$out/sim-where-$theme.log"; echo "tests: where ($theme) FAILED"; exit 1; }
+    echo "tests: where ($theme) ok"
 done
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"

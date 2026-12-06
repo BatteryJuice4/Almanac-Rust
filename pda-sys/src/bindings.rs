@@ -9,7 +9,7 @@
 )]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 5;
+pub const PDA_API_REVISION: u32 = 6;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -32,7 +32,7 @@ pub const PDA_CTL_F_NO_TIME: u32 = 32;
 pub const PDA_MAX_MENUS: u32 = 4;
 pub const PDA_MAX_MENU_ITEMS: u32 = 10;
 pub const PDA_FILE_NAME_MAX: u32 = 31;
-pub const PDA_TABLE_COUNT: u32 = 61;
+pub const PDA_TABLE_COUNT: u32 = 62;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -180,6 +180,24 @@ pub struct pda_datetime_t {
     pub min: i8,
     pub sec: i8,
     pub wday: i8,
+}
+pub const PDA_LOC_3D: _bindgen_ty_5 = 1;
+pub const PDA_LOC_ALT: _bindgen_ty_5 = 2;
+pub const PDA_LOC_COURSE: _bindgen_ty_5 = 4;
+pub type _bindgen_ty_5 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_location_t {
+    pub lat_e7: i32,
+    pub lon_e7: i32,
+    pub alt_cm: i32,
+    pub speed_cms: u16,
+    pub course_cdeg: u16,
+    pub accuracy_dm: u16,
+    pub sats: u8,
+    pub flags: u8,
+    pub reserved: u32,
+    pub time: i64,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -464,6 +482,9 @@ pub struct pda_api_table {
             out: *mut ::core::ffi::c_char,
             cap: ::core::ffi::c_int,
         ) -> ::core::ffi::c_int,
+    >,
+    pub location: ::core::option::Option<
+        unsafe extern "C" fn(out: *mut pda_location_t) -> ::core::ffi::c_int,
     >,
 }
 pub type pda_api_table_t = pda_api_table;

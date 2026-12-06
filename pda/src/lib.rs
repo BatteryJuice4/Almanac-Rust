@@ -302,6 +302,88 @@ pub fn qr_field(key: &str) -> Option<alloc::string::String> {
     }
 }
 
+/// A position from the GPS module (revision 6), in the system's whole numbers; the
+/// methods give degrees, metres and m/s.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Fix {
+    /// Latitude, degrees × 10^7 (+ north).
+    pub lat_e7: i32,
+    /// Longitude, degrees × 10^7 (+ east).
+    pub lon_e7: i32,
+    /// Height above mean sea level, cm (with a 3D fix).
+    pub alt_cm: Option<i32>,
+    /// Speed over ground, cm/s.
+    pub speed_cms: u16,
+    /// True course, hundredths of a degree (not while standing still).
+    pub course_cdeg: Option<u16>,
+    /// A rough horizontal accuracy, decimetres.
+    pub accuracy_dm: Option<u16>,
+    /// Satellites used.
+    pub sats: u8,
+    /// A 3D fix (else 2D).
+    pub three_d: bool,
+    /// When it was measured: UTC seconds since 1970.
+    pub time: i64,
+}
+
+impl Fix {
+    pub fn lat(&self) -> f64 {
+        self.lat_e7 as f64 / 1e7
+    }
+    pub fn lon(&self) -> f64 {
+        self.lon_e7 as f64 / 1e7
+    }
+    pub fn alt_m(&self) -> Option<f64> {
+        self.alt_cm.map(|c| c as f64 / 100.0)
+    }
+    pub fn speed_mps(&self) -> f64 {
+        self.speed_cms as f64 / 100.0
+    }
+    pub fn course_deg(&self) -> Option<f64> {
+        self.course_cdeg.map(|c| c as f64 / 100.0)
+    }
+}
+
+/// What [`location`] knows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Location {
+    /// No GPS module is plugged in (or the system is older than revision 6).
+    NoModule,
+    /// The module is on but has no fix yet; `heard` satellites so far.
+    Searching { heard: u8 },
+    /// A current fix.
+    Fix(Fix),
+}
+
+/// Where the device is, from the GPS module (revision 6, the OS's `docs/gps.md`). The
+/// first call turns the module on for this app until it stops; a receiver needs from
+/// seconds to a minute under open sky for its first fix. Ask from a timer, once a second.
+pub fn location() -> Location {
+    if api_version().1 < 6 {
+        return Location::NoModule;
+    }
+    // SAFETY: an all-zero pda_location_t is valid (plain integers).
+    let mut l: sys::pda_location_t = unsafe { core::mem::zeroed() };
+    match pda_call!(location(&mut l)) {
+        1 => {
+            let has = |f: u32| l.flags as u32 & f != 0;
+            Location::Fix(Fix {
+                lat_e7: l.lat_e7,
+                lon_e7: l.lon_e7,
+                alt_cm: has(sys::PDA_LOC_ALT as u32).then_some(l.alt_cm),
+                speed_cms: l.speed_cms,
+                course_cdeg: has(sys::PDA_LOC_COURSE as u32).then_some(l.course_cdeg),
+                accuracy_dm: (l.accuracy_dm != 0).then_some(l.accuracy_dm),
+                sats: l.sats,
+                three_d: has(sys::PDA_LOC_3D as u32),
+                time: l.time,
+            })
+        }
+        0 => Location::Searching { heard: l.sats },
+        _ => Location::NoModule,
+    }
+}
+
 /// A tone on the speaker (nothing where there is none).
 pub fn beep(hz: u32, ms: u32) {
     pda_call!(beep(

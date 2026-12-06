@@ -68,6 +68,13 @@ be opened by the camera's Scan with an `ALMANAC:` code for it (the OS's `docs/qr
 or `None` when the app was opened normally or the system is older. `tests/recipes.pda`
 is a small example.
 
+**Location** (revision 6): `pda::location()` returns `Location::Fix(fix)` with a current
+fix from the GPS module (`fix.lat()`, `lon()`, `alt_m()`, `speed_mps()`, `course_deg()`,
+or the whole numbers the system gives), `Location::Searching { heard }` while it looks
+for satellites, or `Location::NoModule` (also on an older system). The first call keeps
+the module on until the app stops; ask from a timer, once a second (the OS's
+`docs/gps.md`). `tests/where.pda` is a small example.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).
@@ -98,7 +105,8 @@ PDA_SIM_BUILD=../Pico-PDA/build-sim tests/run.sh   # or uses an existing build
 
 Unit tests, then Tally for the device (cargo-pda vs mkpdabin.py, the loader's checks), then
 Tally in the simulator against the pictures of the Lua Tally, mono and color, then
-Recipes opened by a scanned code (against the OS's pictures of its Lua twin), then a
+Recipes opened by a scanned code and Where reading the location (each against the OS's
+pictures of its Lua twin), then a
 scripted game of Hedgerow against `tests/ref/`, and the guide's images and quoted code.
 `tests/run.sh --update-refs` writes Hedgerow's pictures instead: look at each one before
 committing it.

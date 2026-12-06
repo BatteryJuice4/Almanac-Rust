@@ -1,0 +1,20 @@
+# themes: both
+# Where in Rust (tests/where.pda) reads pda::location() (revision 6) from the simulated
+# GPS module. Checked against the OS's pictures of the Lua example
+# (os/tests/ui/gps.txt). tests/run.sh puts the built package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/where.pda
+usb connect
+usb eject
+wait 100
+gps at 51.50109 -0.12535 12.4
+exp insert gps                    # opens GPS
+wait 100
+app where
+wait 1500
+check gps_where_$THEME
+key home
+exp remove
+tap 30 220                        # OK
+app where
+wait 1500
+check gps_where_none_$THEME
