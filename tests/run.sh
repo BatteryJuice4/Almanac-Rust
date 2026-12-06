@@ -6,7 +6,9 @@
 #      device loader's checks (the OS's test_native_bin)
 #   3. Tally built for the simulator runs tests/tally.txt in both themes, checked against
 #      the OS's pictures of the Lua Tally
-#   4. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
+#   4. Recipes (tests/recipes.pda), opened by a scanned code in the simulator's camera,
+#      reads it with pda::qr_body / qr_field: the OS's pictures of its Lua twin
+#   5. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
 #      against tests/ref/, without a panic; the guide's images and quoted code are there
 # tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
 # committing them (the guide's screenshots are cut from them).
@@ -49,6 +51,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-$theme" --clean-data > "$out/sim-$theme.log" 2>&1 \
         || { cat "$out/sim-$theme.log"; echo "tests: tally ($theme) FAILED"; exit 1; }
     echo "tests: tally ($theme) ok"
+done
+# Recipes: scanned codes (revision 5), the same pictures as the OS's Lua test app.
+mkdir -p "$out/pkg/recipes.pda"
+"$pda" build --sim --manifest-path tests/recipes.pda/Cargo.toml --out "$out/pkg/recipes.pda" >/dev/null
+cp tests/recipes.pda/manifest.json "$out/pkg/recipes.pda/"
+sed "s#@PKG@#$out/pkg/recipes.pda#" tests/recipes.txt > "$out/recipes.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/recipes.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-recipes-$theme" --clean-data > "$out/sim-recipes-$theme.log" 2>&1 \
+        || { cat "$out/sim-recipes-$theme.log"; echo "tests: recipes ($theme) FAILED"; exit 1; }
+    echo "tests: recipes ($theme) ok"
 done
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"

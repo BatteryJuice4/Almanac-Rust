@@ -264,6 +264,44 @@ pub fn battery_percent() -> Option<u8> {
     u8::try_from(pda_call!(battery_percent())).ok()
 }
 
+/// The body of the scanned code the app was opened with (revision 5): the text after an
+/// `ALMANAC:` code's header line (may be empty), or `None` if the app was opened normally
+/// or the system is older. Readable until the app stops. The manifest's `"qr"` list says
+/// which kinds of code open the app (the OS's `docs/qr.md`). The text comes from a
+/// stranger's code: check it before use.
+pub fn qr_body() -> Option<alloc::string::String> {
+    if api_version().1 < 5 {
+        return None;
+    }
+    let n = pda_call!(qr_body(core::ptr::null_mut(), 0));
+    let len = usize::try_from(n).ok()?;
+    let mut buf = alloc::vec![0u8; len + 1];
+    let got = pda_call!(qr_body(buf.as_mut_ptr() as *mut core::ffi::c_char, n + 1));
+    let got = usize::try_from(got).ok()?.min(len);
+    Some(alloc::string::String::from_utf8_lossy(&buf[..got]).into_owned())
+}
+
+/// A header field of the scanned code the app was opened with (revision 5), unescaped:
+/// `"KIND"`, `"TITLE"`, or the app's own `"X-..."` keys. `None` if it is absent, the app
+/// was opened normally, or the system is older.
+pub fn qr_field(key: &str) -> Option<alloc::string::String> {
+    if api_version().1 < 5 {
+        return None;
+    }
+    let mut buf = alloc::vec![0u8; 128];
+    loop {
+        let cap = buf.len() as i32;
+        let n = cstr::with(key, |k| {
+            pda_call!(qr_field(k, buf.as_mut_ptr() as *mut core::ffi::c_char, cap))
+        });
+        let len = usize::try_from(n).ok()?;
+        if len < buf.len() {
+            return Some(alloc::string::String::from_utf8_lossy(&buf[..len]).into_owned());
+        }
+        buf.resize(len + 1, 0); // cut short: again with room for all of it
+    }
+}
+
 /// A tone on the speaker (nothing where there is none).
 pub fn beep(hz: u32, ms: u32) {
     pda_call!(beep(

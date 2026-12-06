@@ -1,0 +1,18 @@
+# themes: both
+# Recipes in Rust (tests/recipes.pda): a scanned ALMANAC: code opens it, and it reads the
+# code with pda::qr_body / qr_field (revision 5). Checked against the OS's picture of the
+# Lua version (os/tests/ui/camera.txt). tests/run.sh puts the built package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/recipes.pda
+usb connect
+usb eject
+wait 100
+camera picture poster
+exp insert camera
+wait 100
+tap 66 208                        # Scan
+camera code ALMANAC:1;OPEN=recipes;KIND=recipe;TITLE=Leek soup;X-SERVES=4\nLeeks\nPotatoes\nStock
+wait 100
+check camera_openapp_ask_$THEME
+tap 32 220                        # Open: the app reads the code
+wait 200
+check camera_openapp_$THEME

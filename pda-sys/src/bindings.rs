@@ -9,7 +9,7 @@
 )]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 4;
+pub const PDA_API_REVISION: u32 = 5;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -32,7 +32,7 @@ pub const PDA_CTL_F_NO_TIME: u32 = 32;
 pub const PDA_MAX_MENUS: u32 = 4;
 pub const PDA_MAX_MENU_ITEMS: u32 = 10;
 pub const PDA_FILE_NAME_MAX: u32 = 31;
-pub const PDA_TABLE_COUNT: u32 = 59;
+pub const PDA_TABLE_COUNT: u32 = 61;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -451,6 +451,19 @@ pub struct pda_api_table {
     pub battery_percent: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
     pub beep: ::core::option::Option<
         unsafe extern "C" fn(hz: ::core::ffi::c_int, ms: ::core::ffi::c_int),
+    >,
+    pub qr_body: ::core::option::Option<
+        unsafe extern "C" fn(
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub qr_field: ::core::option::Option<
+        unsafe extern "C" fn(
+            key: *const ::core::ffi::c_char,
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
     >,
 }
 pub type pda_api_table_t = pda_api_table;

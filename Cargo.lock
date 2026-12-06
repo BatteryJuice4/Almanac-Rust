@@ -28,6 +28,13 @@ name = "pda-sys"
 version = "0.1.0"
 
 [[package]]
+name = "recipes"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "tally"
 version = "0.1.0"
 dependencies = [

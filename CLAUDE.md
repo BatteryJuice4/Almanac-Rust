@@ -30,7 +30,8 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   closures) is owned by `ctl.rs`'s store until the control is removed, the form cleared
   or the app stopped. Keep that rule for new controls.
 - Tally's screens must match the Lua Tally's pictures (`tests/tally.txt`, refs in
-  `os/tests/ui/ref`).
+  `os/tests/ui/ref`); so must Recipes' (`tests/recipes.txt`, the OS's Lua
+  `tests/ui/qrapp/recipes.pda`, scanned codes).
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its
   `ANCHOR` lines and cuts its screenshots from `tests/ref/` (`docs/images.txt`,
   `tools/docimages.py`): never draw them by hand. After changing the game, re-run

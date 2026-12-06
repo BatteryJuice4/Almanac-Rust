@@ -62,6 +62,12 @@ then. Controls (`pda::ctl`) are drawn by the system and send `Event::Control`.
 **Memory:** on the device `Vec`, `String` and `Box` use `pda_malloc`, all of it released
 when the app stops. In the simulator they use the PC's allocator.
 
+**Scanned codes** (revision 5): an app whose `manifest.json` lists `"qr": ["recipe"]` can
+be opened by the camera's Scan with an `ALMANAC:` code for it (the OS's `docs/qr.md`);
+`pda::qr_body()` and `pda::qr_field("TITLE")` return the code's text and header fields,
+or `None` when the app was opened normally or the system is older. `tests/recipes.pda`
+is a small example.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).
@@ -91,7 +97,8 @@ PDA_SIM_BUILD=../Pico-PDA/build-sim tests/run.sh   # or uses an existing build
 ```
 
 Unit tests, then Tally for the device (cargo-pda vs mkpdabin.py, the loader's checks), then
-Tally in the simulator against the pictures of the Lua Tally, mono and color, then a
+Tally in the simulator against the pictures of the Lua Tally, mono and color, then
+Recipes opened by a scanned code (against the OS's pictures of its Lua twin), then a
 scripted game of Hedgerow against `tests/ref/`, and the guide's images and quoted code.
 `tests/run.sh --update-refs` writes Hedgerow's pictures instead: look at each one before
 committing it.

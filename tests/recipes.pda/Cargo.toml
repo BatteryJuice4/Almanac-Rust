@@ -1,0 +1,13 @@
+[package]
+name = "recipes"
+description = "A test app for scanned codes (pda::qr_body / qr_field), in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }
