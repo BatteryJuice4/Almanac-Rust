@@ -10,7 +10,9 @@
 #      reads it with pda::qr_body / qr_field: the OS's pictures of its Lua twin
 #   5. Where (tests/where.pda) reads pda::location from the simulated GPS module: the OS's
 #      pictures of the Lua example sdk/examples/where.pda
-#   6. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
+#   6. Mod Test (tests/modtest.pda) uses pda::module (revision 7) with the simulated Maker
+#      module: what it wrote is checked with the simulator's filehas
+#   7. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
 #      against tests/ref/, without a panic; the guide's images and quoted code are there
 # tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
 # committing them (the guide's screenshots are cut from them).
@@ -78,6 +80,15 @@ for theme in mono color; do
         || { cat "$out/sim-where-$theme.log"; echo "tests: where ($theme) FAILED"; exit 1; }
     echo "tests: where ($theme) ok"
 done
+# Mod Test: expansion modules (revision 7), checked through the files it writes.
+mkdir -p "$out/pkg/modtest.pda"
+"$pda" build --sim --manifest-path tests/modtest.pda/Cargo.toml --out "$out/pkg/modtest.pda" >/dev/null
+cp tests/modtest.pda/manifest.json "$out/pkg/modtest.pda/"
+sed "s#@PKG@#$out/pkg/modtest.pda#" tests/modtest.txt > "$out/modtest.txt"
+"$sim/pda-sim" --headless --script "$out/modtest.txt" --panel jdi027 --out-dir "$out" \
+    --data-dir "$out/sim-data-modtest" --clean-data > "$out/sim-modtest.log" 2>&1 \
+    || { cat "$out/sim-modtest.log"; echo "tests: modtest FAILED"; exit 1; }
+echo "tests: modtest ok"
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"
 "$pda" build --sim --manifest-path examples/hedgerow.pda/Cargo.toml --out "$out/pkg/hedgerow.pda" >/dev/null

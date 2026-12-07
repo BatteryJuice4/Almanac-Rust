@@ -75,6 +75,14 @@ for satellites, or `Location::NoModule` (also on an older system). The first cal
 the module on until the app stops; ask from a timer, once a second (the OS's
 `docs/gps.md`). `tests/where.pda` is a small example.
 
+**Expansion modules** (revision 7): `pda::module::info()` describes the module plugged in
+(vendor, product, name, baud, powered...) or gives `None`; `module::data()` its ID's
+module-specific bytes; `module::i2c(addr, tx, rx)` one transaction with a chip on it
+(`Error::Invalid` for the device's own addresses, `Error::Io` when nobody answers);
+`module::uart_open/uart_write/uart_read` its serial port (`Error::Busy` for modules the
+system drives itself). News arrives as `Event::Module(ModuleEvent::Ready | Removed | Int |
+Data)`. The OS's `docs/maker.md`; `tests/modtest.pda` uses each call.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).
@@ -106,7 +114,8 @@ PDA_SIM_BUILD=../Pico-PDA/build-sim tests/run.sh   # or uses an existing build
 Unit tests, then Tally for the device (cargo-pda vs mkpdabin.py, the loader's checks), then
 Tally in the simulator against the pictures of the Lua Tally, mono and color, then
 Recipes opened by a scanned code and Where reading the location (each against the OS's
-pictures of its Lua twin), then a
+pictures of its Lua twin), Mod Test using the simulated Maker module (checked through the
+files it writes), then a
 scripted game of Hedgerow against `tests/ref/`, and the guide's images and quoted code.
 `tests/run.sh --update-refs` writes Hedgerow's pictures instead: look at each one before
 committing it.

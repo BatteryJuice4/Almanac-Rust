@@ -1,0 +1,13 @@
+[package]
+name = "modtest"
+description = "A test app for the module API (pda::module), in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

@@ -9,7 +9,7 @@
 )]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 6;
+pub const PDA_API_REVISION: u32 = 7;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -32,7 +32,8 @@ pub const PDA_CTL_F_NO_TIME: u32 = 32;
 pub const PDA_MAX_MENUS: u32 = 4;
 pub const PDA_MAX_MENU_ITEMS: u32 = 10;
 pub const PDA_FILE_NAME_MAX: u32 = 31;
-pub const PDA_TABLE_COUNT: u32 = 62;
+pub const PDA_MODULE_DATA_SIZE: u32 = 186;
+pub const PDA_TABLE_COUNT: u32 = 68;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -47,6 +48,7 @@ pub const PDA_E_NOSPC: _bindgen_ty_1 = -4;
 pub const PDA_E_INVAL: _bindgen_ty_1 = -5;
 pub const PDA_E_LIMIT: _bindgen_ty_1 = -6;
 pub const PDA_E_NOMEM: _bindgen_ty_1 = -7;
+pub const PDA_E_BUSY: _bindgen_ty_1 = -8;
 pub type _bindgen_ty_1 = ::core::ffi::c_int;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -96,6 +98,7 @@ pub const PDA_EVT_CONTROL: pda_event_type_t = 7;
 pub const PDA_EVT_MENU: pda_event_type_t = 8;
 pub const PDA_EVT_TIMER: pda_event_type_t = 9;
 pub const PDA_EVT_REDRAW: pda_event_type_t = 10;
+pub const PDA_EVT_MODULE: pda_event_type_t = 11;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -198,6 +201,31 @@ pub struct pda_location_t {
     pub flags: u8,
     pub reserved: u32,
     pub time: i64,
+}
+pub const PDA_MODULE_READY: _bindgen_ty_6 = 1;
+pub const PDA_MODULE_REMOVED: _bindgen_ty_6 = 2;
+pub const PDA_MODULE_INT: _bindgen_ty_6 = 3;
+pub const PDA_MODULE_DATA: _bindgen_ty_6 = 4;
+pub type _bindgen_ty_6 = ::core::ffi::c_uint;
+pub const PDA_MODULE_F_UART: _bindgen_ty_7 = 1;
+pub const PDA_MODULE_F_SPI: _bindgen_ty_7 = 2;
+pub const PDA_MODULE_F_INT: _bindgen_ty_7 = 4;
+pub const PDA_MODULE_F_OPEN: _bindgen_ty_7 = 8;
+pub const PDA_MODULE_F_APP_POWER: _bindgen_ty_7 = 16;
+pub type _bindgen_ty_7 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_module_t {
+    pub vendor: u16,
+    pub product: u16,
+    pub revision: u8,
+    pub flags: u8,
+    pub max_ma: u16,
+    pub baud: u32,
+    pub app: [::core::ffi::c_char; 17usize],
+    pub name: [::core::ffi::c_char; 33usize],
+    pub powered: u8,
+    pub reserved: u8,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -485,6 +513,37 @@ pub struct pda_api_table {
     >,
     pub location: ::core::option::Option<
         unsafe extern "C" fn(out: *mut pda_location_t) -> ::core::ffi::c_int,
+    >,
+    pub module_info:
+        ::core::option::Option<unsafe extern "C" fn(out: *mut pda_module_t) -> ::core::ffi::c_int>,
+    pub module_data: ::core::option::Option<
+        unsafe extern "C" fn(
+            out: *mut ::core::ffi::c_void,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub module_uart_open:
+        ::core::option::Option<unsafe extern "C" fn(baud: u32) -> ::core::ffi::c_int>,
+    pub module_uart_write: ::core::option::Option<
+        unsafe extern "C" fn(
+            data: *const ::core::ffi::c_void,
+            len: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub module_uart_read: ::core::option::Option<
+        unsafe extern "C" fn(
+            buf: *mut ::core::ffi::c_void,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub module_i2c: ::core::option::Option<
+        unsafe extern "C" fn(
+            addr: u8,
+            tx: *const ::core::ffi::c_void,
+            ntx: ::core::ffi::c_int,
+            rx: *mut ::core::ffi::c_void,
+            nrx: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
     >,
 }
 pub type pda_api_table_t = pda_api_table;

@@ -1,0 +1,23 @@
+# Mod Test in Rust (tests/modtest.pda) uses pda::module (revision 7) with the simulated
+# Maker module (the OS's sim/maker_fake.c): its ID, its ID data, I2C refused for the ID
+# EEPROM, a chip that is not there, an ADS1115 reading, the UART, and the module's news.
+# tests/run.sh puts the built package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/modtest.pda
+usb connect
+usb eject
+wait 100
+app modtest
+wait 100
+filehas /sd/PDA/appdata/modtest/result.txt none\sown=Err(NotFound)
+key home
+maker volts 0 1.234
+exp insert maker                  # opens the Terminal
+wait 100
+app modtest
+wait 100
+filehas /sd/PDA/appdata/modtest/result.txt name=Maker\sModule\sproduct=9\sbaud=115200\sads=0x49\sown=Err(Invalid)\sabsent=Err(Io)\sa0=1234mV\suart=Ok(())\ssent=Ok(2)
+maker pin 3 0                     # the TCA9534 pulls INT
+wait 100
+exp remove
+wait 100
+filehas /sd/PDA/appdata/modtest/events.txt int\sremoved

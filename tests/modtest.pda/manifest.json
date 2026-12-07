@@ -1,0 +1,8 @@
+{
+  "name": "Mod Test",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac tests",
+  "categories": ["Utilities"],
+  "native": "app.bin"
+}

@@ -43,6 +43,7 @@ pub mod ctl;
 pub mod fs;
 mod gfx;
 pub mod menu;
+pub mod module;
 #[doc(hidden)]
 pub mod rt;
 pub mod time;
@@ -115,7 +116,23 @@ pub enum Event {
     /// Draw everything (after start, and when the theme changes): the system has drawn
     /// the form.
     Redraw,
+    /// News from the expansion module (revision 7, [`module`]).
+    Module(ModuleEvent),
     /// An event this version of the crate does not know.
+    Other(u16),
+}
+
+/// What [`Event::Module`] says.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ModuleEvent {
+    /// A module was identified and is powered.
+    Ready,
+    /// It was taken out.
+    Removed,
+    /// It pulled its interrupt line.
+    Int,
+    /// Bytes arrived on its UART ([`module::uart_read`]).
+    Data,
     Other(u16),
 }
 
@@ -165,6 +182,13 @@ impl Event {
             sys::PDA_EVT_MENU => Event::Menu(e.id),
             sys::PDA_EVT_TIMER => Event::Timer,
             sys::PDA_EVT_REDRAW => Event::Redraw,
+            sys::PDA_EVT_MODULE => Event::Module(match e.id as u32 {
+                sys::PDA_MODULE_READY => ModuleEvent::Ready,
+                sys::PDA_MODULE_REMOVED => ModuleEvent::Removed,
+                sys::PDA_MODULE_INT => ModuleEvent::Int,
+                sys::PDA_MODULE_DATA => ModuleEvent::Data,
+                id => ModuleEvent::Other(id as u16),
+            }),
             t => Event::Other(t as u16),
         }
     }
@@ -185,6 +209,8 @@ pub enum Error {
     /// A fixed limit was reached (controls, menu items, files).
     Limit,
     NoMemory,
+    /// In use by the system (revision 7: a module it drives itself).
+    Busy,
     Other(i32),
 }
 
@@ -203,6 +229,7 @@ pub(crate) fn check(r: i32) -> Result<i32> {
         sys::PDA_E_INVAL => Error::Invalid,
         sys::PDA_E_LIMIT => Error::Limit,
         sys::PDA_E_NOMEM => Error::NoMemory,
+        sys::PDA_E_BUSY => Error::Busy,
         e => Error::Other(e),
     })
 }
