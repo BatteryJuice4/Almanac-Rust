@@ -9,7 +9,7 @@
 )]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 8;
+pub const PDA_API_REVISION: u32 = 9;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -35,7 +35,7 @@ pub const PDA_MAX_MENUS: u32 = 4;
 pub const PDA_MAX_MENU_ITEMS: u32 = 10;
 pub const PDA_FILE_NAME_MAX: u32 = 31;
 pub const PDA_MODULE_DATA_SIZE: u32 = 186;
-pub const PDA_TABLE_COUNT: u32 = 77;
+pub const PDA_TABLE_COUNT: u32 = 78;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -146,6 +146,10 @@ pub const PDA_CTL_PROGRESS: pda_ctl_kind_t = 14;
 pub const PDA_CTL_STEPPER: pda_ctl_kind_t = 15;
 pub const PDA_CTL_TABS: pda_ctl_kind_t = 16;
 pub const PDA_CTL_BITMAP: pda_ctl_kind_t = 17;
+pub const PDA_CTL_CHART: pda_ctl_kind_t = 18;
+pub const PDA_CTL_ICON: pda_ctl_kind_t = 19;
+pub const PDA_CTL_MONTH: pda_ctl_kind_t = 20;
+pub const PDA_CTL_KEYPAD: pda_ctl_kind_t = 21;
 pub type pda_ctl_kind_t = ::core::ffi::c_uint;
 pub type pda_gadget_fn = ::core::option::Option<
     unsafe extern "C" fn(
@@ -193,7 +197,47 @@ pub const PDA_STYLE_SLIDER_TICKS: _bindgen_ty_5 = 2;
 pub const PDA_STYLE_SLIDER_VALUE: _bindgen_ty_5 = 4;
 pub const PDA_STYLE_PROGRESS_SEGMENT: _bindgen_ty_5 = 1;
 pub const PDA_STYLE_PROGRESS_CHOMP: _bindgen_ty_5 = 2;
+pub const PDA_STYLE_LABEL_BADGE: _bindgen_ty_5 = 8;
+pub const PDA_STYLE_LABEL_RULE: _bindgen_ty_5 = 16;
+pub const PDA_STYLE_LABEL_RULE_DOTTED: _bindgen_ty_5 = 24;
+pub const PDA_STYLE_LABEL_GROUP: _bindgen_ty_5 = 32;
+pub const PDA_STYLE_LABEL_DIGITS: _bindgen_ty_5 = 40;
+pub const PDA_STYLE_FIELD_SEARCH: _bindgen_ty_5 = 2;
+pub const PDA_STYLE_LIST_DETAILS: _bindgen_ty_5 = 4;
+pub const PDA_STYLE_CHART_LINE: _bindgen_ty_5 = 0;
+pub const PDA_STYLE_CHART_BAR: _bindgen_ty_5 = 1;
+pub const PDA_STYLE_CHART_SPARK: _bindgen_ty_5 = 2;
+pub const PDA_STYLE_CHART_DOTS: _bindgen_ty_5 = 3;
+pub const PDA_STYLE_KEYPAD_DIGITS: _bindgen_ty_5 = 0;
+pub const PDA_STYLE_KEYPAD_PHONE: _bindgen_ty_5 = 1;
+pub const PDA_STYLE_KEYPAD_HEX: _bindgen_ty_5 = 2;
 pub type _bindgen_ty_5 = ::core::ffi::c_uint;
+pub const PDA_ICON_ALARM: _bindgen_ty_6 = 0;
+pub const PDA_ICON_BATTERY: _bindgen_ty_6 = 1;
+pub const PDA_ICON_LOCK: _bindgen_ty_6 = 2;
+pub const PDA_ICON_STAR: _bindgen_ty_6 = 3;
+pub const PDA_ICON_MAIL: _bindgen_ty_6 = 4;
+pub const PDA_ICON_WARNING: _bindgen_ty_6 = 5;
+pub const PDA_ICON_SIGNAL: _bindgen_ty_6 = 6;
+pub const PDA_ICON_WIFI: _bindgen_ty_6 = 7;
+pub const PDA_ICON_INFO: _bindgen_ty_6 = 8;
+pub const PDA_ICON_CHECK: _bindgen_ty_6 = 9;
+pub const PDA_ICON_CROSS: _bindgen_ty_6 = 10;
+pub const PDA_ICON_HEART: _bindgen_ty_6 = 11;
+pub const PDA_ICON_HOME: _bindgen_ty_6 = 12;
+pub const PDA_ICON_SEARCH: _bindgen_ty_6 = 13;
+pub const PDA_ICON_GEAR: _bindgen_ty_6 = 14;
+pub const PDA_ICON_CALENDAR: _bindgen_ty_6 = 15;
+pub const PDA_ICON_CLOCK: _bindgen_ty_6 = 16;
+pub const PDA_ICON_NOTE: _bindgen_ty_6 = 17;
+pub const PDA_ICON_PERSON: _bindgen_ty_6 = 18;
+pub const PDA_ICON_TRASH: _bindgen_ty_6 = 19;
+pub const PDA_ICON_PLUS: _bindgen_ty_6 = 20;
+pub const PDA_ICON_MINUS: _bindgen_ty_6 = 21;
+pub const PDA_ICON_FOLDER: _bindgen_ty_6 = 22;
+pub const PDA_ICON_FLAG: _bindgen_ty_6 = 23;
+pub const PDA_ICON_COUNT: _bindgen_ty_6 = 24;
+pub type _bindgen_ty_6 = ::core::ffi::c_uint;
 pub const PDA_ALERT_INFO: pda_alert_kind_t = 0;
 pub const PDA_ALERT_CONFIRM: pda_alert_kind_t = 1;
 pub const PDA_ALERT_WARNING: pda_alert_kind_t = 2;
@@ -210,10 +254,10 @@ pub struct pda_datetime_t {
     pub sec: i8,
     pub wday: i8,
 }
-pub const PDA_LOC_3D: _bindgen_ty_6 = 1;
-pub const PDA_LOC_ALT: _bindgen_ty_6 = 2;
-pub const PDA_LOC_COURSE: _bindgen_ty_6 = 4;
-pub type _bindgen_ty_6 = ::core::ffi::c_uint;
+pub const PDA_LOC_3D: _bindgen_ty_7 = 1;
+pub const PDA_LOC_ALT: _bindgen_ty_7 = 2;
+pub const PDA_LOC_COURSE: _bindgen_ty_7 = 4;
+pub type _bindgen_ty_7 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_location_t {
@@ -228,17 +272,17 @@ pub struct pda_location_t {
     pub reserved: u32,
     pub time: i64,
 }
-pub const PDA_MODULE_READY: _bindgen_ty_7 = 1;
-pub const PDA_MODULE_REMOVED: _bindgen_ty_7 = 2;
-pub const PDA_MODULE_INT: _bindgen_ty_7 = 3;
-pub const PDA_MODULE_DATA: _bindgen_ty_7 = 4;
-pub type _bindgen_ty_7 = ::core::ffi::c_uint;
-pub const PDA_MODULE_F_UART: _bindgen_ty_8 = 1;
-pub const PDA_MODULE_F_SPI: _bindgen_ty_8 = 2;
-pub const PDA_MODULE_F_INT: _bindgen_ty_8 = 4;
-pub const PDA_MODULE_F_OPEN: _bindgen_ty_8 = 8;
-pub const PDA_MODULE_F_APP_POWER: _bindgen_ty_8 = 16;
+pub const PDA_MODULE_READY: _bindgen_ty_8 = 1;
+pub const PDA_MODULE_REMOVED: _bindgen_ty_8 = 2;
+pub const PDA_MODULE_INT: _bindgen_ty_8 = 3;
+pub const PDA_MODULE_DATA: _bindgen_ty_8 = 4;
 pub type _bindgen_ty_8 = ::core::ffi::c_uint;
+pub const PDA_MODULE_F_UART: _bindgen_ty_9 = 1;
+pub const PDA_MODULE_F_SPI: _bindgen_ty_9 = 2;
+pub const PDA_MODULE_F_INT: _bindgen_ty_9 = 4;
+pub const PDA_MODULE_F_OPEN: _bindgen_ty_9 = 8;
+pub const PDA_MODULE_F_APP_POWER: _bindgen_ty_9 = 16;
+pub type _bindgen_ty_9 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_module_t {
@@ -612,6 +656,13 @@ pub struct pda_api_table {
     pub progress_close: ::core::option::Option<unsafe extern "C" fn()>,
     pub status: ::core::option::Option<
         unsafe extern "C" fn(message: *const ::core::ffi::c_char, ms: ::core::ffi::c_int),
+    >,
+    pub ctl_set_data: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: u16,
+            values: *const i16,
+            count: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
     >,
 }
 pub type pda_api_table_t = pda_api_table;

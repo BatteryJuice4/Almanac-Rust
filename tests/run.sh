@@ -14,7 +14,9 @@
 #      module: what it wrote is checked with the simulator's filehas
 #   7. Styles (tests/styles.pda): control styles and dialogs (revision 8), the OS's
 #      pictures of the Lua example sdk/examples/styles.pda
-#   8. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
+#   8. Widgets (tests/widgets.pda): charts, a month calendar, keypads, icons and the
+#      revision 9 styles, the OS's pictures of the Lua example sdk/examples/widgets.pda
+#   9. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
 #      against tests/ref/, without a panic; the guide's images and quoted code are there
 # tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
 # committing them (the guide's screenshots are cut from them).
@@ -102,6 +104,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-styles-$theme" --clean-data > "$out/sim-styles-$theme.log" 2>&1 \
         || { cat "$out/sim-styles-$theme.log"; echo "tests: styles ($theme) FAILED"; exit 1; }
     echo "tests: styles ($theme) ok"
+done
+# Widgets: charts, calendars, keypads and icons (revision 9), the same pictures as the OS's Lua example.
+mkdir -p "$out/pkg/widgets.pda"
+"$pda" build --sim --manifest-path tests/widgets.pda/Cargo.toml --out "$out/pkg/widgets.pda" >/dev/null
+cp tests/widgets.pda/manifest.json "$out/pkg/widgets.pda/"
+sed "s#@PKG@#$out/pkg/widgets.pda#" tests/widgets.txt > "$out/widgets.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/widgets.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-widgets-$theme" --clean-data > "$out/sim-widgets-$theme.log" 2>&1 \
+        || { cat "$out/sim-widgets-$theme.log"; echo "tests: widgets ($theme) FAILED"; exit 1; }
+    echo "tests: widgets ($theme) ok"
 done
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"

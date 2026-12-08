@@ -93,6 +93,15 @@ progress bars), `flags::PASSWORD` and `flags::NUMBER` for fields, `ctl::set_chec
 older system they give `None` / `false` / `Error::Invalid`. `tests/styles.pda` is the OS's
 Lua Styles example in Rust.
 
+**Charts, calendars, keypads and icons** (revision 9): `Kind::Chart` (`ctl::set_data(id,
+&[i16])`, `style::CHART_BAR` / `CHART_DOTS` / `CHART_SPARK`, the scale by `set_range`),
+`Kind::Month` (`set_date`, `date`, marked days by `set_checked(id, day - 1, true)`; the
+event's value is the day tapped, 0 when the month changed), `Kind::Keypad` (types into the
+focused field; `style::KEYPAD_PHONE` / `KEYPAD_HEX`) and `Kind::Icon` (`set_value(id,
+ctl::icon::MAIL)`), and the styles `LABEL_BADGE`, `LABEL_RULE`, `LABEL_RULE_DOTTED`,
+`LABEL_GROUP`, `LABEL_DIGITS`, `FIELD_SEARCH`, `LIST_DETAILS`. `tests/widgets.pda` is the
+OS's Lua Widgets example in Rust.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).

@@ -48,6 +48,15 @@ pub enum Kind {
     Tabs,
     /// 1-bit image: [`set_bitmap`] (display only).
     Bitmap,
+    /// Chart of numbers (revision 9): [`set_data`], [`set_range`] (display only).
+    Chart,
+    /// System icon (revision 9): [`set_value`] with an [`icon`] (display only).
+    Icon,
+    /// Month calendar (revision 9): [`set_date`], [`date`], marked days by
+    /// [`set_checked`]`(id, day - 1, on)` (the day tapped; 0 when the month changed).
+    Month,
+    /// Keypad (revision 9): types into the field with the cursor (sends nothing).
+    Keypad,
 }
 
 impl Kind {
@@ -68,6 +77,10 @@ impl Kind {
             Kind::Stepper => sys::PDA_CTL_STEPPER,
             Kind::Tabs => sys::PDA_CTL_TABS,
             Kind::Bitmap => sys::PDA_CTL_BITMAP,
+            Kind::Chart => sys::PDA_CTL_CHART,
+            Kind::Icon => sys::PDA_CTL_ICON,
+            Kind::Month => sys::PDA_CTL_MONTH,
+            Kind::Keypad => sys::PDA_CTL_KEYPAD,
         }
     }
 }
@@ -138,6 +151,65 @@ pub mod style {
     /// Progress bar: a mouth eating dots as it fills; give it the font's line plus 3
     /// (19 pixels).
     pub const PROGRESS_CHOMP: u32 = sys::PDA_STYLE_PROGRESS_CHOMP as u32;
+
+    // Revision 9.
+    /// Label shape: the text in a dark rounded box; no text: a dot.
+    pub const LABEL_BADGE: u32 = sys::PDA_STYLE_LABEL_BADGE as u32;
+    /// Label shape: a line across, the text (if any) in a gap.
+    pub const LABEL_RULE: u32 = sys::PDA_STYLE_LABEL_RULE as u32;
+    /// Label shape: the same, dotted.
+    pub const LABEL_RULE_DOTTED: u32 = sys::PDA_STYLE_LABEL_RULE_DOTTED as u32;
+    /// Label shape: a frame round the label, the text its caption; add it before the
+    /// controls inside it.
+    pub const LABEL_GROUP: u32 = sys::PDA_STYLE_LABEL_GROUP as u32;
+    /// Label shape: seven-segment digits as tall as the label.
+    pub const LABEL_DIGITS: u32 = sys::PDA_STYLE_LABEL_DIGITS as u32;
+    /// Field: a magnifier, a frame and a clear button.
+    pub const FIELD_SEARCH: u32 = sys::PDA_STYLE_FIELD_SEARCH as u32;
+    /// List (bit): items `"label\tvalue"`, the labels bold in a column.
+    pub const LIST_DETAILS: u32 = sys::PDA_STYLE_LIST_DETAILS as u32;
+    pub const CHART_LINE: u32 = sys::PDA_STYLE_CHART_LINE as u32;
+    pub const CHART_BAR: u32 = sys::PDA_STYLE_CHART_BAR as u32;
+    /// Chart: a thin line, no axes.
+    pub const CHART_SPARK: u32 = sys::PDA_STYLE_CHART_SPARK as u32;
+    pub const CHART_DOTS: u32 = sys::PDA_STYLE_CHART_DOTS as u32;
+    /// Keypad: 7 8 9 / 4 5 6 / 1 2 3 / . 0 delete.
+    pub const KEYPAD_DIGITS: u32 = sys::PDA_STYLE_KEYPAD_DIGITS as u32;
+    /// Keypad: 1 2 3 / 4 5 6 / 7 8 9 / * 0 #.
+    pub const KEYPAD_PHONE: u32 = sys::PDA_STYLE_KEYPAD_PHONE as u32;
+    /// Keypad: 0-9 A-F and delete.
+    pub const KEYPAD_HEX: u32 = sys::PDA_STYLE_KEYPAD_HEX as u32;
+}
+
+/// The system icons for [`Kind::Icon`] (revision 9), in pda.h's order.
+pub mod icon {
+    use crate::sys;
+    pub const ALARM: i32 = sys::PDA_ICON_ALARM as i32;
+    pub const BATTERY: i32 = sys::PDA_ICON_BATTERY as i32;
+    pub const LOCK: i32 = sys::PDA_ICON_LOCK as i32;
+    pub const STAR: i32 = sys::PDA_ICON_STAR as i32;
+    pub const MAIL: i32 = sys::PDA_ICON_MAIL as i32;
+    pub const WARNING: i32 = sys::PDA_ICON_WARNING as i32;
+    pub const SIGNAL: i32 = sys::PDA_ICON_SIGNAL as i32;
+    pub const WIFI: i32 = sys::PDA_ICON_WIFI as i32;
+    pub const INFO: i32 = sys::PDA_ICON_INFO as i32;
+    pub const CHECK: i32 = sys::PDA_ICON_CHECK as i32;
+    pub const CROSS: i32 = sys::PDA_ICON_CROSS as i32;
+    pub const HEART: i32 = sys::PDA_ICON_HEART as i32;
+    pub const HOME: i32 = sys::PDA_ICON_HOME as i32;
+    pub const SEARCH: i32 = sys::PDA_ICON_SEARCH as i32;
+    pub const GEAR: i32 = sys::PDA_ICON_GEAR as i32;
+    pub const CALENDAR: i32 = sys::PDA_ICON_CALENDAR as i32;
+    pub const CLOCK: i32 = sys::PDA_ICON_CLOCK as i32;
+    pub const NOTE: i32 = sys::PDA_ICON_NOTE as i32;
+    pub const PERSON: i32 = sys::PDA_ICON_PERSON as i32;
+    pub const TRASH: i32 = sys::PDA_ICON_TRASH as i32;
+    pub const PLUS: i32 = sys::PDA_ICON_PLUS as i32;
+    pub const MINUS: i32 = sys::PDA_ICON_MINUS as i32;
+    pub const FOLDER: i32 = sys::PDA_ICON_FOLDER as i32;
+    pub const FLAG: i32 = sys::PDA_ICON_FLAG as i32;
+    /// How many there are in revision 9.
+    pub const COUNT: i32 = sys::PDA_ICON_COUNT as i32;
 }
 
 /// A rectangle on the screen, in pixels.
@@ -448,7 +520,21 @@ pub fn set_style(id: u16, style: u32) -> Result<()> {
     check(pda_call!(ctl_set_style(id, s))).map(drop)
 }
 
-/// Marks or clears `row` (from 0) of a check list ([`style::LIST_CHECKS`]).
+/// A chart's numbers (revision 9; copied, at most 1024).
+pub fn set_data(id: u16, values: &[i16]) -> Result<()> {
+    if crate::api_version().1 < 9 || values.len() > 1024 {
+        return Err(crate::Error::Invalid);
+    }
+    check(pda_call!(ctl_set_data(
+        id,
+        values.as_ptr(),
+        values.len() as c_int
+    )))
+    .map(drop)
+}
+
+/// Marks or clears `row` (from 0) of a check list ([`style::LIST_CHECKS`]), or (revision
+/// 9) day `row + 1` of a month calendar.
 pub fn set_checked(id: u16, row: u32, on: bool) -> Result<()> {
     if crate::api_version().1 < 8 {
         return Err(crate::Error::Invalid);
