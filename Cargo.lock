@@ -17,6 +17,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "longpage"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "modtest"
 version = "0.1.0"
 dependencies = [

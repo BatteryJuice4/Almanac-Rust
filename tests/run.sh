@@ -18,7 +18,9 @@
 #      revision 9 styles, the OS's pictures of the Lua example sdk/examples/widgets.pda
 #   9. Toolkit (tests/toolkit.pda): the ink pad, save_png and the revision 10 styles, the
 #      OS's pictures of the Lua example sdk/examples/toolkit.pda
-#  10. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
+#  10. Long Page (tests/longpage.pda): the scroll pane, the OS's pictures of the Lua
+#      example sdk/examples/longpage.pda
+#  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
 #      against tests/ref/, without a panic; the guide's images and quoted code are there
 # tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
 # committing them (the guide's screenshots are cut from them).
@@ -130,6 +132,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-toolkit-$theme" --clean-data > "$out/sim-toolkit-$theme.log" 2>&1 \
         || { cat "$out/sim-toolkit-$theme.log"; echo "tests: toolkit ($theme) FAILED"; exit 1; }
     echo "tests: toolkit ($theme) ok"
+done
+# Long Page: the scroll pane (revision 11), the same pictures as the OS's Lua example.
+mkdir -p "$out/pkg/longpage.pda"
+"$pda" build --sim --manifest-path tests/longpage.pda/Cargo.toml --out "$out/pkg/longpage.pda" >/dev/null
+cp tests/longpage.pda/manifest.json "$out/pkg/longpage.pda/"
+sed "s#@PKG@#$out/pkg/longpage.pda#" tests/longpage.txt > "$out/longpage.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/longpage.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-longpage-$theme" --clean-data > "$out/sim-longpage-$theme.log" 2>&1 \
+        || { cat "$out/sim-longpage-$theme.log"; echo "tests: longpage ($theme) FAILED"; exit 1; }
+    echo "tests: longpage ($theme) ok"
 done
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"

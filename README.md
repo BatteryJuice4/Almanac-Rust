@@ -109,6 +109,11 @@ styles `BUTTON_HOLD`, `PROGRESS_GAUGE`, `PROGRESS_DOTS`, `SLIDER_STARS`, `LIST_G
 `TABS_SWATCH` and `SKETCH_SIGN`. `tests/toolkit.pda` is the OS's Lua Toolkit example in
 Rust.
 
+**Scroll panes** (revision 11): `Kind::Pane` (style `PANE_FRAME`) and
+`ctl::set_pane(id, pane, x, y)`, which puts a control (added at 0, 0) at x, y of the
+pane's content; `ctl::value` / `ctl::set_value` on the pane are the scroll in pixels.
+`tests/longpage.pda` is the OS's Lua Long Page example in Rust.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).

@@ -9,7 +9,7 @@
 )]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 10;
+pub const PDA_API_REVISION: u32 = 11;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -35,7 +35,7 @@ pub const PDA_MAX_MENUS: u32 = 4;
 pub const PDA_MAX_MENU_ITEMS: u32 = 10;
 pub const PDA_FILE_NAME_MAX: u32 = 31;
 pub const PDA_MODULE_DATA_SIZE: u32 = 186;
-pub const PDA_TABLE_COUNT: u32 = 80;
+pub const PDA_TABLE_COUNT: u32 = 81;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -151,6 +151,7 @@ pub const PDA_CTL_ICON: pda_ctl_kind_t = 19;
 pub const PDA_CTL_MONTH: pda_ctl_kind_t = 20;
 pub const PDA_CTL_KEYPAD: pda_ctl_kind_t = 21;
 pub const PDA_CTL_SKETCH: pda_ctl_kind_t = 22;
+pub const PDA_CTL_PANE: pda_ctl_kind_t = 23;
 pub type pda_ctl_kind_t = ::core::ffi::c_uint;
 pub type pda_gadget_fn = ::core::option::Option<
     unsafe extern "C" fn(
@@ -222,6 +223,7 @@ pub const PDA_STYLE_FIELD_COMBO: _bindgen_ty_5 = 3;
 pub const PDA_STYLE_TABS_TOOLBAR: _bindgen_ty_5 = 1;
 pub const PDA_STYLE_TABS_SWATCH: _bindgen_ty_5 = 2;
 pub const PDA_STYLE_SKETCH_SIGN: _bindgen_ty_5 = 1;
+pub const PDA_STYLE_PANE_FRAME: _bindgen_ty_5 = 1;
 pub type _bindgen_ty_5 = ::core::ffi::c_uint;
 pub const PDA_ICON_ALARM: _bindgen_ty_6 = 0;
 pub const PDA_ICON_BATTERY: _bindgen_ty_6 = 1;
@@ -684,6 +686,14 @@ pub struct pda_api_table {
             w: ::core::ffi::c_int,
             h: ::core::ffi::c_int,
             bits: *const u8,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub ctl_set_pane: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: u16,
+            pane: u16,
+            x: ::core::ffi::c_int,
+            y: ::core::ffi::c_int,
         ) -> ::core::ffi::c_int,
     >,
 }

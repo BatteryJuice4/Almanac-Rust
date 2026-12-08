@@ -60,6 +60,9 @@ pub enum Kind {
     /// Ink pad (revision 10): the pen draws in it (1 after each stroke); [`sketch_bits`],
     /// [`set_bitmap`] to set its ink, [`clear_sketch`].
     Sketch,
+    /// Scroll pane (revision 11): controls put in it with [`set_pane`] scroll inside it.
+    /// Its value is how far it is scrolled, in pixels.
+    Pane,
 }
 
 impl Kind {
@@ -85,6 +88,7 @@ impl Kind {
             Kind::Month => sys::PDA_CTL_MONTH,
             Kind::Keypad => sys::PDA_CTL_KEYPAD,
             Kind::Sketch => sys::PDA_CTL_SKETCH,
+            Kind::Pane => sys::PDA_CTL_PANE,
         }
     }
 }
@@ -206,6 +210,10 @@ pub mod style {
     pub const TABS_SWATCH: u32 = sys::PDA_STYLE_TABS_SWATCH as u32;
     /// Ink pad: a signature line.
     pub const SKETCH_SIGN: u32 = sys::PDA_STYLE_SKETCH_SIGN as u32;
+
+    // Revision 11.
+    /// Pane: a frame around it.
+    pub const PANE_FRAME: u32 = sys::PDA_STYLE_PANE_FRAME as u32;
 }
 
 /// The system icons for [`Kind::Icon`] (revision 9), in pda.h's order.
@@ -545,6 +553,16 @@ pub fn set_style(id: u16, style: u32) -> Result<()> {
     }
     let s = c_int::try_from(style).map_err(|_| crate::Error::Invalid)?;
     check(pda_call!(ctl_set_style(id, s))).map(drop)
+}
+
+/// Puts control `id` in pane `pane` at `x`, `y` of the pane's content (revision 11); `y`
+/// may go past the pane's height. Add the control at 0, 0 first, so its height is not cut
+/// to the screen's. `pane` 0 takes it out of its pane. Removing a pane removes its controls.
+pub fn set_pane(id: u16, pane: u16, x: i32, y: i32) -> Result<()> {
+    if crate::api_version().1 < 11 {
+        return Err(crate::Error::Invalid);
+    }
+    check(pda_call!(ctl_set_pane(id, pane, x, y))).map(drop)
 }
 
 /// An ink pad's ink (revision 10): rows of `(w + 7) / 8` bytes for its inside, `w - 2`
