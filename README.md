@@ -114,6 +114,10 @@ Rust.
 pane's content; `ctl::value` / `ctl::set_value` on the pane are the scroll in pixels.
 `tests/longpage.pda` is the OS's Lua Long Page example in Rust.
 
+**256 controls** (revision 12): an app may have up to `pda_sys::PDA_MAX_CONTROLS` (256)
+controls at once, on every tab and in every pane; 32 before revision 12, so an app that
+makes more checks `pda::api_version().1 >= 12`.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).
