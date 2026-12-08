@@ -86,6 +86,58 @@ pub mod flags {
     pub const READ_ONLY: u32 = crate::sys::PDA_CTL_F_READONLY;
     /// Time selector: the picker offers No Time.
     pub const NO_TIME: u32 = crate::sys::PDA_CTL_F_NO_TIME;
+    /// Field: one line shown as `*`s (revision 8).
+    pub const PASSWORD: u32 = crate::sys::PDA_CTL_F_PASSWORD;
+    /// Field: digits, a leading `-` and one `.` (revision 8).
+    pub const NUMBER: u32 = crate::sys::PDA_CTL_F_NUMBER;
+}
+
+/// Looks for [`set_style`] (revision 8): each kind has its own; 0 is the classic look.
+/// The label, list and slider styles are bits and combine with `|`.
+pub mod style {
+    use crate::sys;
+    pub const CLASSIC: u32 = sys::PDA_STYLE_DEFAULT as u32;
+    /// Button: thick frame; Return presses it.
+    pub const BUTTON_DEFAULT: u32 = sys::PDA_STYLE_BUTTON_DEFAULT as u32;
+    pub const BUTTON_SQUARE: u32 = sys::PDA_STYLE_BUTTON_SQUARE as u32;
+    /// Button: small font, tighter corners.
+    pub const BUTTON_SMALL: u32 = sys::PDA_STYLE_BUTTON_SMALL as u32;
+    /// Button: the picture given with [`set_bitmap`](super::set_bitmap), text under it.
+    pub const BUTTON_ICON: u32 = sys::PDA_STYLE_BUTTON_ICON as u32;
+    /// Push buttons of a group placed edge to edge (overlapping by 1 pixel): one bar.
+    pub const PUSH_SEGMENT: u32 = sys::PDA_STYLE_PUSH_SEGMENT as u32;
+    /// Check box: round; with a group, exactly one is on.
+    pub const CHECK_RADIO: u32 = sys::PDA_STYLE_CHECK_RADIO as u32;
+    /// Check box: an on/off slide switch.
+    pub const CHECK_SWITCH: u32 = sys::PDA_STYLE_CHECK_SWITCH as u32;
+    /// Repeat button: a bare arrow.
+    pub const REPEAT_UP: u32 = sys::PDA_STYLE_REPEAT_UP as u32;
+    pub const REPEAT_DOWN: u32 = sys::PDA_STYLE_REPEAT_DOWN as u32;
+    pub const REPEAT_LEFT: u32 = sys::PDA_STYLE_REPEAT_LEFT as u32;
+    pub const REPEAT_RIGHT: u32 = sys::PDA_STYLE_REPEAT_RIGHT as u32;
+    /// Field: a frame instead of dotted lines.
+    pub const FIELD_BOXED: u32 = sys::PDA_STYLE_FIELD_BOXED as u32;
+    /// List (bit): an item's text after a tab is right-aligned.
+    pub const LIST_COLUMNS: u32 = sys::PDA_STYLE_LIST_COLUMNS as u32;
+    /// List (bit): a check box per row ([`set_checked`](super::set_checked)).
+    pub const LIST_CHECKS: u32 = sys::PDA_STYLE_LIST_CHECKS as u32;
+    /// Label (bit): word-wrapped over its height.
+    pub const LABEL_WRAP: u32 = sys::PDA_STYLE_LABEL_WRAP as u32;
+    /// Label (bit): bold, a rule under it.
+    pub const LABEL_HEADING: u32 = sys::PDA_STYLE_LABEL_HEADING as u32;
+    /// Label (bit): light text on a dark bar.
+    pub const LABEL_REVERSED: u32 = sys::PDA_STYLE_LABEL_REVERSED as u32;
+    /// Slider (bit): up and down, the minimum at the bottom.
+    pub const SLIDER_VERTICAL: u32 = sys::PDA_STYLE_SLIDER_VERTICAL as u32;
+    /// Slider (bit): a mark at each step.
+    pub const SLIDER_TICKS: u32 = sys::PDA_STYLE_SLIDER_TICKS as u32;
+    /// Slider (bit): the value beside it.
+    pub const SLIDER_VALUE: u32 = sys::PDA_STYLE_SLIDER_VALUE as u32;
+    /// Progress bar: blocks.
+    pub const PROGRESS_SEGMENT: u32 = sys::PDA_STYLE_PROGRESS_SEGMENT as u32;
+    /// Progress bar: a mouth eating dots as it fills; give it the font's line plus 3
+    /// (19 pixels).
+    pub const PROGRESS_CHOMP: u32 = sys::PDA_STYLE_PROGRESS_CHOMP as u32;
 }
 
 /// A rectangle on the screen, in pixels.
@@ -382,8 +434,40 @@ pub fn link_scroll(id: u16, scroll_id: u16) -> Result<()> {
     check(pda_call!(ctl_link_scroll(id, scroll_id))).map(drop)
 }
 
-/// A bitmap control's image: rows of `(w + 7) / 8` bytes, most significant bit leftmost,
-/// 1 = ink (copied).
+/// How control `id` looks: a [`style`] constant for its kind (revision 8; on an older
+/// system only [`style::CLASSIC`] is accepted). Redraw it after.
+pub fn set_style(id: u16, style: u32) -> Result<()> {
+    if crate::api_version().1 < 8 {
+        return if style == 0 {
+            Ok(())
+        } else {
+            Err(crate::Error::Invalid)
+        };
+    }
+    let s = c_int::try_from(style).map_err(|_| crate::Error::Invalid)?;
+    check(pda_call!(ctl_set_style(id, s))).map(drop)
+}
+
+/// Marks or clears `row` (from 0) of a check list ([`style::LIST_CHECKS`]).
+pub fn set_checked(id: u16, row: u32, on: bool) -> Result<()> {
+    if crate::api_version().1 < 8 {
+        return Err(crate::Error::Invalid);
+    }
+    let r = c_int::try_from(row).map_err(|_| crate::Error::Invalid)?;
+    check(pda_call!(ctl_set_checked(id, r, on))).map(drop)
+}
+
+/// Whether `row` (from 0) of a check list is marked.
+pub fn checked(id: u16, row: u32) -> Result<bool> {
+    if crate::api_version().1 < 8 {
+        return Err(crate::Error::Invalid);
+    }
+    let r = c_int::try_from(row).map_err(|_| crate::Error::Invalid)?;
+    check(pda_call!(ctl_get_checked(id, r))).map(|v| v == 1)
+}
+
+/// A bitmap control's (or, revision 8, an icon button's) image: rows of `(w + 7) / 8`
+/// bytes, most significant bit leftmost, 1 = ink (copied).
 pub fn set_bitmap(id: u16, w: i32, h: i32, bits: &[u8]) -> Result<()> {
     let need = crate::bitmap_len(w, h);
     if need == 0 || bits.len() < need {

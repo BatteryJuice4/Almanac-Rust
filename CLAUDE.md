@@ -34,6 +34,8 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   `tests/ui/qrapp/recipes.pda`, scanned codes) and Where's (`tests/where.txt`, the OS's
   Lua `sdk/examples/where.pda`, the location, revision 6). `tests/modtest.txt` checks the
   module API (revision 7) through the files Mod Test writes (the simulator's `filehas`).
+  Styles (`tests/styles.txt`, revision 8: control styles and dialogs) must match the
+  pictures of the OS's Lua `sdk/examples/styles.pda`.
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its
   `ANCHOR` lines and cuts its screenshots from `tests/ref/` (`docs/images.txt`,
   `tools/docimages.py`): never draw them by hand. After changing the game, re-run

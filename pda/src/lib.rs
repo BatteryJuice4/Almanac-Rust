@@ -40,6 +40,7 @@ pub use pda_sys as sys;
 
 mod cstr;
 pub mod ctl;
+pub mod dialog;
 pub mod fs;
 mod gfx;
 pub mod menu;

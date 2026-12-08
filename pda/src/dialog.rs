@@ -1,0 +1,106 @@
+//! Dialogs beyond [`alert`](crate::alert) (pda.h revision 8): a line of text, a list to
+//! choose from, a progress box and a passing status line. On an older system they return
+//! `None` / `false` at once (or do nothing).
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::ffi::{c_char, c_int};
+
+use crate::cstr;
+use crate::sys::{self, pda_call};
+
+fn new_enough() -> bool {
+    crate::api_version().1 >= 8
+}
+
+/// What a [`prompt`] accepts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Input {
+    Text,
+    /// Shown as `*`s.
+    Password,
+    /// Digits, a leading `-` and one `.`.
+    Number,
+}
+
+/// A one-line question with OK and Cancel, starting with `text`, taking up to `max` bytes.
+/// The answer, or `None` for Cancel.
+pub fn prompt(title: &str, label: &str, text: &str, input: Input, max: usize) -> Option<String> {
+    if !new_enough() {
+        return None;
+    }
+    let cap = max.clamp(1, 1024) + 1;
+    let mut buf = alloc::vec![0u8; cap];
+    let t = cstr::owned(text);
+    let n = (t.len() - 1).min(cap - 1);
+    buf[..n].copy_from_slice(&t[..n]);
+    let flags = match input {
+        Input::Text => 0,
+        Input::Password => sys::PDA_CTL_F_PASSWORD,
+        Input::Number => sys::PDA_CTL_F_NUMBER,
+    };
+    let p = buf.as_mut_ptr() as *mut c_char;
+    let r = cstr::with(title, |tp| {
+        if label.is_empty() {
+            pda_call!(prompt(tp, core::ptr::null(), p, cap as c_int, flags))
+        } else {
+            cstr::with(label, |lp| {
+                pda_call!(prompt(tp, lp, p, cap as c_int, flags))
+            })
+        }
+    });
+    (r == 1).then(|| cstr::from_buf(&buf))
+}
+
+/// A list to choose from (8 rows show, more scroll), `sel` chosen at first. The item
+/// chosen (from 0), or `None`.
+pub fn choose<S: AsRef<str>>(title: &str, items: &[S], sel: Option<usize>) -> Option<usize> {
+    if !new_enough() || items.is_empty() {
+        return None;
+    }
+    let text: Vec<Vec<u8>> = items.iter().map(|s| cstr::owned(s.as_ref())).collect();
+    let ptrs: Vec<*const c_char> = text.iter().map(|t| t.as_ptr() as *const c_char).collect();
+    let n = ptrs.len().min(32767) as c_int;
+    let s = sel.map_or(-1, |s| s.min(32767) as c_int);
+    let r = cstr::with(title, |tp| pda_call!(choose(tp, ptrs.as_ptr(), n, s)));
+    usize::try_from(r).ok()
+}
+
+/// Opens the progress box (one at a time). While it is open the pen goes to it: the app
+/// gets no pen events. Work may run in one go or a step at a time from a timer.
+pub fn progress_open(title: &str, message: &str) -> bool {
+    new_enough() && cstr::with2(title, message, |t, m| pda_call!(progress_open(t, m))) == 1
+}
+
+/// Moves the bar (0..=100) and, if given, changes the line. `false` once the user has
+/// tapped Cancel (or the app is being stopped): stop then, and [`progress_close`].
+pub fn progress_set(percent: u32, message: Option<&str>) -> bool {
+    if !new_enough() {
+        return false;
+    }
+    let p = percent.min(100) as c_int;
+    match message {
+        Some(m) => cstr::with(m, |mp| pda_call!(progress_set(p, mp))) == 1,
+        None => pda_call!(progress_set(p, core::ptr::null())) == 1,
+    }
+}
+
+/// Takes the progress box away.
+pub fn progress_close() {
+    if new_enough() {
+        pda_call!(progress_close())
+    }
+}
+
+/// A line along the bottom of the app area for `ms` milliseconds (0: 2000, at most
+/// 10000), then [`Event::Redraw`](crate::Event::Redraw) to paint that part again. `None`
+/// takes it away now.
+pub fn status(message: Option<&str>, ms: u32) {
+    if !new_enough() {
+        return;
+    }
+    let ms = ms.min(10_000) as c_int;
+    match message {
+        Some(m) => cstr::with(m, |mp| pda_call!(status(mp, ms))),
+        None => pda_call!(status(core::ptr::null(), 0)),
+    }
+}

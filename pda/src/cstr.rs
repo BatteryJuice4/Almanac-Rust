@@ -20,6 +20,10 @@ pub(crate) fn with<R>(s: &str, f: impl FnOnce(*const c_char) -> R) -> R {
     }
 }
 
+pub(crate) fn with2<R>(a: &str, b: &str, f: impl FnOnce(*const c_char, *const c_char) -> R) -> R {
+    with(a, |pa| with(b, |pb| f(pa, pb)))
+}
+
 pub(crate) fn with3<R>(
     a: &str,
     b: &str,

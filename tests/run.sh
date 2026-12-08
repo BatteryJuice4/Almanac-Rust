@@ -12,7 +12,9 @@
 #      pictures of the Lua example sdk/examples/where.pda
 #   6. Mod Test (tests/modtest.pda) uses pda::module (revision 7) with the simulated Maker
 #      module: what it wrote is checked with the simulator's filehas
-#   7. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
+#   7. Styles (tests/styles.pda): control styles and dialogs (revision 8), the OS's
+#      pictures of the Lua example sdk/examples/styles.pda
+#   8. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
 #      against tests/ref/, without a panic; the guide's images and quoted code are there
 # tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
 # committing them (the guide's screenshots are cut from them).
@@ -89,6 +91,18 @@ sed "s#@PKG@#$out/pkg/modtest.pda#" tests/modtest.txt > "$out/modtest.txt"
     --data-dir "$out/sim-data-modtest" --clean-data > "$out/sim-modtest.log" 2>&1 \
     || { cat "$out/sim-modtest.log"; echo "tests: modtest FAILED"; exit 1; }
 echo "tests: modtest ok"
+# Styles: control styles and dialogs (revision 8), the same pictures as the OS's Lua example.
+mkdir -p "$out/pkg/styles.pda"
+"$pda" build --sim --manifest-path tests/styles.pda/Cargo.toml --out "$out/pkg/styles.pda" >/dev/null
+cp tests/styles.pda/manifest.json "$out/pkg/styles.pda/"
+sed "s#@PKG@#$out/pkg/styles.pda#" tests/styles.txt > "$out/styles.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/styles.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-styles-$theme" --clean-data > "$out/sim-styles-$theme.log" 2>&1 \
+        || { cat "$out/sim-styles-$theme.log"; echo "tests: styles ($theme) FAILED"; exit 1; }
+    echo "tests: styles ($theme) ok"
+done
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"
 "$pda" build --sim --manifest-path examples/hedgerow.pda/Cargo.toml --out "$out/pkg/hedgerow.pda" >/dev/null

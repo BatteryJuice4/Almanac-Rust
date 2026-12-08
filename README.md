@@ -83,6 +83,16 @@ module-specific bytes; `module::i2c(addr, tx, rx)` one transaction with a chip o
 system drives itself). News arrives as `Event::Module(ModuleEvent::Ready | Removed | Int |
 Data)`. The OS's `docs/maker.md`; `tests/modtest.pda` uses each call.
 
+**Styles and dialogs** (revision 8): `ctl::set_style(id, ctl::style::CHECK_RADIO)` and the
+other `ctl::style` looks (button default/square/small/icon, segmented push buttons, radio
+and switch check boxes, arrow repeat buttons, boxed fields, check lists and columns,
+wrapped/heading/reversed labels, vertical/ticked/valued sliders, segmented and chomp
+progress bars), `flags::PASSWORD` and `flags::NUMBER` for fields, `ctl::set_checked` /
+`ctl::checked`, an icon button's picture through `ctl::set_bitmap`, and `pda::dialog`:
+`prompt`, `choose`, `progress_open` / `progress_set` / `progress_close`, `status`. On an
+older system they give `None` / `false` / `Error::Invalid`. `tests/styles.pda` is the OS's
+Lua Styles example in Rust.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).
