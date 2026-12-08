@@ -118,6 +118,13 @@ pane's content; `ctl::value` / `ctl::set_value` on the pane are the scroll in pi
 controls at once, on every tab and in every pane; 32 before revision 12, so an app that
 makes more checks `pda::api_version().1 >= 12`.
 
+**More styles** (revision 13): `style::LABEL_MIDDLE`, `LIST_ICONS`, `POPUP_BUTTON`,
+`FIELD_SUGGEST` (choices from `ctl::set_items` on the field), `FIELD_VIEW`,
+`STEPPER_INLINE` / `_WHEEL` / `_PAGES`, `PROGRESS_METER` / `_BUSY`, `SLIDER_HEARTS` /
+`_ROUND`, `TABS_SEGMENT` / `_BOTTOM` and `SCROLL_ARROWS`, and
+`pda::dialog::prompt_number(title, label, value, min, max)`. `tests/extras.pda` is the
+OS's Lua Extras example in Rust.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).

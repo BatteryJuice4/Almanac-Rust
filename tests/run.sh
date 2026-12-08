@@ -20,6 +20,8 @@
 #      OS's pictures of the Lua example sdk/examples/toolkit.pda
 #  10. Long Page (tests/longpage.pda): the scroll pane, the OS's pictures of the Lua
 #      example sdk/examples/longpage.pda
+#  10b. Extras (tests/extras.pda): the revision 13 styles and prompt_number, the OS's
+#      pictures of the Lua example sdk/examples/extras.pda
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
 #      against tests/ref/, without a panic; the guide's images and quoted code are there
 # tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
@@ -144,6 +146,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-longpage-$theme" --clean-data > "$out/sim-longpage-$theme.log" 2>&1 \
         || { cat "$out/sim-longpage-$theme.log"; echo "tests: longpage ($theme) FAILED"; exit 1; }
     echo "tests: longpage ($theme) ok"
+done
+# Extras: the styles and number dialog of revision 13, the same pictures as the OS's Lua example.
+mkdir -p "$out/pkg/extras.pda"
+"$pda" build --sim --manifest-path tests/extras.pda/Cargo.toml --out "$out/pkg/extras.pda" >/dev/null
+cp tests/extras.pda/manifest.json "$out/pkg/extras.pda/"
+sed "s#@PKG@#$out/pkg/extras.pda#" tests/extras.txt > "$out/extras.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/extras.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-extras-$theme" --clean-data > "$out/sim-extras-$theme.log" 2>&1 \
+        || { cat "$out/sim-extras-$theme.log"; echo "tests: extras ($theme) FAILED"; exit 1; }
+    echo "tests: extras ($theme) ok"
 done
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"

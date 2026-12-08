@@ -51,6 +51,25 @@ pub fn prompt(title: &str, label: &str, text: &str, input: Input, max: usize) ->
     (r == 1).then(|| cstr::from_buf(&buf))
 }
 
+/// A whole number from `min` to `max` (revision 13), typed or tapped on a keypad, starting
+/// at `value`. A number out of range is not taken. The number, or `None` for Cancel (and
+/// on a system older than revision 13).
+pub fn prompt_number(title: &str, label: &str, value: i32, min: i32, max: i32) -> Option<i32> {
+    if crate::api_version().1 < 13 {
+        return None;
+    }
+    let mut v = value.clamp(min.min(max), max.max(min));
+    let p = &mut v as *mut i32;
+    let r = cstr::with(title, |tp| {
+        if label.is_empty() {
+            pda_call!(prompt_number(tp, core::ptr::null(), p, min, max))
+        } else {
+            cstr::with(label, |lp| pda_call!(prompt_number(tp, lp, p, min, max)))
+        }
+    });
+    (r == 1).then_some(v)
+}
+
 /// A list to choose from (8 rows show, more scroll), `sel` chosen at first. The item
 /// chosen (from 0), or `None`.
 pub fn choose<S: AsRef<str>>(title: &str, items: &[S], sel: Option<usize>) -> Option<usize> {

@@ -1,0 +1,13 @@
+[package]
+name = "extras"
+description = "A test app for the styles and number dialog of pda.h revision 13, in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

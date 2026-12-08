@@ -214,6 +214,40 @@ pub mod style {
     // Revision 11.
     /// Pane: a frame around it.
     pub const PANE_FRAME: u32 = sys::PDA_STYLE_PANE_FRAME as u32;
+
+    // Revision 13.
+    /// Label (bit): one line too long is cut in the middle, `"Start...end"`.
+    pub const LABEL_MIDDLE: u32 = sys::PDA_STYLE_LABEL_MIDDLE as u32;
+    /// List (bit): items `"icon\tText"`, a system icon before each row. Not with grid,
+    /// outline or details.
+    pub const LIST_ICONS: u32 = sys::PDA_STYLE_LIST_ICONS as u32;
+    /// Popup trigger: a rounded button, its arrow at the right.
+    pub const POPUP_BUTTON: u32 = sys::PDA_STYLE_POPUP_BUTTON as u32;
+    /// Field: boxed; as you type, the rest of the first matching choice (given with
+    /// [`set_items`](super::set_items)) is shown chosen: Return or a tap takes it.
+    pub const FIELD_SUGGEST: u32 = sys::PDA_STYLE_FIELD_SUGGEST as u32;
+    /// Field: read-only wrapped text in a frame with its own scroll bar.
+    pub const FIELD_VIEW: u32 = sys::PDA_STYLE_FIELD_VIEW as u32;
+    /// Stepper: `[-] value [+]`.
+    pub const STEPPER_INLINE: u32 = sys::PDA_STYLE_STEPPER_INLINE as u32;
+    /// Stepper: the value, the ones before and after it above and below (tap them).
+    pub const STEPPER_WHEEL: u32 = sys::PDA_STYLE_STEPPER_WHEEL as u32;
+    /// Stepper: `< 2 of 5 >`.
+    pub const STEPPER_PAGES: u32 = sys::PDA_STYLE_STEPPER_PAGES as u32;
+    /// Progress bar: a vertical bar filling upwards.
+    pub const PROGRESS_METER: u32 = sys::PDA_STYLE_PROGRESS_METER as u32;
+    /// Progress bar: stripes that move a step with each new value (no timer).
+    pub const PROGRESS_BUSY: u32 = sys::PDA_STYLE_PROGRESS_BUSY as u32;
+    /// Slider: a rating with hearts (includes [`SLIDER_STARS`]).
+    pub const SLIDER_HEARTS: u32 = sys::PDA_STYLE_SLIDER_HEARTS as u32;
+    /// Slider: a rating with dots (includes [`SLIDER_STARS`]).
+    pub const SLIDER_ROUND: u32 = sys::PDA_STYLE_SLIDER_ROUND as u32;
+    /// Tab row: a joined bar, the chosen one dark.
+    pub const TABS_SEGMENT: u32 = sys::PDA_STYLE_TABS_SEGMENT as u32;
+    /// Tab row: folder tabs hanging under the page.
+    pub const TABS_BOTTOM: u32 = sys::PDA_STYLE_TABS_BOTTOM as u32;
+    /// Scroll bar: only the up and down arrows.
+    pub const SCROLL_ARROWS: u32 = sys::PDA_STYLE_SCROLL_ARROWS as u32;
 }
 
 /// The system icons for [`Kind::Icon`] (revision 9), in pda.h's order.
