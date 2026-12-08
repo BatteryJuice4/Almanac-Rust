@@ -1,0 +1,39 @@
+# themes: both
+# Rows in Rust (tests/rows.pda): revision 15. The same steps and pictures as the OS's
+# Lua example (os/tests/ui/rowmenu.txt). tests/run.sh puts the package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/rows.pda
+usb connect
+usb eject
+wait 100
+app rows
+wait 100
+check rowmenu_start_$THEME
+tap 40 57                       # a quick tap on Milk: chosen
+check rowmenu_tap_$THEME
+down 40 85                      # hold Cheese...
+wait 600
+check rowmenu_list_$THEME       # ...its menu
+up 40 85
+tap 60 105                      # Move to Top
+wait 50
+check rowmenu_moved_$THEME
+down 40 147                     # hold Bins
+wait 600
+up 40 147
+tap 200 20                      # a tap outside: nothing
+wait 50
+check rowmenu_closed_$THEME
+down 40 147                     # hold Bins again
+wait 600
+up 40 147
+check rowmenu_table_$THEME
+tap 40 159                      # Done
+wait 50
+check rowmenu_done_$THEME
+down 40 71                      # the pen held but moving: no menu
+move 40 80
+move 40 90
+wait 600
+up 40 90
+wait 50
+check rowmenu_moving_$THEME

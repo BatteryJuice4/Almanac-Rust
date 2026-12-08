@@ -22,6 +22,8 @@
 #      example sdk/examples/longpage.pda
 #  10b. Extras (tests/extras.pda): the revision 13 styles and prompt_number, the OS's
 #      pictures of the Lua example sdk/examples/extras.pda
+#  10d. Rows (tests/rows.pda): row menus (revision 15), the OS's pictures of the Lua
+#      example sdk/examples/rows.pda
 #  10c. Clip Test (tests/cliptest.pda): the clipboard (revision 14), text copied in Memo
 #      Pad read by the app and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
@@ -160,6 +162,19 @@ for theme in mono color; do
         --data-dir "$out/sim-data-extras-$theme" --clean-data > "$out/sim-extras-$theme.log" 2>&1 \
         || { cat "$out/sim-extras-$theme.log"; echo "tests: extras ($theme) FAILED"; exit 1; }
     echo "tests: extras ($theme) ok"
+done
+
+# Rows: row menus of revision 15, the same pictures as the OS's Lua example.
+mkdir -p "$out/pkg/rows.pda"
+"$pda" build --sim --manifest-path tests/rows.pda/Cargo.toml --out "$out/pkg/rows.pda" >/dev/null
+cp tests/rows.pda/manifest.json "$out/pkg/rows.pda/"
+sed "s#@PKG@#$out/pkg/rows.pda#" tests/rows.txt > "$out/rows.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/rows.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-rows-$theme" --clean-data > "$out/sim-rows-$theme.log" 2>&1 \
+        || { cat "$out/sim-rows-$theme.log"; echo "tests: rows ($theme) FAILED"; exit 1; }
+    echo "tests: rows ($theme) ok"
 done
 
 mkdir -p "$out/pkg/cliptest.pda"

@@ -312,6 +312,7 @@ pub struct Cell {
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Slot {
     Items,
+    RowMenu,
     Field,
     Bitmap,
     Draw,
@@ -431,6 +432,23 @@ pub fn set_items<S: AsRef<str>>(id: u16, items: &[S]) -> Result<()> {
     // The old items stay valid until the system has the new ones.
     check(pda_call!(ctl_set_items(id, kept_items.ptrs.as_ptr(), n)))?;
     keep(id, Slot::Items, kept_items);
+    Ok(())
+}
+
+/// A menu every row of a list or table opens when the pen is held still on it for half a
+/// second (revision 15; copied). A choice sends [`Event::RowMenu`](crate::Event::RowMenu).
+/// An empty slice takes it away. [`Error::Invalid`](crate::Error::Invalid) on a system
+/// older than revision 15.
+pub fn set_row_menu<S: AsRef<str>>(id: u16, items: &[S]) -> Result<()> {
+    if crate::api_version().1 < 15 {
+        return Err(crate::Error::Invalid);
+    }
+    let text: Vec<Vec<u8>> = items.iter().map(|s| cstr::owned(s.as_ref())).collect();
+    let ptrs: Vec<*const c_char> = text.iter().map(|t| t.as_ptr() as *const c_char).collect();
+    let n = ptrs.len().min(1000) as c_int;
+    let kept_items = Box::new(Items { _text: text, ptrs });
+    check(pda_call!(ctl_set_row_menu(id, kept_items.ptrs.as_ptr(), n)))?;
+    keep(id, Slot::RowMenu, kept_items);
     Ok(())
 }
 

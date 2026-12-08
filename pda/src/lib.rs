@@ -119,6 +119,15 @@ pub enum Event {
     Redraw,
     /// News from the expansion module (revision 7, [`module`]).
     Module(ModuleEvent),
+    /// An item of a list's or table's row menu was chosen (revision 15,
+    /// [`ctl::set_row_menu`]): the control, the row held, the item and, for a table, the
+    /// column; all from 0.
+    RowMenu {
+        id: u16,
+        row: i32,
+        item: i32,
+        col: i32,
+    },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -190,6 +199,12 @@ impl Event {
                 sys::PDA_MODULE_DATA => ModuleEvent::Data,
                 id => ModuleEvent::Other(id as u16),
             }),
+            sys::PDA_EVT_ROW_MENU => Event::RowMenu {
+                id: e.id,
+                row: e.value as i32,
+                item: e.key as i32,
+                col: x,
+            },
             t => Event::Other(t as u16),
         }
     }
