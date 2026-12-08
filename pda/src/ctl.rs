@@ -57,6 +57,9 @@ pub enum Kind {
     Month,
     /// Keypad (revision 9): types into the field with the cursor (sends nothing).
     Keypad,
+    /// Ink pad (revision 10): the pen draws in it (1 after each stroke); [`sketch_bits`],
+    /// [`set_bitmap`] to set its ink, [`clear_sketch`].
+    Sketch,
 }
 
 impl Kind {
@@ -81,6 +84,7 @@ impl Kind {
             Kind::Icon => sys::PDA_CTL_ICON,
             Kind::Month => sys::PDA_CTL_MONTH,
             Kind::Keypad => sys::PDA_CTL_KEYPAD,
+            Kind::Sketch => sys::PDA_CTL_SKETCH,
         }
     }
 }
@@ -179,6 +183,29 @@ pub mod style {
     pub const KEYPAD_PHONE: u32 = sys::PDA_STYLE_KEYPAD_PHONE as u32;
     /// Keypad: 0-9 A-F and delete.
     pub const KEYPAD_HEX: u32 = sys::PDA_STYLE_KEYPAD_HEX as u32;
+
+    // Revision 10.
+    /// Button: fires after being held a second, filling as it is held.
+    pub const BUTTON_HOLD: u32 = sys::PDA_STYLE_BUTTON_HOLD as u32;
+    /// Progress bar: a dial with a needle.
+    pub const PROGRESS_GAUGE: u32 = sys::PDA_STYLE_PROGRESS_GAUGE as u32;
+    /// Progress bar: page dots, one per value from min to max.
+    pub const PROGRESS_DOTS: u32 = sys::PDA_STYLE_PROGRESS_DOTS as u32;
+    /// Slider (bit): `max - min` stars to rate with.
+    pub const SLIDER_STARS: u32 = sys::PDA_STYLE_SLIDER_STARS as u32;
+    /// List (bit): items `"icon\tLabel"` as a grid of system icons.
+    pub const LIST_GRID: u32 = sys::PDA_STYLE_LIST_GRID as u32;
+    /// List (bit): two leading spaces a level; parents fold ([`set_checked`](super::set_checked)
+    /// folds). Not with [`LIST_CHECKS`].
+    pub const LIST_OUTLINE: u32 = sys::PDA_STYLE_LIST_OUTLINE as u32;
+    /// Field: an arrow offers the choices given with [`set_items`](super::set_items).
+    pub const FIELD_COMBO: u32 = sys::PDA_STYLE_FIELD_COMBO as u32;
+    /// Tab row: items are icon names, a row of buttons (the value: which one).
+    pub const TABS_TOOLBAR: u32 = sys::PDA_STYLE_TABS_TOOLBAR as u32;
+    /// Tab row: eight colours (patterns in mono) to choose from; no items.
+    pub const TABS_SWATCH: u32 = sys::PDA_STYLE_TABS_SWATCH as u32;
+    /// Ink pad: a signature line.
+    pub const SKETCH_SIGN: u32 = sys::PDA_STYLE_SKETCH_SIGN as u32;
 }
 
 /// The system icons for [`Kind::Icon`] (revision 9), in pda.h's order.
@@ -518,6 +545,26 @@ pub fn set_style(id: u16, style: u32) -> Result<()> {
     }
     let s = c_int::try_from(style).map_err(|_| crate::Error::Invalid)?;
     check(pda_call!(ctl_set_style(id, s))).map(drop)
+}
+
+/// An ink pad's ink (revision 10): rows of `(w + 7) / 8` bytes for its inside, `w - 2`
+/// by `h - 2` of the control, 1 = ink.
+pub fn sketch_bits(id: u16) -> Result<Vec<u8>> {
+    if crate::api_version().1 < 10 {
+        return Err(crate::Error::Invalid);
+    }
+    let need = check(pda_call!(ctl_get_bitmap(id, core::ptr::null_mut(), 0)))?;
+    let mut v = alloc::vec![0u8; need as usize];
+    check(pda_call!(ctl_get_bitmap(id, v.as_mut_ptr(), need)))?;
+    Ok(v)
+}
+
+/// Clears an ink pad (revision 10).
+pub fn clear_sketch(id: u16) -> Result<()> {
+    if crate::api_version().1 < 10 {
+        return Err(crate::Error::Invalid);
+    }
+    check(pda_call!(ctl_set_bitmap(id, 0, 0, core::ptr::null()))).map(drop)
 }
 
 /// A chart's numbers (revision 9; copied, at most 1024).

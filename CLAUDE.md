@@ -36,7 +36,8 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   module API (revision 7) through the files Mod Test writes (the simulator's `filehas`).
   Styles (`tests/styles.txt`, revision 8: control styles and dialogs) must match the
   pictures of the OS's Lua `sdk/examples/styles.pda`, and Widgets (`tests/widgets.txt`,
-  revision 9: charts, calendars, keypads, icons) those of `sdk/examples/widgets.pda`.
+  revision 9: charts, calendars, keypads, icons) those of `sdk/examples/widgets.pda`, and
+  Toolkit (`tests/toolkit.txt`, revision 10) those of `sdk/examples/toolkit.pda`.
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its
   `ANCHOR` lines and cuts its screenshots from `tests/ref/` (`docs/images.txt`,
   `tools/docimages.py`): never draw them by hand. After changing the game, re-run

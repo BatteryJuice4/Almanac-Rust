@@ -1,0 +1,13 @@
+[package]
+name = "toolkit"
+description = "A test app for ink pads, toolbars, swatches and more styles (pda.h revision 10), in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

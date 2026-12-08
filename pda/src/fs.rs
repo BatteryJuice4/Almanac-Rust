@@ -35,6 +35,18 @@ pub fn read_to_string(name: &str) -> Result<String> {
     read(name).map(|b| String::from_utf8_lossy(&b).into_owned())
 }
 
+/// Writes a 1-bit picture (rows of `(w + 7) / 8` bytes, 1 = ink) as a black-and-white PNG
+/// in the app's folder (revision 10).
+pub fn save_png(name: &str, w: i32, h: i32, bits: &[u8]) -> Result<()> {
+    if crate::api_version().1 < 10 || w < 1 || h < 1 || bits.len() < crate::bitmap_len(w, h) {
+        return Err(crate::Error::Invalid);
+    }
+    check(cstr::with(name, |n| {
+        pda_call!(bitmap_save_png(n, w, h, bits.as_ptr()))
+    }))
+    .map(drop)
+}
+
 /// Replaces the file with `data`.
 pub fn write(name: &str, data: impl AsRef<[u8]>) -> Result<()> {
     let d = data.as_ref();

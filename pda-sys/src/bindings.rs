@@ -9,7 +9,7 @@
 )]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 9;
+pub const PDA_API_REVISION: u32 = 10;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -35,7 +35,7 @@ pub const PDA_MAX_MENUS: u32 = 4;
 pub const PDA_MAX_MENU_ITEMS: u32 = 10;
 pub const PDA_FILE_NAME_MAX: u32 = 31;
 pub const PDA_MODULE_DATA_SIZE: u32 = 186;
-pub const PDA_TABLE_COUNT: u32 = 78;
+pub const PDA_TABLE_COUNT: u32 = 80;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -150,6 +150,7 @@ pub const PDA_CTL_CHART: pda_ctl_kind_t = 18;
 pub const PDA_CTL_ICON: pda_ctl_kind_t = 19;
 pub const PDA_CTL_MONTH: pda_ctl_kind_t = 20;
 pub const PDA_CTL_KEYPAD: pda_ctl_kind_t = 21;
+pub const PDA_CTL_SKETCH: pda_ctl_kind_t = 22;
 pub type pda_ctl_kind_t = ::core::ffi::c_uint;
 pub type pda_gadget_fn = ::core::option::Option<
     unsafe extern "C" fn(
@@ -211,6 +212,16 @@ pub const PDA_STYLE_CHART_DOTS: _bindgen_ty_5 = 3;
 pub const PDA_STYLE_KEYPAD_DIGITS: _bindgen_ty_5 = 0;
 pub const PDA_STYLE_KEYPAD_PHONE: _bindgen_ty_5 = 1;
 pub const PDA_STYLE_KEYPAD_HEX: _bindgen_ty_5 = 2;
+pub const PDA_STYLE_BUTTON_HOLD: _bindgen_ty_5 = 5;
+pub const PDA_STYLE_PROGRESS_GAUGE: _bindgen_ty_5 = 3;
+pub const PDA_STYLE_PROGRESS_DOTS: _bindgen_ty_5 = 4;
+pub const PDA_STYLE_SLIDER_STARS: _bindgen_ty_5 = 8;
+pub const PDA_STYLE_LIST_GRID: _bindgen_ty_5 = 8;
+pub const PDA_STYLE_LIST_OUTLINE: _bindgen_ty_5 = 16;
+pub const PDA_STYLE_FIELD_COMBO: _bindgen_ty_5 = 3;
+pub const PDA_STYLE_TABS_TOOLBAR: _bindgen_ty_5 = 1;
+pub const PDA_STYLE_TABS_SWATCH: _bindgen_ty_5 = 2;
+pub const PDA_STYLE_SKETCH_SIGN: _bindgen_ty_5 = 1;
 pub type _bindgen_ty_5 = ::core::ffi::c_uint;
 pub const PDA_ICON_ALARM: _bindgen_ty_6 = 0;
 pub const PDA_ICON_BATTERY: _bindgen_ty_6 = 1;
@@ -662,6 +673,17 @@ pub struct pda_api_table {
             id: u16,
             values: *const i16,
             count: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub ctl_get_bitmap: ::core::option::Option<
+        unsafe extern "C" fn(id: u16, out: *mut u8, cap: ::core::ffi::c_int) -> ::core::ffi::c_int,
+    >,
+    pub bitmap_save_png: ::core::option::Option<
+        unsafe extern "C" fn(
+            name: *const ::core::ffi::c_char,
+            w: ::core::ffi::c_int,
+            h: ::core::ffi::c_int,
+            bits: *const u8,
         ) -> ::core::ffi::c_int,
     >,
 }

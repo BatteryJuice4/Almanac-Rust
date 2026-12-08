@@ -102,6 +102,13 @@ ctl::icon::MAIL)`), and the styles `LABEL_BADGE`, `LABEL_RULE`, `LABEL_RULE_DOTT
 `LABEL_GROUP`, `LABEL_DIGITS`, `FIELD_SEARCH`, `LIST_DETAILS`. `tests/widgets.pda` is the
 OS's Lua Widgets example in Rust.
 
+**Ink pads and more styles** (revision 10): `Kind::Sketch` (`ctl::sketch_bits`,
+`ctl::set_bitmap`, `ctl::clear_sketch`), `pda::fs::save_png(name, w, h, bits)`, and the
+styles `BUTTON_HOLD`, `PROGRESS_GAUGE`, `PROGRESS_DOTS`, `SLIDER_STARS`, `LIST_GRID`,
+`LIST_OUTLINE`, `FIELD_COMBO` (choices by `ctl::set_items` on the field), `TABS_TOOLBAR`,
+`TABS_SWATCH` and `SKETCH_SIGN`. `tests/toolkit.pda` is the OS's Lua Toolkit example in
+Rust.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).
