@@ -123,3 +123,27 @@ pub fn status(message: Option<&str>, ms: u32) {
         None => pda_call!(status(core::ptr::null(), 0)),
     }
 }
+
+/// Puts `text` on the clipboard every app's Cut, Copy and Paste share (revision 14; at
+/// most 16,383 bytes, longer is cut). Fields need none of this: their Edit menu and
+/// shortcut letters work by themselves. Does nothing on an older system.
+pub fn clipboard_set(text: &str) {
+    if crate::api_version().1 >= 14 {
+        pda_call!(clipboard_set(
+            text.as_ptr() as *const _,
+            text.len().min(16_383) as c_int
+        ))
+    }
+}
+
+/// The clipboard's text (revision 14; empty on an older system or if nothing is there).
+pub fn clipboard() -> alloc::string::String {
+    if crate::api_version().1 < 14 {
+        return alloc::string::String::new();
+    }
+    let n = pda_call!(clipboard_get(core::ptr::null_mut(), 0)).max(0) as usize;
+    let mut buf = alloc::vec![0u8; n + 1];
+    let got =
+        pda_call!(clipboard_get(buf.as_mut_ptr() as *mut _, (n + 1) as c_int)).max(0) as usize;
+    alloc::string::String::from_utf8_lossy(&buf[..got.min(n)]).into_owned()
+}

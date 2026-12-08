@@ -10,6 +10,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cliptest"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "extras"
 version = "0.1.0"
 dependencies = [

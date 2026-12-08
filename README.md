@@ -125,6 +125,11 @@ makes more checks `pda::api_version().1 >= 12`.
 `pda::dialog::prompt_number(title, label, value, min, max)`. `tests/extras.pda` is the
 OS's Lua Extras example in Rust.
 
+**Clipboard** (revision 14): `pda::dialog::clipboard()` and `clipboard_set(text)`, the
+text every app's Cut, Copy and Paste share. Fields need none of it: the system gives them
+selection, undo, an Edit menu and working shortcut letters (the command stroke or
+Ctrl+letter run `menu::add` items by their letter). `tests/cliptest.pda` checks it.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).

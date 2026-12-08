@@ -22,6 +22,8 @@
 #      example sdk/examples/longpage.pda
 #  10b. Extras (tests/extras.pda): the revision 13 styles and prompt_number, the OS's
 #      pictures of the Lua example sdk/examples/extras.pda
+#  10c. Clip Test (tests/cliptest.pda): the clipboard (revision 14), text copied in Memo
+#      Pad read by the app and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
 #      against tests/ref/, without a panic; the guide's images and quoted code are there
 # tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
@@ -159,6 +161,15 @@ for theme in mono color; do
         || { cat "$out/sim-extras-$theme.log"; echo "tests: extras ($theme) FAILED"; exit 1; }
     echo "tests: extras ($theme) ok"
 done
+
+mkdir -p "$out/pkg/cliptest.pda"
+"$pda" build --sim --manifest-path tests/cliptest.pda/Cargo.toml --out "$out/pkg/cliptest.pda" >/dev/null
+cp tests/cliptest.pda/manifest.json "$out/pkg/cliptest.pda/"
+sed "s#@PKG@#$out/pkg/cliptest.pda#" tests/cliptest.txt > "$out/cliptest.txt"
+"$sim/pda-sim" --headless --script "$out/cliptest.txt" --panel jdi027 --out-dir "$out" \
+    --data-dir "$out/sim-data-cliptest" --clean-data > "$out/sim-cliptest.log" 2>&1 \
+    || { cat "$out/sim-cliptest.log"; echo "tests: cliptest FAILED"; exit 1; }
+echo "tests: cliptest ok"
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"
 "$pda" build --sim --manifest-path examples/hedgerow.pda/Cargo.toml --out "$out/pkg/hedgerow.pda" >/dev/null
