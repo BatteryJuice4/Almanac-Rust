@@ -46,6 +46,7 @@ pub mod fs;
 mod gfx;
 pub mod menu;
 pub mod module;
+pub mod net;
 #[doc(hidden)]
 pub mod rt;
 pub mod settings;
@@ -141,6 +142,8 @@ pub enum Event {
     /// A table's column title was tapped (revision 25, [`ctl::set_heads`]): sort the rows
     /// by column `col` (from 0), from the end if `desc`, then draw the table again.
     Sort { id: u16, col: i32, desc: bool },
+    /// News of a request or connection (revision 29, [`net`]): its id and what happened.
+    Net { id: i32, news: net::News },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -228,6 +231,10 @@ impl Event {
                 col: e.value as i32,
                 desc: e.key != 0,
             },
+            sys::PDA_EVT_NET => Event::Net {
+                id: e.id as i32,
+                news: net::News::from_raw(e.key, e.value),
+            },
             t => Event::Other(t as u16),
         }
     }
@@ -255,6 +262,9 @@ pub enum Error {
     /// A file is not in a format the call reads (revision 24: a picture that is not a PNG
     /// or baseline JPEG).
     Format,
+    /// The network is not allowed for this app (revision 29: no `"net": true` in its
+    /// manifest, or the user said no).
+    Denied,
     Other(i32),
 }
 
@@ -276,6 +286,7 @@ pub(crate) fn check(r: i32) -> Result<i32> {
         sys::PDA_E_BUSY => Error::Busy,
         sys::PDA_E_AUTH => Error::Auth,
         sys::PDA_E_FORMAT => Error::Format,
+        sys::PDA_E_DENIED => Error::Denied,
         e => Error::Other(e),
     })
 }

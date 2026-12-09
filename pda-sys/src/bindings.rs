@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 28;
+pub const PDA_API_REVISION: u32 = 29;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -37,7 +37,13 @@ pub const PDA_LONG_TEXT_MAX: u32 = 32767;
 pub const PDA_QR_MAX: u32 = 2953;
 pub const PDA_PBKDF2_MAX_ITERATIONS: u32 = 2000000;
 pub const PDA_RANDOM_MAX: u32 = 4096;
-pub const PDA_TABLE_COUNT: u32 = 123;
+pub const PDA_NET_MAX: u32 = 4;
+pub const PDA_URL_MAX: u32 = 1024;
+pub const PDA_HTTP_BODY_DEFAULT: u32 = 262144;
+pub const PDA_HTTP_BODY_MAX: u32 = 1048576;
+pub const PDA_HTTP_SEND_MAX: u32 = 262144;
+pub const PDA_HTTP_HEADERS_MAX: u32 = 2048;
+pub const PDA_TABLE_COUNT: u32 = 135;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -55,6 +61,7 @@ pub const PDA_E_NOMEM: _bindgen_ty_1 = -7;
 pub const PDA_E_BUSY: _bindgen_ty_1 = -8;
 pub const PDA_E_AUTH: _bindgen_ty_1 = -9;
 pub const PDA_E_FORMAT: _bindgen_ty_1 = -10;
+pub const PDA_E_DENIED: _bindgen_ty_1 = -11;
 pub type _bindgen_ty_1 = ::core::ffi::c_int;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -108,6 +115,7 @@ pub const PDA_EVT_MODULE: pda_event_type_t = 11;
 pub const PDA_EVT_ROW_MENU: pda_event_type_t = 12;
 pub const PDA_EVT_ROW_MOVED: pda_event_type_t = 13;
 pub const PDA_EVT_SORT: pda_event_type_t = 14;
+pub const PDA_EVT_NET: pda_event_type_t = 15;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -451,6 +459,53 @@ pub struct pda_place_t {
     pub lon: i32,
     pub city: [::core::ffi::c_char; 40usize],
     pub zone: [::core::ffi::c_char; 40usize],
+}
+pub const PDA_NET_DONE: _bindgen_ty_13 = 1;
+pub const PDA_NET_OPEN: _bindgen_ty_13 = 2;
+pub const PDA_NET_DATA: _bindgen_ty_13 = 3;
+pub const PDA_NET_SENT: _bindgen_ty_13 = 4;
+pub const PDA_NET_CLOSED: _bindgen_ty_13 = 5;
+pub type _bindgen_ty_13 = ::core::ffi::c_uint;
+pub const PDA_NET_E_OFFLINE: _bindgen_ty_14 = -100;
+pub const PDA_NET_E_DNS: _bindgen_ty_14 = -101;
+pub const PDA_NET_E_CONNECT: _bindgen_ty_14 = -102;
+pub const PDA_NET_E_TIMEOUT: _bindgen_ty_14 = -103;
+pub const PDA_NET_E_TLS: _bindgen_ty_14 = -104;
+pub const PDA_NET_E_CERT: _bindgen_ty_14 = -105;
+pub const PDA_NET_E_CERT_NAME: _bindgen_ty_14 = -106;
+pub const PDA_NET_E_CERT_DATE: _bindgen_ty_14 = -107;
+pub const PDA_NET_E_CERT_CHANGED: _bindgen_ty_14 = -108;
+pub const PDA_NET_E_CLOSED: _bindgen_ty_14 = -109;
+pub const PDA_NET_E_PROTOCOL: _bindgen_ty_14 = -110;
+pub const PDA_NET_E_TOO_BIG: _bindgen_ty_14 = -111;
+pub const PDA_NET_E_REDIRECTS: _bindgen_ty_14 = -112;
+pub const PDA_NET_E_NOMEM: _bindgen_ty_14 = -113;
+pub type _bindgen_ty_14 = ::core::ffi::c_int;
+pub const PDA_HTTP_F_NO_REDIRECT: _bindgen_ty_15 = 1;
+pub const PDA_HTTP_F_NO_COOKIES: _bindgen_ty_15 = 2;
+pub const PDA_HTTP_F_RAW: _bindgen_ty_15 = 4;
+pub type _bindgen_ty_15 = ::core::ffi::c_uint;
+pub const PDA_NET_F_TLS: _bindgen_ty_16 = 1;
+pub const PDA_NET_F_TOFU: _bindgen_ty_16 = 2;
+pub type _bindgen_ty_16 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_http_request_t {
+    pub url: *const ::core::ffi::c_char,
+    pub method: *const ::core::ffi::c_char,
+    pub headers: *const ::core::ffi::c_char,
+    pub body: *const ::core::ffi::c_void,
+    pub body_len: i32,
+    pub max_bytes: i32,
+    pub flags: u32,
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_http_answer_t {
+    pub status: i16,
+    pub error: i16,
+    pub length: i32,
+    pub type_: [::core::ffi::c_char; 64usize],
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -1048,6 +1103,65 @@ pub struct pda_api_table {
         ) -> ::core::ffi::c_int,
     >,
     pub ctl_get_focus: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub http_request: ::core::option::Option<
+        unsafe extern "C" fn(req: *const pda_http_request_t) -> ::core::ffi::c_int,
+    >,
+    pub http_answer: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: ::core::ffi::c_int,
+            out: *mut pda_http_answer_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub http_body: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: ::core::ffi::c_int,
+            offset: i32,
+            buf: *mut ::core::ffi::c_void,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub http_header: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: ::core::ffi::c_int,
+            name: *const ::core::ffi::c_char,
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub http_url: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: ::core::ffi::c_int,
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub http_close: ::core::option::Option<unsafe extern "C" fn(id: ::core::ffi::c_int)>,
+    pub http_clear_cookies: ::core::option::Option<unsafe extern "C" fn()>,
+    pub net_open: ::core::option::Option<
+        unsafe extern "C" fn(
+            host: *const ::core::ffi::c_char,
+            port: u16,
+            flags: u32,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub net_write: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: ::core::ffi::c_int,
+            data: *const ::core::ffi::c_void,
+            len: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub net_read: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: ::core::ffi::c_int,
+            buf: *mut ::core::ffi::c_void,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub net_close: ::core::option::Option<unsafe extern "C" fn(id: ::core::ffi::c_int)>,
+    pub net_forget_cert: ::core::option::Option<
+        unsafe extern "C" fn(host: *const ::core::ffi::c_char, port: u16) -> ::core::ffi::c_int,
+    >,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

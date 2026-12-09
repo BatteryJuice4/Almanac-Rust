@@ -1,0 +1,13 @@
+[package]
+name = "fetch"
+description = "A test app for the network (pda.h revision 29), in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

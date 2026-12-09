@@ -203,6 +203,16 @@ arrows choose in lists and change sliders, steppers, tabs and months. No code is
 `ctl::focus` moves the focus to any control it reaches and `ctl::focused()` says which has
 it. `tests/order.pda` matches the Lua Order.
 
+**The network** (revision 29): `pda::net::fetch(url)` or `Request::new("POST", url)
+.header(..).body(..).send()` start a web request (http:// or https://) and return its id;
+`Event::Net { id, news: News::Done(..) }` says it finished, `net::answer(id)` gives the
+status, Content-Type and body, `net::close(id)` frees it. The system follows redirects,
+unpacks gzip and keeps the app's cookies. `net::connect(host, port, tls, tofu)` opens a
+connection for other protocols (Gemini: `tofu` trusts a capsule's own certificate the
+first time), with `News::Open/Data/Sent/Closed`, `net::write`, `net::read`. The manifest
+needs `"net": true` and the user is asked once; refused calls give `Error::Denied`.
+`tests/fetch.pda` matches the Lua Fetch, against the simulator's fake servers.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

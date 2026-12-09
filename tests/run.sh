@@ -41,6 +41,8 @@
 #      side by side on ls032, the OS's pictures of sdk/examples/birds.pda
 #  10k. Order (tests/order.pda): keyboard focus (revision 28) from a Bluetooth keyboard,
 #      the OS's pictures of sdk/examples/order.pda
+#  10l. Fetch (tests/fetch.pda): the network (revision 29) against the simulator's fake
+#      servers, the OS's pictures of sdk/examples/fetch.pda
 #  10d. Set Test (tests/settest.pda): settings pages (revision 19), values chosen in
 #      Settings > Apps read by the app, and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
@@ -237,10 +239,10 @@ sed "s#@PKG@#$out/pkg/cryptest.pda#" tests/cryptest.txt > "$out/cryptest.txt"
     --data-dir "$out/sim-data-cryptest" --clean-data > "$out/sim-cryptest.log" 2>&1 \
     || { cat "$out/sim-cryptest.log"; echo "tests: cryptest FAILED"; exit 1; }
 echo "tests: cryptest ok"
-# Help Pages, QR Code, Pictures, Browse, Timers, Birds and Order: revisions 22-28, the
-# same pictures as the OS's Lua examples (sdk/examples/{help,qrcode,pictures,browse,
-# timers,birds,order}.pda). Pictures carries their images.
-for app in help qrcode pictures browse timers birds order; do
+# Help Pages, QR Code, Pictures, Browse, Timers, Birds, Order and Fetch: revisions 22-29,
+# the same pictures as the OS's Lua examples (sdk/examples/{help,qrcode,pictures,browse,
+# timers,birds,order,fetch}.pda). Pictures carries their images.
+for app in help qrcode pictures browse timers birds order fetch; do
     mkdir -p "$out/pkg/$app.pda"
     "$pda" build --sim --manifest-path tests/$app.pda/Cargo.toml --out "$out/pkg/$app.pda" >/dev/null
     cp tests/$app.pda/manifest.json "$out/pkg/$app.pda/"
