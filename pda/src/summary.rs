@@ -45,13 +45,23 @@ pub fn agenda(from: i64, days: i32) -> Result<Vec<Event>> {
     }
     const MAX: usize = 200;
     // SAFETY: all-zero items are valid (integers and character arrays).
-    let mut raw: Vec<sys::pda_agenda_item_t> = (0..MAX).map(|_| unsafe { core::mem::zeroed() }).collect();
-    let n = check(pda_call!(agenda(from, days, raw.as_mut_ptr(), MAX as c_int)))? as usize;
+    let mut raw: Vec<sys::pda_agenda_item_t> =
+        (0..MAX).map(|_| unsafe { core::mem::zeroed() }).collect();
+    let n = check(pda_call!(agenda(
+        from,
+        days,
+        raw.as_mut_ptr(),
+        MAX as c_int
+    )))? as usize;
     Ok(raw[..n.min(MAX)]
         .iter()
         .map(|e| Event {
             start: e.start,
-            minutes: if e.minutes >= 0 { Some(e.minutes) } else { None },
+            minutes: if e.minutes >= 0 {
+                Some(e.minutes)
+            } else {
+                None
+            },
             alarm: e.alarm != 0,
             title: text(&e.title),
         })
@@ -77,8 +87,14 @@ pub fn todos(by: i64, undated: bool) -> Result<Vec<Todo>> {
     }
     const MAX: usize = 200;
     // SAFETY: as above.
-    let mut raw: Vec<sys::pda_todo_item_t> = (0..MAX).map(|_| unsafe { core::mem::zeroed() }).collect();
-    let n = check(pda_call!(todos(by, undated, raw.as_mut_ptr(), MAX as c_int)))? as usize;
+    let mut raw: Vec<sys::pda_todo_item_t> =
+        (0..MAX).map(|_| unsafe { core::mem::zeroed() }).collect();
+    let n = check(pda_call!(todos(
+        by,
+        undated,
+        raw.as_mut_ptr(),
+        MAX as c_int
+    )))? as usize;
     Ok(raw[..n.min(MAX)]
         .iter()
         .map(|t| Todo {
@@ -106,7 +122,12 @@ pub fn unread() -> Unread {
     if !new_enough() {
         return Unread::default();
     }
-    let mut u = sys::pda_unread_t { mail: 0, texts: 0, mesh: 0, notifications: 0 };
+    let mut u = sys::pda_unread_t {
+        mail: 0,
+        texts: 0,
+        mesh: 0,
+        notifications: 0,
+    };
     pda_call!(unread(&mut u));
     Unread {
         mail: u.mail as i32,
@@ -138,8 +159,19 @@ impl Condition {
     fn from_raw(c: u8) -> Self {
         use Condition::*;
         const ALL: [Condition; 13] = [
-            Unknown, Clear, PartlyCloudy, Cloudy, Fog, Drizzle, Rain, HeavyRain, Showers,
-            Sleet, Snow, Thunder, Wind,
+            Unknown,
+            Clear,
+            PartlyCloudy,
+            Cloudy,
+            Fog,
+            Drizzle,
+            Rain,
+            HeavyRain,
+            Showers,
+            Sleet,
+            Snow,
+            Thunder,
+            Wind,
         ];
         ALL.get(c as usize).copied().unwrap_or(Unknown)
     }
@@ -226,7 +258,11 @@ pub fn forecast() -> Option<Forecast> {
             })
             .collect(),
         alerts: f.nalerts,
-        alert: if f.nalerts > 0 { Some((text(&f.alert), f.severity)) } else { None },
+        alert: if f.nalerts > 0 {
+            Some((text(&f.alert), f.severity))
+        } else {
+            None
+        },
     })
 }
 
@@ -267,7 +303,8 @@ pub fn power_history(max: usize) -> Vec<PowerEvent> {
     }
     let max = max.min(4096);
     // SAFETY: as above.
-    let mut raw: Vec<sys::pda_power_event_t> = (0..max).map(|_| unsafe { core::mem::zeroed() }).collect();
+    let mut raw: Vec<sys::pda_power_event_t> =
+        (0..max).map(|_| unsafe { core::mem::zeroed() }).collect();
     let n = pda_call!(power_history(raw.as_mut_ptr(), max as c_int));
     if n <= 0 {
         return Vec::new();
@@ -287,7 +324,11 @@ pub fn power_history(max: usize) -> Vec<PowerEvent> {
                 sys::PDA_PWR_SAMPLE => PowerKind::Sample,
                 k => PowerKind::Other(k as u8),
             },
-            percent: if e.percent >= 0 { Some(e.percent as u8) } else { None },
+            percent: if e.percent >= 0 {
+                Some(e.percent as u8)
+            } else {
+                None
+            },
             millivolts: if e.mv > 0 { Some(e.mv) } else { None },
         })
         .collect()

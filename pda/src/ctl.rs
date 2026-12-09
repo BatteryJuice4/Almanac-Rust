@@ -63,6 +63,17 @@ pub enum Kind {
     /// Scroll pane (revision 11): controls put in it with [`set_pane`] scroll inside it.
     /// Its value is how far it is scrolled, in pixels.
     Pane,
+    /// Styled text (revision 22): light Markdown from [`set_long_text`], wrapped, scrolled,
+    /// with links (a tap sends the link's number, from 1: [`link`] gives its target). Its
+    /// value is how far it is scrolled, in pixels. [`find`] and [`find_bar`] search it.
+    TextView,
+    /// QR code (revision 23) of [`set_long_text`]'s text, black on white; error correction
+    /// by style (default medium). Its value is its size in modules, 0 if none.
+    Qr,
+    /// Picture view (revision 24): a PNG or JPEG from [`set_picture`], fitted or zoomed.
+    /// Its value is the zoom, a percent of the picture's pixels (0 = fitted); its zoom
+    /// buttons send the new zoom.
+    Picture,
 }
 
 impl Kind {
@@ -89,6 +100,9 @@ impl Kind {
             Kind::Keypad => sys::PDA_CTL_KEYPAD,
             Kind::Sketch => sys::PDA_CTL_SKETCH,
             Kind::Pane => sys::PDA_CTL_PANE,
+            Kind::TextView => sys::PDA_CTL_TEXTVIEW,
+            Kind::Qr => sys::PDA_CTL_QR,
+            Kind::Picture => sys::PDA_CTL_PICTURE,
         }
     }
 }
@@ -251,6 +265,98 @@ pub mod style {
     pub const TABS_BOTTOM: u32 = sys::PDA_STYLE_TABS_BOTTOM as u32;
     /// Scroll bar: only the up and down arrows.
     pub const SCROLL_ARROWS: u32 = sys::PDA_STYLE_SCROLL_ARROWS as u32;
+
+    // Revision 22.
+    /// Text view: a frame around it.
+    pub const TEXTVIEW_FRAME: u32 = sys::PDA_STYLE_TEXTVIEW_FRAME as u32;
+
+    // Revision 23. QR code error correction (0, the default, is medium: ~15 %).
+    /// ~7 %: the most text in the smallest code.
+    pub const QR_LOW: u32 = sys::PDA_STYLE_QR_LOW as u32;
+    /// ~25 %.
+    pub const QR_QUARTILE: u32 = sys::PDA_STYLE_QR_QUARTILE as u32;
+    /// ~30 %.
+    pub const QR_HIGH: u32 = sys::PDA_STYLE_QR_HIGH as u32;
+
+    // Revision 24.
+    /// Picture view (bit): no zoom buttons and no dragging (the app zooms).
+    pub const PICTURE_PLAIN: u32 = sys::PDA_STYLE_PICTURE_PLAIN as u32;
+    /// Picture view (bit): a frame around it.
+    pub const PICTURE_FRAME: u32 = sys::PDA_STYLE_PICTURE_FRAME as u32;
+}
+
+/// Which way [`find`] goes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Find {
+    /// Keep the match shown if it still matches, else the next.
+    Here,
+    Next,
+    Previous,
+}
+
+/// A text view's or QR code's text (revisions 22 and 23; copied, up to 32,767 bytes for a
+/// text view, 2,953 for a code). A text view goes back to its top. Draw it again after.
+pub fn set_long_text(id: u16, text: &str) -> Result<()> {
+    check(cstr::with(text, |t| pda_call!(ctl_set_long_text(id, t)))).map(drop)
+}
+
+/// The target of a text view's link `n` (from 1, as its control event gives it; up to 255
+/// bytes), or `None` if there is no link `n`.
+pub fn link(id: u16, n: i32) -> Option<String> {
+    let mut buf = [0u8; 256];
+    let got = pda_call!(ctl_get_link(
+        id,
+        n,
+        buf.as_mut_ptr() as *mut c_char,
+        buf.len() as c_int
+    ));
+    if got < 0 {
+        return None;
+    }
+    Some(String::from_utf8_lossy(&buf[..got as usize]).into_owned())
+}
+
+/// Finds `text` (case ignored) in a text view or a field (a field selects the match), and
+/// shows it. The match's number (from 1) and how many there are; `None` if none.
+pub fn find(id: u16, text: &str, dir: Find) -> Option<(u32, u32)> {
+    let d = match dir {
+        Find::Here => 0,
+        Find::Next => 1,
+        Find::Previous => -1,
+    };
+    let mut count: c_int = 0;
+    let n = cstr::with(text, |t| pda_call!(ctl_find(id, t, d, &mut count)));
+    if n > 0 {
+        Some((n as u32, count.max(0) as u32))
+    } else {
+        None
+    }
+}
+
+/// Opens the system's find bar on a text view or field until the user closes it.
+pub fn find_bar(id: u16) -> Result<()> {
+    check(pda_call!(find_bar(id))).map(drop)
+}
+
+/// Loads a picture into a picture view (revision 24): a file in the app's folder, or
+/// `"pkg:path"` in its own package. PNG or baseline JPEG. On an error the view says why.
+/// Draw it again after.
+pub fn set_picture(id: u16, name: &str) -> Result<()> {
+    check(cstr::with(name, |t| pda_call!(ctl_set_picture(id, t)))).map(drop)
+}
+
+/// Empties a picture view.
+pub fn clear_picture(id: u16) -> Result<()> {
+    check(pda_call!(ctl_set_picture(id, core::ptr::null()))).map(drop)
+}
+
+/// A picture's size from its file (the same names as [`set_picture`]).
+pub fn picture_size(name: &str) -> Result<(i32, i32)> {
+    let (mut w, mut h): (c_int, c_int) = (0, 0);
+    check(cstr::with(name, |t| {
+        pda_call!(picture_size(t, &mut w, &mut h))
+    }))?;
+    Ok((w, h))
 }
 
 /// The system icons for [`Kind::Icon`] (revision 9), in pda.h's order.

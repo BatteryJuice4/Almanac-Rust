@@ -1,0 +1,13 @@
+[package]
+name = "qrcode"
+description = "A test app for QR codes and the symbol picker (pda.h revision 23), in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

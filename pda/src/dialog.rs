@@ -136,6 +136,21 @@ pub fn notify(title: &str, text: &str) -> bool {
     cstr::with(title, |tp| cstr::with(text, |xp| pda_call!(notify(tp, xp)))) == 0
 }
 
+/// The symbol picker (revision 23): a grid of the punctuation and symbols that are hard to
+/// write. The one tapped, or `None` for Cancel (and on an older system). Fields have it
+/// in the system's Edit menu already.
+pub fn pick_symbol() -> Option<char> {
+    if crate::api_version().1 < 23 {
+        return None;
+    }
+    let c = pda_call!(pick_symbol());
+    if c > 0 {
+        char::from_u32(c as u32)
+    } else {
+        None
+    }
+}
+
 /// Puts `text` on the clipboard every app's Cut, Copy and Paste share (revision 14; at
 /// most 16,383 bytes, longer is cut). Fields need none of this: their Edit menu and
 /// shortcut letters work by themselves. Does nothing on an older system.

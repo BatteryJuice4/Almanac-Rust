@@ -159,6 +159,22 @@ which hides data and detects changes (`Error::Auth` for a changed box or a wrong
 `encrypt`'s box (IV, ciphertext, tag) is the same as Lua's `pda.encrypt`. On older systems
 the calls give `Error::Invalid`. `tests/cryptest.pda` opens a box sealed on a PC.
 
+**Styled text and finding** (revision 22): `Kind::TextView` with
+`ctl::set_long_text` (light Markdown: headings, bullets, numbers, quotes, rules, bold,
+links), `style::TEXTVIEW_FRAME`; a tapped link sends its number and `ctl::link(id, n)`
+gives its target; `ctl::find(id, text, Find::Next)` and `ctl::find_bar(id)` search text
+views and fields. `tests/help.pda` matches the OS's Lua Help Pages.
+
+**QR codes and the symbol picker** (revision 23): `Kind::Qr` with `ctl::set_long_text`
+(black on white, its size in modules as its value), `style::QR_LOW` / `QR_QUARTILE` /
+`QR_HIGH`; `pda::dialog::pick_symbol()`. `tests/qrcode.pda` matches the Lua QR Code.
+
+**Pictures** (revision 24): `Kind::Picture` with `ctl::set_picture(id, name)` (PNG or
+baseline JPEG from the app's folder, or `"pkg:path"` in its package), `clear_picture`,
+`picture_size`; the zoom is its value (percent, 0 = fitted), its buttons send the new
+zoom; `style::PICTURE_PLAIN`, `PICTURE_FRAME`; `Error::Format` for a file that is not a
+picture it reads. `tests/pictures.pda` matches the Lua Pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

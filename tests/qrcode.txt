@@ -1,0 +1,26 @@
+# themes: both
+# QR Code in Rust (tests/qrcode.pda): revision 23. The same steps and pictures as the
+# OS's Lua example (os/tests/ui/qrcode.txt). tests/run.sh puts the package at @PKG@.
+settime 2026-12-09T09:00
+copydir @PKG@ /sd/PDA/apps/qrcode.pda
+usb connect
+usb eject
+wait 100
+app qrcode
+wait 100
+check qrcode_start_$THEME
+type /almanac/apps
+wait 50
+check qrcode_typed_$THEME
+tap 40 228                      # the level popup
+wait 50
+check qrcode_levels_$THEME
+tap 60 196                      # Low (the list is open)
+wait 50
+check qrcode_low_$THEME
+tap 190 228                     # Symbol...
+wait 50
+check qrcode_symbols_$THEME
+tap 132 170                     # ?
+wait 50
+check qrcode_picked_$THEME

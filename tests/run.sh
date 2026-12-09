@@ -30,6 +30,9 @@
 #      data, written to a file and checked line by line, private records hidden too.
 #  10f. Crypt Test (tests/cryptest.pda): the cryptography (revision 21), a box sealed on a
 #      PC opened, its own sealed and opened, changes refused, checked with filehas
+#  10g. Help Pages, QR Code and Pictures (tests/{help,qrcode,pictures}.pda): text views and
+#      the find bar (revision 22), QR codes and the symbol picker (23), picture views (24),
+#      the OS's pictures of the Lua examples sdk/examples/{help,qrcode,pictures}.pda
 #  10d. Set Test (tests/settest.pda): settings pages (revision 19), values chosen in
 #      Settings > Apps read by the app, and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
@@ -226,6 +229,22 @@ sed "s#@PKG@#$out/pkg/cryptest.pda#" tests/cryptest.txt > "$out/cryptest.txt"
     --data-dir "$out/sim-data-cryptest" --clean-data > "$out/sim-cryptest.log" 2>&1 \
     || { cat "$out/sim-cryptest.log"; echo "tests: cryptest FAILED"; exit 1; }
 echo "tests: cryptest ok"
+# Help Pages, QR Code and Pictures: revisions 22-24, the same pictures as the OS's Lua
+# examples (sdk/examples/{help,qrcode,pictures}.pda). Pictures carries their images.
+for app in help qrcode pictures; do
+    mkdir -p "$out/pkg/$app.pda"
+    "$pda" build --sim --manifest-path tests/$app.pda/Cargo.toml --out "$out/pkg/$app.pda" >/dev/null
+    cp tests/$app.pda/manifest.json "$out/pkg/$app.pda/"
+    [ $app = pictures ] && cp -r os/sdk/examples/pictures.pda/images "$out/pkg/$app.pda/"
+    sed "s#@PKG@#$out/pkg/$app.pda#" tests/$app.txt > "$out/$app.txt"
+    for theme in mono color; do
+        flag=""; [ $theme = color ] && flag="--color"
+        "$sim/pda-sim" --headless --script "$out/$app.txt" $flag --panel jdi027 --out-dir "$out" \
+            --data-dir "$out/sim-data-$app-$theme" --clean-data > "$out/sim-$app-$theme.log" 2>&1 \
+            || { cat "$out/sim-$app-$theme.log"; echo "tests: $app ($theme) FAILED"; exit 1; }
+        echo "tests: $app ($theme) ok"
+    done
+done
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"
 "$pda" build --sim --manifest-path examples/hedgerow.pda/Cargo.toml --out "$out/pkg/hedgerow.pda" >/dev/null

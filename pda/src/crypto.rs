@@ -49,7 +49,10 @@ fn opt(p: &[u8]) -> *const c_void {
 pub fn random_bytes(out: &mut [u8]) -> Result<()> {
     ready()?;
     for chunk in out.chunks_mut(sys::PDA_RANDOM_MAX as usize) {
-        check(pda_call!(random_bytes(chunk.as_mut_ptr().cast(), chunk.len())))?;
+        check(pda_call!(random_bytes(
+            chunk.as_mut_ptr().cast(),
+            chunk.len()
+        )))?;
     }
     Ok(())
 }
@@ -66,7 +69,13 @@ pub fn sha256(data: &[u8]) -> Result<[u8; 32]> {
 pub fn hmac_sha256(key: &[u8], data: &[u8]) -> Result<[u8; 32]> {
     ready()?;
     let mut out = [0u8; 32];
-    check(pda_call!(hmac_sha256(opt(key), key.len(), opt(data), data.len(), out.as_mut_ptr())))?;
+    check(pda_call!(hmac_sha256(
+        opt(key),
+        key.len(),
+        opt(data),
+        data.len(),
+        out.as_mut_ptr()
+    )))?;
     Ok(out)
 }
 
@@ -107,7 +116,13 @@ pub fn seal(key: &[u8; 32], iv: &[u8; 12], aad: &[u8], data: &mut [u8]) -> Resul
 
 /// AES-256-GCM in place: decrypts `data`, or gives `Err(Error::Auth)` (and clears it) when
 /// it, the IV, `aad` or the tag were changed, or the key is wrong.
-pub fn open(key: &[u8; 32], iv: &[u8; 12], aad: &[u8], data: &mut [u8], tag: &[u8; 16]) -> Result<()> {
+pub fn open(
+    key: &[u8; 32],
+    iv: &[u8; 12],
+    aad: &[u8],
+    data: &mut [u8],
+    tag: &[u8; 16],
+) -> Result<()> {
     ready()?;
     let p = data.as_mut_ptr();
     check(pda_call!(aes_gcm_open(

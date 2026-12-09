@@ -42,6 +42,9 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   revision 9: charts, calendars, keypads, icons) those of `sdk/examples/widgets.pda`, and
   Toolkit (`tests/toolkit.txt`, revision 10) those of `sdk/examples/toolkit.pda`, and
   Long Page (`tests/longpage.txt`, revision 11) those of `sdk/examples/longpage.pda`.
+  Help Pages, QR Code and Pictures (`tests/{help,qrcode,pictures}.txt`, revisions 22-24)
+  must match the pictures of `sdk/examples/{help,qrcode,pictures}.pda` (Pictures' images
+  are copied from `os/sdk/examples/pictures.pda/images` by `tests/run.sh`).
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its
   `ANCHOR` lines and cuts its screenshots from `tests/ref/` (`docs/images.txt`,
   `tools/docimages.py`): never draw them by hand. After changing the game, re-run

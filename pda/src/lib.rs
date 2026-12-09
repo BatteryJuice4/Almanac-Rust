@@ -38,6 +38,7 @@ extern crate std;
 
 pub use pda_sys as sys;
 
+pub mod crypto;
 mod cstr;
 pub mod ctl;
 pub mod dialog;
@@ -49,7 +50,6 @@ pub mod module;
 pub mod rt;
 pub mod settings;
 pub mod summary;
-pub mod crypto;
 pub mod time;
 
 pub use gfx::*;
@@ -244,6 +244,9 @@ pub enum Error {
     Busy,
     /// Sealed data was changed, or the key is wrong (revision 21, [`crypto`]).
     Auth,
+    /// A file is not in a format the call reads (revision 24: a picture that is not a PNG
+    /// or baseline JPEG).
+    Format,
     Other(i32),
 }
 
@@ -264,6 +267,7 @@ pub(crate) fn check(r: i32) -> Result<i32> {
         sys::PDA_E_NOMEM => Error::NoMemory,
         sys::PDA_E_BUSY => Error::Busy,
         sys::PDA_E_AUTH => Error::Auth,
+        sys::PDA_E_FORMAT => Error::Format,
         e => Error::Other(e),
     })
 }

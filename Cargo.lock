@@ -38,6 +38,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "helppages"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "longpage"
 version = "0.1.0"
 dependencies = [
@@ -61,6 +68,20 @@ dependencies = [
 [[package]]
 name = "pda-sys"
 version = "0.1.0"
+
+[[package]]
+name = "pictures"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
+name = "qrcode"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
 
 [[package]]
 name = "recipes"

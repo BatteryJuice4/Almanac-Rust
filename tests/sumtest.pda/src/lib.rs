@@ -23,7 +23,9 @@ impl App for SumTest {
                     "event {:02}:{:02} {} {}{}\n",
                     d.hour,
                     d.min,
-                    e.minutes.map(|m| format!("{m}m")).unwrap_or(String::from("all-day")),
+                    e.minutes
+                        .map(|m| format!("{m}m"))
+                        .unwrap_or(String::from("all-day")),
                     e.title,
                     if e.alarm { " (alarm)" } else { "" }
                 );
@@ -35,7 +37,10 @@ impl App for SumTest {
             }
         }
         let u = summary::unread();
-        out += &format!("unread mail={} texts={} mesh={} notes={}\n", u.mail, u.texts, u.mesh, u.notifications);
+        out += &format!(
+            "unread mail={} texts={} mesh={} notes={}\n",
+            u.mail, u.texts, u.mesh, u.notifications
+        );
         match summary::forecast() {
             Some(f) => {
                 out += &format!(
