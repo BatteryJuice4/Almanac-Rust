@@ -14,4 +14,4 @@ stroke 40 380 70 350 100 320
 write c                     # Copy
 app cliptest
 wait 100
-filehas /sd/PDA/appdata/cliptest/result.txt found=hello\snow=from\srust
+filehas /sd/PDA/appdata/cliptest/result.txt found=hello\snow=from\srust\sbody=std

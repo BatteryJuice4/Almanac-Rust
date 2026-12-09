@@ -139,6 +139,10 @@ example in Rust.
 dragging it sends `Event::RowMoved { id, from, to }` (from 0), and the app moves the item
 and calls `ctl::set_items` again. `tests/rows.pda` and `tests/reorder.txt` check it.
 
+**Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
+Large text in Settings; multi-line fields and text lists follow it by themselves, and
+text an app draws (table cells) should use it.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).

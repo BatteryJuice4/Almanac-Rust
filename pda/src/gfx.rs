@@ -153,6 +153,18 @@ pub fn text_width(f: Font, s: &str) -> i32 {
     cstr::with(s, |p| pda_call!(text_width(f.raw(), p)))
 }
 
+/// The font for what people read (revision 17): [`Font::Large`] when the user turned on
+/// Large text in Settings, else [`Font::Std`]. Multi-line fields and text lists follow it
+/// by themselves; use it for text the app draws, such as table cells. A change sends
+/// [`Event::Redraw`](crate::Event::Redraw). [`Font::Std`] on an older system.
+pub fn body_font() -> Font {
+    if crate::api_version().1 >= 17 && pda_call!(body_font()) == sys::PDA_FONT_LARGE {
+        Font::Large
+    } else {
+        Font::Std
+    }
+}
+
 /// Sets and draws the form's title tab.
 pub fn title(s: &str) {
     cstr::with(s, |p| pda_call!(title(p)))
