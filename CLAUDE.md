@@ -33,7 +33,8 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   `os/tests/ui/ref`); so must Recipes' (`tests/recipes.txt`, the OS's Lua
   `tests/ui/qrapp/recipes.pda`, scanned codes) and Where's (`tests/where.txt`, the OS's
   Lua `sdk/examples/where.pda`, the location, revision 6). `tests/modtest.txt` checks the
-  module API (revision 7) through the files Mod Test writes (the simulator's `filehas`).
+  module API (revision 7) through the files Mod Test writes (the simulator's `filehas`),
+  and `tests/settest.txt` the settings pages (revision 19) through Set Test's.
   Styles (`tests/styles.txt`, revision 8: control styles and dialogs) must match the
   pictures of the OS's Lua `sdk/examples/styles.pda`, and Widgets (`tests/widgets.txt`,
   revision 9: charts, calendars, keypads, icons) those of `sdk/examples/widgets.pda`, and

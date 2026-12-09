@@ -26,6 +26,8 @@
 #      the OS's pictures of the Lua example sdk/examples/rows.pda
 #  10c. Clip Test (tests/cliptest.pda): the clipboard (revision 14), text copied in Memo
 #      Pad read by the app and its own set, checked with filehas
+#  10d. Set Test (tests/settest.pda): settings pages (revision 19), values chosen in
+#      Settings > Apps read by the app, and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
 #      against tests/ref/, without a panic; the guide's images and quoted code are there
 # tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
@@ -193,6 +195,15 @@ sed "s#@PKG@#$out/pkg/cliptest.pda#" tests/cliptest.txt > "$out/cliptest.txt"
     --data-dir "$out/sim-data-cliptest" --clean-data > "$out/sim-cliptest.log" 2>&1 \
     || { cat "$out/sim-cliptest.log"; echo "tests: cliptest FAILED"; exit 1; }
 echo "tests: cliptest ok"
+
+mkdir -p "$out/pkg/settest.pda"
+"$pda" build --sim --manifest-path tests/settest.pda/Cargo.toml --out "$out/pkg/settest.pda" >/dev/null
+cp tests/settest.pda/manifest.json "$out/pkg/settest.pda/"
+sed "s#@PKG@#$out/pkg/settest.pda#" tests/settest.txt > "$out/settest.txt"
+"$sim/pda-sim" --headless --script "$out/settest.txt" --panel jdi027 --out-dir "$out" \
+    --data-dir "$out/sim-data-settest" --clean-data > "$out/sim-settest.log" 2>&1 \
+    || { cat "$out/sim-settest.log"; echo "tests: settest FAILED"; exit 1; }
+echo "tests: settest ok"
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"
 "$pda" build --sim --manifest-path examples/hedgerow.pda/Cargo.toml --out "$out/pkg/hedgerow.pda" >/dev/null

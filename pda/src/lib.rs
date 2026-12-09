@@ -47,6 +47,7 @@ pub mod menu;
 pub mod module;
 #[doc(hidden)]
 pub mod rt;
+pub mod settings;
 pub mod time;
 
 pub use gfx::*;

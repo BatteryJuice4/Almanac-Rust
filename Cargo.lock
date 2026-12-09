@@ -70,6 +70,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "settest"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "styles"
 version = "0.1.0"
 dependencies = [

@@ -142,6 +142,11 @@ and calls `ctl::set_items` again. `tests/rows.pda` and `tests/reorder.txt` check
 **Notifications** (revision 18): `pda::dialog::notify(title, text)` adds one to the
 system's list under the app's name; opening the app clears them.
 
+**Settings pages** (revision 19): describe the page in `manifest.json` as `"settings"`
+(the OS SDK's `sdk/README.md`), and Settings ▸ Apps shows it without starting the app.
+`pda::settings::{int, switch, text, set_int, set_text, open}` read, set and show it.
+`tests/settest.pda` and `tests/settest.txt` check it.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

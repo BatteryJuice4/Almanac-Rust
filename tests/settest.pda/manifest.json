@@ -1,0 +1,52 @@
+{
+  "name": "Set Test",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Rust tests",
+  "categories": [
+    "Utilities"
+  ],
+  "settings": [
+    {
+      "type": "heading",
+      "label": "The greeting"
+    },
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "max": 20,
+      "default": "friend"
+    },
+    {
+      "key": "style",
+      "label": "Style",
+      "type": "choice",
+      "items": [
+        "Hello",
+        "Good day",
+        "Ahoy"
+      ],
+      "default": 0
+    },
+    {
+      "key": "times",
+      "label": "Times",
+      "type": "number",
+      "min": 1,
+      "max": 5,
+      "default": 1
+    },
+    {
+      "type": "heading",
+      "label": "Looks"
+    },
+    {
+      "key": "shout",
+      "label": "Shout (capitals)",
+      "type": "switch",
+      "default": false
+    }
+  ],
+  "native": "app.bin"
+}

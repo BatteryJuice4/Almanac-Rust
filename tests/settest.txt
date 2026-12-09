@@ -1,0 +1,29 @@
+# Set Test in Rust (tests/settest.pda) reads its settings page (revision 19; the OS's
+# Greeter page in its manifest): values chosen in Settings > Apps are what the app reads;
+# values the page doesn't allow are refused, others saved. tests/run.sh puts the built
+# package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/settest.pda
+usb connect
+usb eject
+wait 100
+app settings
+wait 50
+tap 110 230                     # Apps...
+wait 50
+tap 60 46                       # Set Test (Mail, Set Test, Weather)
+wait 50
+tap 160 47                      # Name
+type \b\b\b\b\b\bAnn
+tap 160 66                      # Style
+wait 50
+tap 160 96                      # Ahoy
+tap 120 85                      # Times
+type \b3
+tap 20 123                      # Shout
+tap 20 230                      # OK
+wait 50
+tap 20 230                      # Done
+app settest
+wait 100
+filehas /sd/PDA/appdata/settest/result.txt name=Ann\sstyle=2/Ahoy\stimes=3\sshout=true\srefused=true\sset=true
+filehas /sd/PDA/appdata/settest/settings.json "name":"Bo"

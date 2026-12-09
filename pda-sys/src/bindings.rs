@@ -9,7 +9,7 @@
 )]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 18;
+pub const PDA_API_REVISION: u32 = 19;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -35,7 +35,7 @@ pub const PDA_MAX_MENUS: u32 = 4;
 pub const PDA_MAX_MENU_ITEMS: u32 = 10;
 pub const PDA_FILE_NAME_MAX: u32 = 31;
 pub const PDA_MODULE_DATA_SIZE: u32 = 186;
-pub const PDA_TABLE_COUNT: u32 = 87;
+pub const PDA_TABLE_COUNT: u32 = 92;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -746,6 +746,25 @@ pub struct pda_api_table {
             text: *const ::core::ffi::c_char,
         ) -> ::core::ffi::c_int,
     >,
+    pub setting_int:
+        ::core::option::Option<unsafe extern "C" fn(key: *const ::core::ffi::c_char) -> i32>,
+    pub setting_text: ::core::option::Option<
+        unsafe extern "C" fn(
+            key: *const ::core::ffi::c_char,
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub setting_set_int: ::core::option::Option<
+        unsafe extern "C" fn(key: *const ::core::ffi::c_char, value: i32) -> ::core::ffi::c_int,
+    >,
+    pub setting_set_text: ::core::option::Option<
+        unsafe extern "C" fn(
+            key: *const ::core::ffi::c_char,
+            text: *const ::core::ffi::c_char,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub settings_open: ::core::option::Option<unsafe extern "C" fn() -> bool>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]
