@@ -128,6 +128,13 @@ pub enum Event {
         item: i32,
         col: i32,
     },
+    /// A row of a [`ctl::style::LIST_REORDER`] list was dragged from row `from` to row
+    /// `to` (revision 16; from 0). Move the item and give the list its items again.
+    RowMoved {
+        id: u16,
+        from: i32,
+        to: i32,
+    },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -204,6 +211,11 @@ impl Event {
                 row: e.value as i32,
                 item: e.key as i32,
                 col: x,
+            },
+            sys::PDA_EVT_ROW_MOVED => Event::RowMoved {
+                id: e.id,
+                from: e.value as i32,
+                to: e.key as i32,
             },
             t => Event::Other(t as u16),
         }

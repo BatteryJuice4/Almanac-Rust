@@ -9,7 +9,7 @@
 )]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 15;
+pub const PDA_API_REVISION: u32 = 16;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -102,6 +102,7 @@ pub const PDA_EVT_TIMER: pda_event_type_t = 9;
 pub const PDA_EVT_REDRAW: pda_event_type_t = 10;
 pub const PDA_EVT_MODULE: pda_event_type_t = 11;
 pub const PDA_EVT_ROW_MENU: pda_event_type_t = 12;
+pub const PDA_EVT_ROW_MOVED: pda_event_type_t = 13;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -227,6 +228,7 @@ pub const PDA_STYLE_SKETCH_SIGN: _bindgen_ty_5 = 1;
 pub const PDA_STYLE_PANE_FRAME: _bindgen_ty_5 = 1;
 pub const PDA_STYLE_LABEL_MIDDLE: _bindgen_ty_5 = 64;
 pub const PDA_STYLE_LIST_ICONS: _bindgen_ty_5 = 32;
+pub const PDA_STYLE_LIST_REORDER: _bindgen_ty_5 = 64;
 pub const PDA_STYLE_POPUP_BUTTON: _bindgen_ty_5 = 1;
 pub const PDA_STYLE_FIELD_SUGGEST: _bindgen_ty_5 = 4;
 pub const PDA_STYLE_FIELD_VIEW: _bindgen_ty_5 = 5;

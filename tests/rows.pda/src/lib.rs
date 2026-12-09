@@ -1,6 +1,7 @@
 //! Rows in Rust: the OS's Lua Rows example (`sdk/examples/rows.pda`, pda.h revision 15),
 //! drawing the same pictures. Holding the pen still on a list or table row opens its menu
-//! ([`ctl::set_row_menu`], [`Event::RowMenu`]).
+//! ([`ctl::set_row_menu`], [`Event::RowMenu`]); a shopping row's grip drags it to a new
+//! place (revision 16, [`ctl::style::LIST_REORDER`], [`Event::RowMoved`]).
 #![no_std]
 
 extern crate alloc;
@@ -48,7 +49,7 @@ fn heading(id: u16, y: i32, text: &str) {
 impl App for Rows {
     fn start() -> Self {
         pda::title("Rows");
-        let items: Vec<String> = ["Bread", "Milk", "Apples", "Cheese", "Tea"]
+        let items: Vec<String> = ["Bread", "Milk", "Apples", "Cheese", "Tea", "Eggs", "Rice"]
             .iter()
             .map(|s| String::from(*s))
             .collect();
@@ -71,6 +72,7 @@ impl App for Rows {
         ]));
         heading(4, 20, "Shopping");
         let _ = ctl::add(ID_LIST, Kind::List, Rect::new(4, 36, 232, 82), "", 0);
+        let _ = ctl::set_style(ID_LIST, ctl::style::LIST_REORDER);
         let _ = ctl::set_items(ID_LIST, &items);
         let _ = ctl::set_row_menu(ID_LIST, &["Move to Top", "Duplicate", "Delete"]);
         heading(5, 124, "Chores");
@@ -171,6 +173,18 @@ impl App for Rows {
                 } else {
                     format!("Deleted {name}.")
                 });
+            }
+            Event::RowMoved {
+                id: ID_LIST,
+                from,
+                to,
+            } => {
+                let name = self.items.remove(from as usize);
+                self.items.insert(to as usize, name.clone());
+                let _ = ctl::set_items(ID_LIST, &self.items);
+                let _ = ctl::set_value(ID_LIST, to);
+                ctl::draw(ID_LIST);
+                said(&format!("Moved {name} to {}.", to + 1));
             }
             Event::Control {
                 id: ID_LIST, value, ..

@@ -135,6 +135,10 @@ the pen still on a row for half a second opens it, and a choice comes as
 `Event::RowMenu { id, row, item, col }` (from 0). `tests/rows.pda` is the OS's Lua Rows
 example in Rust.
 
+**Dragging rows** (revision 16): `style::LIST_REORDER` gives a list a grip on each row;
+dragging it sends `Event::RowMoved { id, from, to }` (from 0), and the app moves the item
+and calls `ctl::set_items` again. `tests/rows.pda` and `tests/reorder.txt` check it.
+
 **Panics:** in the simulator a panic is caught: the app shows "App Error", the log has
 the message and line, and the app ends. On the device a panic cannot unwind into the
 system: it logs, shows the message and restarts the device (untested on hardware).

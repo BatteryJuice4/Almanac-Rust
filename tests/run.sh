@@ -22,8 +22,8 @@
 #      example sdk/examples/longpage.pda
 #  10b. Extras (tests/extras.pda): the revision 13 styles and prompt_number, the OS's
 #      pictures of the Lua example sdk/examples/extras.pda
-#  10d. Rows (tests/rows.pda): row menus (revision 15), the OS's pictures of the Lua
-#      example sdk/examples/rows.pda
+#  10d. Rows (tests/rows.pda): row menus (revision 15) and dragging rows (revision 16),
+#      the OS's pictures of the Lua example sdk/examples/rows.pda
 #  10c. Clip Test (tests/cliptest.pda): the clipboard (revision 14), text copied in Memo
 #      Pad read by the app and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
@@ -175,6 +175,14 @@ for theme in mono color; do
         --data-dir "$out/sim-data-rows-$theme" --clean-data > "$out/sim-rows-$theme.log" 2>&1 \
         || { cat "$out/sim-rows-$theme.log"; echo "tests: rows ($theme) FAILED"; exit 1; }
     echo "tests: rows ($theme) ok"
+done
+sed "s#@PKG@#$out/pkg/rows.pda#" tests/reorder.txt > "$out/reorder.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/reorder.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-reorder-$theme" --clean-data > "$out/sim-reorder-$theme.log" 2>&1 \
+        || { cat "$out/sim-reorder-$theme.log"; echo "tests: reorder ($theme) FAILED"; exit 1; }
+    echo "tests: reorder ($theme) ok"
 done
 
 mkdir -p "$out/pkg/cliptest.pda"

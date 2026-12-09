@@ -221,6 +221,9 @@ pub mod style {
     /// List (bit): items `"icon\tText"`, a system icon before each row. Not with grid,
     /// outline or details.
     pub const LIST_ICONS: u32 = sys::PDA_STYLE_LIST_ICONS as u32;
+    /// Revision 16: a grip at each row's right; dragging it moves the row
+    /// ([`Event::RowMoved`](crate::Event::RowMoved)). Not with grid or outline.
+    pub const LIST_REORDER: u32 = sys::PDA_STYLE_LIST_REORDER as u32;
     /// Popup trigger: a rounded button, its arrow at the right.
     pub const POPUP_BUTTON: u32 = sys::PDA_STYLE_POPUP_BUTTON as u32;
     /// Field: boxed; as you type, the rest of the first matching choice (given with
