@@ -175,6 +175,13 @@ baseline JPEG from the app's folder, or `"pkg:path"` in its package), `clear_pic
 zoom; `style::PICTURE_PLAIN`, `PICTURE_FRAME`; `Error::Format` for a file that is not a
 picture it reads. `tests/pictures.pda` matches the Lua Pictures.
 
+**Sorting, several chosen, trees, paths, hints** (revision 25): `ctl::set_heads(id,
+&titles)` gives a table column titles; a tap on one sends `Event::Sort { id, col, desc }`
+and the app sorts its rows (`ctl::set_sort`, `ctl::sort`, `ctl::clear_heads`).
+`style::LIST_MULTI` lets several rows be chosen (`ctl::chosen`, `ctl::set_all_checked`);
+`style::LIST_TREE` is a tree view; `style::TABS_PATH` a path bar; `ctl::set_hint` a
+field's hint. `tests/browse.pda` matches the Lua Browse.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

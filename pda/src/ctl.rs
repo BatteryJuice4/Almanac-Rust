@@ -266,6 +266,18 @@ pub mod style {
     /// Scroll bar: only the up and down arrows.
     pub const SCROLL_ARROWS: u32 = sys::PDA_STYLE_SCROLL_ARROWS as u32;
 
+    // Revision 25.
+    /// List (bit): several rows chosen at once; a tap marks or unmarks a row. Read the
+    /// marks with [`chosen`](super::chosen). Not with checks, grid, outline, details or
+    /// reorder.
+    pub const LIST_MULTI: u32 = sys::PDA_STYLE_LIST_MULTI as u32;
+    /// List: a tree view, an outline whose items are `"icon\tText"`, with dotted guide
+    /// lines ([`LIST_OUTLINE`] and [`LIST_ICONS`] together).
+    pub const LIST_TREE: u32 = LIST_OUTLINE | LIST_ICONS;
+    /// Tab row: a path bar, `Card > PDA > photos`; a tap sends the part, nothing stays
+    /// chosen; leading parts fold into `...` when it is too narrow.
+    pub const TABS_PATH: u32 = sys::PDA_STYLE_TABS_PATH as u32;
+
     // Revision 22.
     /// Text view: a frame around it.
     pub const TEXTVIEW_FRAME: u32 = sys::PDA_STYLE_TEXTVIEW_FRAME as u32;
@@ -426,6 +438,7 @@ enum Slot {
     Bitmap,
     Draw,
     Widths,
+    Heads,
 }
 
 struct Kept(UnsafeCell<Option<BTreeMap<(u16, Slot), Box<dyn Any>>>>);
@@ -776,6 +789,90 @@ pub fn checked(id: u16, row: u32) -> Result<bool> {
     }
     let r = c_int::try_from(row).map_err(|_| crate::Error::Invalid)?;
     check(pda_call!(ctl_get_checked(id, r))).map(|v| v == 1)
+}
+
+// ---- Revision 25 -----------------------------------------------------------------------
+
+fn rev25() -> Result<()> {
+    if crate::api_version().1 < 25 {
+        Err(crate::Error::Invalid)
+    } else {
+        Ok(())
+    }
+}
+
+/// Column titles in a header row above a table's rows (revision 25; copied; one per
+/// column, missing ones blank). A tap on a title sends [`Event::Sort`](crate::Event::Sort).
+pub fn set_heads<S: AsRef<str>>(id: u16, heads: &[S]) -> Result<()> {
+    rev25()?;
+    // The system reads one title per column (at most 32): pad with blanks.
+    let mut text: Vec<Vec<u8>> = heads.iter().take(32).map(|s| cstr::owned(s.as_ref())).collect();
+    text.resize_with(32, || cstr::owned(""));
+    let ptrs: Vec<*const c_char> = text.iter().map(|t| t.as_ptr() as *const c_char).collect();
+    let kept_heads = Box::new(Items { _text: text, ptrs });
+    check(pda_call!(ctl_set_heads(id, kept_heads.ptrs.as_ptr())))?;
+    keep(id, Slot::Heads, kept_heads);
+    Ok(())
+}
+
+/// Takes a table's header row away (and its order).
+pub fn clear_heads(id: u16) -> Result<()> {
+    rev25()?;
+    check(pda_call!(ctl_set_heads(id, core::ptr::null())))?;
+    kept().remove(&(id, Slot::Heads));
+    Ok(())
+}
+
+/// Shows the order a table's rows are in: a column (from 0) and whether from the end, or
+/// `None`. The app sorts the rows itself.
+pub fn set_sort(id: u16, col: Option<u32>, desc: bool) -> Result<()> {
+    rev25()?;
+    let c = match col {
+        Some(c) => c_int::try_from(c).map_err(|_| crate::Error::Invalid)?,
+        None => -1,
+    };
+    check(pda_call!(ctl_set_sort(id, c, desc))).map(drop)
+}
+
+/// The column a table shows as sorted and whether from the end, or `None`.
+pub fn sort(id: u16) -> Result<Option<(u32, bool)>> {
+    rev25()?;
+    let mut desc = false;
+    let c = pda_call!(ctl_get_sort(id, &mut desc));
+    if c < -1 {
+        return check(c).map(|_| None);
+    }
+    Ok(if c < 0 { None } else { Some((c as u32, desc)) })
+}
+
+/// The rows (from 0) marked in a [`style::LIST_MULTI`] or check list (revision 25).
+pub fn chosen(id: u16) -> Result<Vec<u32>> {
+    rev25()?;
+    let n = check(pda_call!(ctl_get_checked(id, -1)))? as usize;
+    let mut v = Vec::with_capacity(n);
+    let mut row = 0;
+    while v.len() < n {
+        match pda_call!(ctl_get_checked(id, row)) {
+            1 => v.push(row as u32),
+            0 => {}
+            _ => break,
+        }
+        row += 1;
+    }
+    Ok(v)
+}
+
+/// Marks every row of a [`style::LIST_MULTI`] or check list, or none (revision 25).
+pub fn set_all_checked(id: u16, on: bool) -> Result<()> {
+    rev25()?;
+    check(pda_call!(ctl_set_checked(id, -1, on))).map(drop)
+}
+
+/// A field's hint, shown small while it is empty (revision 25; copied, up to 63 bytes;
+/// `""` takes it away).
+pub fn set_hint(id: u16, hint: &str) -> Result<()> {
+    rev25()?;
+    check(cstr::with(hint, |t| pda_call!(ctl_set_hint(id, t)))).map(drop)
 }
 
 /// A bitmap control's (or, revision 8, an icon button's) image: rows of `(w + 7) / 8`

@@ -1,0 +1,13 @@
+[package]
+name = "browse"
+description = "A test app for sortable columns, several rows chosen, trees, path bars and hints (pda.h revision 25), in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

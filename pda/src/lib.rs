@@ -138,6 +138,9 @@ pub enum Event {
         from: i32,
         to: i32,
     },
+    /// A table's column title was tapped (revision 25, [`ctl::set_heads`]): sort the rows
+    /// by column `col` (from 0), from the end if `desc`, then draw the table again.
+    Sort { id: u16, col: i32, desc: bool },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -219,6 +222,11 @@ impl Event {
                 id: e.id,
                 from: e.value as i32,
                 to: e.key as i32,
+            },
+            sys::PDA_EVT_SORT => Event::Sort {
+                id: e.id,
+                col: e.value as i32,
+                desc: e.key != 0,
             },
             t => Event::Other(t as u16),
         }

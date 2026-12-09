@@ -45,6 +45,9 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   Help Pages, QR Code and Pictures (`tests/{help,qrcode,pictures}.txt`, revisions 22-24)
   must match the pictures of `sdk/examples/{help,qrcode,pictures}.pda` (Pictures' images
   are copied from `os/sdk/examples/pictures.pda/images` by `tests/run.sh`).
+  Browse (`tests/browse.txt`, revision 25) must match those of `sdk/examples/browse.pda`.
+- The project drive is nearly full: build with `CARGO_INCREMENTAL=0`, and old builds
+  under `target/debug/build/<app>/` (one folder per pda.h revision) may be deleted.
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its
   `ANCHOR` lines and cuts its screenshots from `tests/ref/` (`docs/images.txt`,
   `tools/docimages.py`): never draw them by hand. After changing the game, re-run

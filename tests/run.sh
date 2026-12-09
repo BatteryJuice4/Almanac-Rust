@@ -33,6 +33,8 @@
 #  10g. Help Pages, QR Code and Pictures (tests/{help,qrcode,pictures}.pda): text views and
 #      the find bar (revision 22), QR codes and the symbol picker (23), picture views (24),
 #      the OS's pictures of the Lua examples sdk/examples/{help,qrcode,pictures}.pda
+#  10h. Browse (tests/browse.pda): sortable columns, several rows chosen, trees, path bars
+#      and hints (revision 25), the OS's pictures of sdk/examples/browse.pda
 #  10d. Set Test (tests/settest.pda): settings pages (revision 19), values chosen in
 #      Settings > Apps read by the app, and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
@@ -229,9 +231,10 @@ sed "s#@PKG@#$out/pkg/cryptest.pda#" tests/cryptest.txt > "$out/cryptest.txt"
     --data-dir "$out/sim-data-cryptest" --clean-data > "$out/sim-cryptest.log" 2>&1 \
     || { cat "$out/sim-cryptest.log"; echo "tests: cryptest FAILED"; exit 1; }
 echo "tests: cryptest ok"
-# Help Pages, QR Code and Pictures: revisions 22-24, the same pictures as the OS's Lua
-# examples (sdk/examples/{help,qrcode,pictures}.pda). Pictures carries their images.
-for app in help qrcode pictures; do
+# Help Pages, QR Code, Pictures and Browse: revisions 22-25, the same pictures as the
+# OS's Lua examples (sdk/examples/{help,qrcode,pictures,browse}.pda). Pictures carries
+# their images.
+for app in help qrcode pictures browse; do
     mkdir -p "$out/pkg/$app.pda"
     "$pda" build --sim --manifest-path tests/$app.pda/Cargo.toml --out "$out/pkg/$app.pda" >/dev/null
     cp tests/$app.pda/manifest.json "$out/pkg/$app.pda/"
