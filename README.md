@@ -139,6 +139,9 @@ example in Rust.
 dragging it sends `Event::RowMoved { id, from, to }` (from 0), and the app moves the item
 and calls `ctl::set_items` again. `tests/rows.pda` and `tests/reorder.txt` check it.
 
+**Notifications** (revision 18): `pda::dialog::notify(title, text)` adds one to the
+system's list under the app's name; opening the app clears them.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

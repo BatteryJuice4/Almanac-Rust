@@ -1,6 +1,6 @@
 # Clip Test in Rust (tests/cliptest.pda) uses the clipboard (revision 14): text copied in
 # Memo Pad with the command stroke (Select All, Copy) is read by the app, which then sets
-# its own; Memo Pad pastes that. tests/run.sh puts the built package at @PKG@.
+# its own; Memo Pad pastes that. It also leaves a notification (revision 18). tests/run.sh puts the built package at @PKG@.
 copydir @PKG@ /sd/PDA/apps/cliptest.pda
 usb connect
 usb eject
@@ -14,4 +14,5 @@ stroke 40 380 70 350 100 320
 write c                     # Copy
 app cliptest
 wait 100
-filehas /sd/PDA/appdata/cliptest/result.txt found=hello\snow=from\srust\sbody=std
+filehas /sd/PDA/appdata/cliptest/result.txt found=hello\snow=from\srust\sbody=std\snoted=true
+filehas /flash/notify.json "title":"Clip\sTest"

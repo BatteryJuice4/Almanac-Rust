@@ -20,7 +20,14 @@ impl App for ClipTest {
         } else {
             "std"
         };
-        let out = format!("found={} now={} body={}", found, dialog::clipboard(), body);
+        let noted = dialog::notify("Clip Test", "from rust") && !dialog::notify("", "x");
+        let out = format!(
+            "found={} now={} body={} noted={}",
+            found,
+            dialog::clipboard(),
+            body,
+            noted
+        );
         let _ = pda::fs::write("result.txt", out.as_bytes());
         ClipTest
     }

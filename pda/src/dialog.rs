@@ -124,6 +124,18 @@ pub fn status(message: Option<&str>, ms: u32) {
     }
 }
 
+/// Adds a notification to the system's list (revision 18): the bell on the silkscreen,
+/// under this app's name. Tapping it opens the app; opening the app clears its
+/// notifications. `title` up to 39 bytes (not empty), `text` up to 99, one line. For news
+/// the user would want later, such as a finished timer. False on an older system or with
+/// an empty title.
+pub fn notify(title: &str, text: &str) -> bool {
+    if crate::api_version().1 < 18 || title.is_empty() {
+        return false;
+    }
+    cstr::with(title, |tp| cstr::with(text, |xp| pda_call!(notify(tp, xp)))) == 0
+}
+
 /// Puts `text` on the clipboard every app's Cut, Copy and Paste share (revision 14; at
 /// most 16,383 bytes, longer is cut). Fields need none of this: their Edit menu and
 /// shortcut letters work by themselves. Does nothing on an older system.
