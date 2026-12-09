@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 20;
+pub const PDA_API_REVISION: u32 = 21;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -32,7 +32,9 @@ pub const PDA_FILE_NAME_MAX: u32 = 31;
 pub const PDA_MODULE_DATA_SIZE: u32 = 186;
 pub const PDA_SUMMARY_TEXT: u32 = 64;
 pub const PDA_WX_NONE: i32 = -32768;
-pub const PDA_TABLE_COUNT: u32 = 99;
+pub const PDA_PBKDF2_MAX_ITERATIONS: u32 = 2000000;
+pub const PDA_RANDOM_MAX: u32 = 4096;
+pub const PDA_TABLE_COUNT: u32 = 106;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -48,6 +50,7 @@ pub const PDA_E_INVAL: _bindgen_ty_1 = -5;
 pub const PDA_E_LIMIT: _bindgen_ty_1 = -6;
 pub const PDA_E_NOMEM: _bindgen_ty_1 = -7;
 pub const PDA_E_BUSY: _bindgen_ty_1 = -8;
+pub const PDA_E_AUTH: _bindgen_ty_1 = -9;
 pub type _bindgen_ty_1 = ::core::ffi::c_int;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -890,6 +893,61 @@ pub struct pda_api_table {
     pub power_source: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_uint>,
     pub home_place:
         ::core::option::Option<unsafe extern "C" fn(out: *mut pda_place_t) -> ::core::ffi::c_int>,
+    pub random_bytes: ::core::option::Option<
+        unsafe extern "C" fn(out: *mut ::core::ffi::c_void, len: usize) -> ::core::ffi::c_int,
+    >,
+    pub sha256: ::core::option::Option<
+        unsafe extern "C" fn(
+            data: *const ::core::ffi::c_void,
+            len: usize,
+            out: *mut u8,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub hmac_sha256: ::core::option::Option<
+        unsafe extern "C" fn(
+            key: *const ::core::ffi::c_void,
+            klen: usize,
+            data: *const ::core::ffi::c_void,
+            len: usize,
+            out: *mut u8,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub pbkdf2_sha256: ::core::option::Option<
+        unsafe extern "C" fn(
+            password: *const ::core::ffi::c_void,
+            plen: usize,
+            salt: *const ::core::ffi::c_void,
+            slen: usize,
+            iterations: u32,
+            out: *mut u8,
+            outlen: usize,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub aes_gcm_seal: ::core::option::Option<
+        unsafe extern "C" fn(
+            key: *const u8,
+            iv: *const u8,
+            aad: *const ::core::ffi::c_void,
+            aadlen: usize,
+            in_: *const ::core::ffi::c_void,
+            len: usize,
+            out: *mut ::core::ffi::c_void,
+            tag: *mut u8,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub aes_gcm_open: ::core::option::Option<
+        unsafe extern "C" fn(
+            key: *const u8,
+            iv: *const u8,
+            aad: *const ::core::ffi::c_void,
+            aadlen: usize,
+            in_: *const ::core::ffi::c_void,
+            len: usize,
+            out: *mut ::core::ffi::c_void,
+            tag: *const u8,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub wipe: ::core::option::Option<unsafe extern "C" fn(p: *mut ::core::ffi::c_void, len: usize)>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

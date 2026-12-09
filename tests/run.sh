@@ -28,6 +28,8 @@
 #      Pad read by the app and its own set, checked with filehas
 #  10e. Sum Test (tests/sumtest.pda): the summaries (revision 20) of the OS's own test
 #      data, written to a file and checked line by line, private records hidden too.
+#  10f. Crypt Test (tests/cryptest.pda): the cryptography (revision 21), a box sealed on a
+#      PC opened, its own sealed and opened, changes refused, checked with filehas
 #  10d. Set Test (tests/settest.pda): settings pages (revision 19), values chosen in
 #      Settings > Apps read by the app, and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
@@ -215,6 +217,15 @@ sed "s#@PKG@#$out/pkg/sumtest.pda#; s#@OS@#$here/os#" tests/sumtest.txt > "$out/
     --data-dir "$out/sim-data-sumtest" --clean-data > "$out/sim-sumtest.log" 2>&1 \
     || { cat "$out/sim-sumtest.log"; echo "tests: sumtest FAILED"; exit 1; }
 echo "tests: sumtest ok"
+
+mkdir -p "$out/pkg/cryptest.pda"
+"$pda" build --sim --manifest-path tests/cryptest.pda/Cargo.toml --out "$out/pkg/cryptest.pda" >/dev/null
+cp tests/cryptest.pda/manifest.json "$out/pkg/cryptest.pda/"
+sed "s#@PKG@#$out/pkg/cryptest.pda#" tests/cryptest.txt > "$out/cryptest.txt"
+"$sim/pda-sim" --headless --script "$out/cryptest.txt" --panel jdi027 --out-dir "$out" \
+    --data-dir "$out/sim-data-cryptest" --clean-data > "$out/sim-cryptest.log" 2>&1 \
+    || { cat "$out/sim-cryptest.log"; echo "tests: cryptest FAILED"; exit 1; }
+echo "tests: cryptest ok"
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"
 "$pda" build --sim --manifest-path examples/hedgerow.pda/Cargo.toml --out "$out/pkg/hedgerow.pda" >/dev/null

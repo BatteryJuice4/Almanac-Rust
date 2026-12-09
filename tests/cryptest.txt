@@ -1,0 +1,10 @@
+# Crypt Test in Rust (tests/cryptest.pda): the cryptography (revision 21) through
+# pda::crypto: a box sealed on a PC opens, its own boxes open, changes and wrong keys
+# give Error::Auth. tests/run.sh puts the built package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/cryptest.pda
+usb connect
+usb eject
+wait 100
+app cryptest
+wait 100
+filehas /sd/PDA/appdata/cryptest/result.txt sha256 ba7816bf8f01cfea\nhmac f7bc83f430538424\npbkdf2 matches PC: true\nPC box: Sealed on a PC\nsealed 42 bytes\nopened: Sealed in Rust\nnew IV each time: true\nchanged byte: Some(Auth)\nwrong key: Some(Auth)\nother aad: Some(Auth)\nshort: Some(Invalid)\nrandom tail set: true\nbad pbkdf2: Some(Invalid)\nwiped: true\n

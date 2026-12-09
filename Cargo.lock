@@ -17,6 +17,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cryptest"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "extras"
 version = "0.1.0"
 dependencies = [

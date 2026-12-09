@@ -49,6 +49,7 @@ pub mod module;
 pub mod rt;
 pub mod settings;
 pub mod summary;
+pub mod crypto;
 pub mod time;
 
 pub use gfx::*;
@@ -241,6 +242,8 @@ pub enum Error {
     NoMemory,
     /// In use by the system (revision 7: a module it drives itself).
     Busy,
+    /// Sealed data was changed, or the key is wrong (revision 21, [`crypto`]).
+    Auth,
     Other(i32),
 }
 
@@ -260,6 +263,7 @@ pub(crate) fn check(r: i32) -> Result<i32> {
         sys::PDA_E_LIMIT => Error::Limit,
         sys::PDA_E_NOMEM => Error::NoMemory,
         sys::PDA_E_BUSY => Error::Busy,
+        sys::PDA_E_AUTH => Error::Auth,
         e => Error::Other(e),
     })
 }

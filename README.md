@@ -153,6 +153,12 @@ power_history, power_source, home}` give read-only summaries of the built-in app
 history, the home city), private records left out unless Security shows them.
 `tests/sumtest.pda` and `tests/sumtest.txt` check them against the OS's own test data.
 
+**Cryptography** (revision 21): `pda::crypto::{random_bytes, sha256, hmac_sha256, pbkdf2,
+seal, open, encrypt, decrypt, wipe}`: a key from a password with PBKDF2, then AES-256-GCM,
+which hides data and detects changes (`Error::Auth` for a changed box or a wrong key).
+`encrypt`'s box (IV, ciphertext, tag) is the same as Lua's `pda.encrypt`. On older systems
+the calls give `Error::Invalid`. `tests/cryptest.pda` opens a box sealed on a PC.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.
