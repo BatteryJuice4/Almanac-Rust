@@ -48,7 +48,8 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   Browse (`tests/browse.txt`, revision 25) must match those of `sdk/examples/browse.pda`.
   Timers (`tests/timers.txt`, revision 26) must match those of `sdk/examples/timers.pda`.
   Birds (`tests/{birds,birdswide}.txt`, revision 27; the wide one on ls032) must match
-  those of `sdk/examples/birds.pda`.
+  those of `sdk/examples/birds.pda`. Order (`tests/order.txt`, revision 28, typed on the
+  simulator's Bluetooth keyboard) must match those of `sdk/examples/order.pda`.
 - The project drive is nearly full: build with `CARGO_INCREMENTAL=0`, and old builds
   under `target/debug/build/<app>/` (one folder per pda.h revision) may be deleted.
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its

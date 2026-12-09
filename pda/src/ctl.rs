@@ -625,7 +625,8 @@ pub fn show(id: u16, show: bool) -> Result<()> {
     check(pda_call!(ctl_show(id, show))).map(drop)
 }
 
-/// Text input goes to this field.
+/// Text input goes to this field; from revision 28 also the keyboard focus to any control
+/// Tab reaches.
 pub fn focus(id: u16) -> Result<()> {
     check(pda_call!(ctl_focus(id))).map(drop)
 }
@@ -974,6 +975,20 @@ pub fn set_bitmap(id: u16, w: i32, h: i32, bits: &[u8]) -> Result<()> {
 pub fn set_tab(id: u16, tabs_id: u16, tab: Option<u32>) -> Result<()> {
     let t = tab.map_or(-1, |t| t.min(i32::MAX as u32) as c_int);
     check(pda_call!(ctl_set_tab(id, tabs_id, t))).map(drop)
+}
+
+// ---- Revision 28 -----------------------------------------------------------------------
+
+/// The control with the keyboard focus (revision 28), or `None`. With a keyboard, Tab and
+/// Shift+Tab move the focus through the controls in the order they were added; Enter or
+/// Space works the control, arrows choose in lists and change sliders and the like.
+/// [`focus`] moves it to any control it can reach (a field also takes the typing).
+pub fn focused() -> Option<u16> {
+    if crate::api_version().1 < 28 {
+        return None;
+    }
+    let id = pda_call!(ctl_get_focus());
+    if id > 0 { u16::try_from(id).ok() } else { None }
 }
 
 /// Redraws one control.

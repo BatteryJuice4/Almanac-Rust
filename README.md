@@ -197,6 +197,12 @@ a time: show the details with `ctl::set_value(split, 1)`; the Back bar sends
 `Event::Control { id: split, value: 0 }`. `style::SPLIT_ONE`, `style::SPLIT_BOTH`.
 `tests/birds.pda` matches the Lua Birds on both panels.
 
+**Keyboard focus** (revision 28): with a keyboard, Tab and Shift+Tab move a focus ring
+through the controls in the order they were added; Enter or Space works the control,
+arrows choose in lists and change sliders, steppers, tabs and months. No code is needed;
+`ctl::focus` moves the focus to any control it reaches and `ctl::focused()` says which has
+it. `tests/order.pda` matches the Lua Order.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

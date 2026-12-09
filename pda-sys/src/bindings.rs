@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 27;
+pub const PDA_API_REVISION: u32 = 28;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -37,7 +37,7 @@ pub const PDA_LONG_TEXT_MAX: u32 = 32767;
 pub const PDA_QR_MAX: u32 = 2953;
 pub const PDA_PBKDF2_MAX_ITERATIONS: u32 = 2000000;
 pub const PDA_RANDOM_MAX: u32 = 4096;
-pub const PDA_TABLE_COUNT: u32 = 122;
+pub const PDA_TABLE_COUNT: u32 = 123;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -1047,6 +1047,7 @@ pub struct pda_api_table {
             h: *mut ::core::ffi::c_int,
         ) -> ::core::ffi::c_int,
     >,
+    pub ctl_get_focus: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]
