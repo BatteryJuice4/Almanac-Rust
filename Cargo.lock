@@ -84,6 +84,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "sumtest"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "tally"
 version = "0.1.0"
 dependencies = [

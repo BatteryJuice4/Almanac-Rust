@@ -147,6 +147,12 @@ system's list under the app's name; opening the app clears them.
 `pda::settings::{int, switch, text, set_int, set_text, open}` read, set and show it.
 `tests/settest.pda` and `tests/settest.txt` check it.
 
+**Summaries** (revision 20): `pda::summary::{agenda, todos, unread, forecast,
+power_history, power_source, home}` give read-only summaries of the built-in apps' data
+(Date Book's events, due to-dos, unread counts, Weather's last forecast, the power
+history, the home city), private records left out unless Security shows them.
+`tests/sumtest.pda` and `tests/sumtest.txt` check them against the OS's own test data.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

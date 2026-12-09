@@ -1,0 +1,28 @@
+# Sum Test in Rust (tests/sumtest.pda) reads the summaries (revision 20) of the OS's own
+# test data (os/tests/ui/summary.txt's): events, to-dos, unread counts, the forecast with
+# its alert, the home city, the power source and history; private records left out once
+# Security hides them. tests/run.sh puts the built package at @PKG@ and the OS at @OS@.
+tz America/New_York
+settime 2026-12-08T10:00
+putfile /sd/PDA/datebook.ics BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:s1\nDTSTART;TZID=America/New_York:20261208T143000\nDTEND;TZID=America/New_York:20261208T153000\nSUMMARY:Dentist\nBEGIN:VALARM\nTRIGGER:-PT15M\nACTION:DISPLAY\nEND:VALARM\nEND:VEVENT\nBEGIN:VEVENT\nUID:s2\nDTSTART;VALUE=DATE:20261208\nSUMMARY:Recycling day\nEND:VEVENT\nBEGIN:VEVENT\nUID:s4\nDTSTART;TZID=America/New_York:20261209T120000\nDTEND;TZID=America/New_York:20261209T130000\nSUMMARY:Secret lunch\nCLASS:PRIVATE\nEND:VEVENT\nEND:VCALENDAR\n
+putfile /sd/PDA/todo.json [\n{"text": "Pay rent", "done": false, "priority": 1, "due": "2026-12-07"},\n{"text": "Later", "done": false, "priority": 1, "due": "2026-12-20"},\n{"text": "Some day", "done": false, "priority": 3},\n{"text": "Hidden thing", "done": false, "priority": 2, "private": true}\n]\n
+copydir @OS@/tests/ui/summary/cache /sd/PDA/.cache
+copydir @PKG@ /sd/PDA/apps/sumtest.pda
+usb connect
+usb eject
+power source usb charging
+power source battery
+wait 100
+app sumtest
+wait 100
+filehas /sd/PDA/appdata/sumtest/result.txt event 00:00 all-day Recycling day\nevent 14:30 60m Dentist (alarm)\nevent 12:00 60m Secret lunch\ntodo p1 true Pay rent\ntodo p2 false Hidden thing\ntodo p3 false Some day\nunread mail=0 texts=0 mesh=0 notes=0\nweather New York 7.8 partly=true days=7 alert=Winter Storm Warning/3\nhome New York 40.71 -74.01 America/New_York\npower usb=false charging=false\nhistory start plug unplug\n
+key home
+app security
+tap 140 39                      # a password first (typed twice)
+type 1234\n
+type 1234\n
+tap 208 89                      # Hide private records
+wait 50
+app sumtest
+wait 100
+filehas /sd/PDA/appdata/sumtest/result.txt event 14:30 60m Dentist (alarm)\ntodo p1 true Pay rent\ntodo p3 false Some day\n
