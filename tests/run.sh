@@ -37,6 +37,8 @@
 #      and hints (revision 25), the OS's pictures of sdk/examples/browse.pda
 #  10i. Timers (tests/timers.pda): durations, countdowns and week strips (revision 26),
 #      the OS's pictures of sdk/examples/timers.pda
+#  10j. Birds (tests/birds.pda): two sides (revision 27), one at a time on jdi027 and
+#      side by side on ls032, the OS's pictures of sdk/examples/birds.pda
 #  10d. Set Test (tests/settest.pda): settings pages (revision 19), values chosen in
 #      Settings > Apps read by the app, and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
@@ -233,10 +235,10 @@ sed "s#@PKG@#$out/pkg/cryptest.pda#" tests/cryptest.txt > "$out/cryptest.txt"
     --data-dir "$out/sim-data-cryptest" --clean-data > "$out/sim-cryptest.log" 2>&1 \
     || { cat "$out/sim-cryptest.log"; echo "tests: cryptest FAILED"; exit 1; }
 echo "tests: cryptest ok"
-# Help Pages, QR Code, Pictures, Browse and Timers: revisions 22-26, the same pictures as the
-# OS's Lua examples (sdk/examples/{help,qrcode,pictures,browse,timers}.pda). Pictures carries
-# their images.
-for app in help qrcode pictures browse timers; do
+# Help Pages, QR Code, Pictures, Browse, Timers and Birds: revisions 22-27, the same
+# pictures as the OS's Lua examples (sdk/examples/{help,qrcode,pictures,browse,timers,
+# birds}.pda). Pictures carries their images.
+for app in help qrcode pictures browse timers birds; do
     mkdir -p "$out/pkg/$app.pda"
     "$pda" build --sim --manifest-path tests/$app.pda/Cargo.toml --out "$out/pkg/$app.pda" >/dev/null
     cp tests/$app.pda/manifest.json "$out/pkg/$app.pda/"
@@ -250,6 +252,12 @@ for app in help qrcode pictures browse timers; do
         echo "tests: $app ($theme) ok"
     done
 done
+# Birds side by side on the wider ls032 panel (black and white: one theme).
+sed "s#@PKG@#$out/pkg/birds.pda#" tests/birdswide.txt > "$out/birdswide.txt"
+"$sim/pda-sim" --headless --script "$out/birdswide.txt" --panel ls032 --out-dir "$out" \
+    --data-dir "$out/sim-data-birdswide" --clean-data > "$out/sim-birdswide.log" 2>&1 \
+    || { cat "$out/sim-birdswide.log"; echo "tests: birdswide FAILED"; exit 1; }
+echo "tests: birdswide ok"
 # Hedgerow, the maze game: a scripted game, the same pictures every time, no panic.
 mkdir -p "$out/pkg/hedgerow.pda"
 "$pda" build --sim --manifest-path examples/hedgerow.pda/Cargo.toml --out "$out/pkg/hedgerow.pda" >/dev/null

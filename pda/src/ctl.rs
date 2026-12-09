@@ -82,6 +82,12 @@ pub enum Kind {
     /// [`style::COUNTDOWN_UP`]; [`set_value`] / [`value`]: seconds, [`set_running`]. It
     /// redraws itself each second while it runs; reaching 0 stops it and sends 0.
     Countdown,
+    /// Two sides, a list (0) and its details (1), for controls put on them with
+    /// [`set_side`] (revision 27). Side by side from 320 pixels wide, else one side at a
+    /// time with a Back bar over the details (its label is the text, `""` for "Back"):
+    /// Back shows the list and sends 0. [`set_value`] chooses the side shown; [`value`]
+    /// is that side, or 2 when side by side.
+    Split,
 }
 
 /// The longest duration or countdown in seconds, 99:59:59 (revision 26).
@@ -116,6 +122,7 @@ impl Kind {
             Kind::Picture => sys::PDA_CTL_PICTURE,
             Kind::Duration => sys::PDA_CTL_DURATION,
             Kind::Countdown => sys::PDA_CTL_COUNTDOWN,
+            Kind::Split => sys::PDA_CTL_SPLIT,
         }
     }
 }
@@ -302,6 +309,12 @@ pub mod style {
     /// cleared); marks by place in the week, [`set_checked`](super::set_checked)`(id, 0..6,
     /// on)`, 0 = Sunday.
     pub const MONTH_WEEK: u32 = sys::PDA_STYLE_MONTH_WEEK as u32;
+
+    // Revision 27.
+    /// Split: always one side at a time.
+    pub const SPLIT_ONE: u32 = sys::PDA_STYLE_SPLIT_ONE as u32;
+    /// Split: always side by side.
+    pub const SPLIT_BOTH: u32 = sys::PDA_STYLE_SPLIT_BOTH as u32;
 
     // Revision 22.
     /// Text view: a frame around it.
@@ -916,6 +929,32 @@ pub fn running(id: u16) -> Result<bool> {
         return Err(crate::Error::Invalid);
     }
     check(pda_call!(ctl_get_running(id))).map(|v| v == 1)
+}
+
+// ---- Revision 27 -----------------------------------------------------------------------
+
+/// Puts a control on a side of a [`Kind::Split`] (0 the list, 1 the details; `None` takes
+/// it off) at `x`, `y` from the side's corner (revision 27). Its size is cut to the side.
+pub fn set_side(id: u16, split: u16, side: Option<u32>, x: i32, y: i32) -> Result<()> {
+    if crate::api_version().1 < 27 {
+        return Err(crate::Error::Invalid);
+    }
+    let s = match side {
+        Some(s) => c_int::try_from(s).map_err(|_| crate::Error::Invalid)?,
+        None => -1,
+    };
+    check(pda_call!(ctl_set_side(id, split, s, x, y))).map(drop)
+}
+
+/// A side's width and height now (below the Back bar when one at a time; revision 27).
+pub fn side_size(split: u16, side: u32) -> Result<(i32, i32)> {
+    if crate::api_version().1 < 27 {
+        return Err(crate::Error::Invalid);
+    }
+    let s = c_int::try_from(side).map_err(|_| crate::Error::Invalid)?;
+    let (mut w, mut h) = (0, 0);
+    check(pda_call!(ctl_get_side(split, s, &mut w, &mut h)))?;
+    Ok((w, h))
 }
 
 /// A bitmap control's (or, revision 8, an icon button's) image: rows of `(w + 7) / 8`

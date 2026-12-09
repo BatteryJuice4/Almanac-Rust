@@ -190,6 +190,13 @@ end); `style::MONTH_WEEK` makes a month calendar a week strip;
 `dialog::prompt_duration` is the picker as a dialog. `tests/timers.pda` matches the Lua
 Timers.
 
+**Two sides** (revision 27): `Kind::Split` holds a list side and a details side;
+`ctl::set_side(id, split, Some(side), x, y)` puts a control on one, `ctl::side_size`
+gives a side's size. Side by side from 320 pixels wide (`ctl::value` is 2), else one at
+a time: show the details with `ctl::set_value(split, 1)`; the Back bar sends
+`Event::Control { id: split, value: 0 }`. `style::SPLIT_ONE`, `style::SPLIT_BOTH`.
+`tests/birds.pda` matches the Lua Birds on both panels.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

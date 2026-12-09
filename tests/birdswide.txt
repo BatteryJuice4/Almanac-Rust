@@ -1,0 +1,14 @@
+# panel: ls032
+# Birds in Rust, both sides at once (revision 27): the OS's os/tests/ui/birdswide.txt.
+# One theme (a black-and-white panel). tests/run.sh puts the package at @PKG@.
+settime 2026-12-09T09:00
+copydir @PKG@ /sd/PDA/apps/birds.pda
+usb connect
+usb eject
+wait 100
+app birds
+wait 100
+check birdswide_start_$THEME
+tap 40 102                      # Great tit: its details beside the list
+wait 50
+check birdswide_chosen_$THEME
