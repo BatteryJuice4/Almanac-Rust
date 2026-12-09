@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 25;
+pub const PDA_API_REVISION: u32 = 26;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -16,6 +16,7 @@ pub const PDA_CATS_MAX: u32 = 4;
 pub const PDA_CAT_NAME_MAX: u32 = 20;
 pub const PDA_SCREEN_W: u32 = 240;
 pub const PDA_SCREEN_H: u32 = 240;
+pub const PDA_DURATION_MAX: u32 = 359999;
 pub const PDA_MAX_CONTROLS: u32 = 256;
 pub const PDA_TEXT_MAX: u32 = 63;
 pub const PDA_CTL_F_CENTER: u32 = 1;
@@ -36,7 +37,7 @@ pub const PDA_LONG_TEXT_MAX: u32 = 32767;
 pub const PDA_QR_MAX: u32 = 2953;
 pub const PDA_PBKDF2_MAX_ITERATIONS: u32 = 2000000;
 pub const PDA_RANDOM_MAX: u32 = 4096;
-pub const PDA_TABLE_COUNT: u32 = 117;
+pub const PDA_TABLE_COUNT: u32 = 120;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -161,6 +162,8 @@ pub const PDA_CTL_PANE: pda_ctl_kind_t = 23;
 pub const PDA_CTL_TEXTVIEW: pda_ctl_kind_t = 24;
 pub const PDA_CTL_QR: pda_ctl_kind_t = 25;
 pub const PDA_CTL_PICTURE: pda_ctl_kind_t = 26;
+pub const PDA_CTL_DURATION: pda_ctl_kind_t = 27;
+pub const PDA_CTL_COUNTDOWN: pda_ctl_kind_t = 28;
 pub type pda_ctl_kind_t = ::core::ffi::c_uint;
 pub type pda_gadget_fn = ::core::option::Option<
     unsafe extern "C" fn(
@@ -257,6 +260,10 @@ pub const PDA_STYLE_TABS_SEGMENT: _bindgen_ty_5 = 3;
 pub const PDA_STYLE_TABS_BOTTOM: _bindgen_ty_5 = 4;
 pub const PDA_STYLE_TABS_PATH: _bindgen_ty_5 = 5;
 pub const PDA_STYLE_SCROLL_ARROWS: _bindgen_ty_5 = 1;
+pub const PDA_STYLE_DURATION_SECONDS: _bindgen_ty_5 = 1;
+pub const PDA_STYLE_COUNTDOWN_UP: _bindgen_ty_5 = 1;
+pub const PDA_STYLE_COUNTDOWN_DIGITS: _bindgen_ty_5 = 2;
+pub const PDA_STYLE_MONTH_WEEK: _bindgen_ty_5 = 1;
 pub type _bindgen_ty_5 = ::core::ffi::c_uint;
 pub const PDA_ICON_ALARM: _bindgen_ty_6 = 0;
 pub const PDA_ICON_BATTERY: _bindgen_ty_6 = 1;
@@ -1008,6 +1015,17 @@ pub struct pda_api_table {
     >,
     pub ctl_set_hint: ::core::option::Option<
         unsafe extern "C" fn(id: u16, hint: *const ::core::ffi::c_char) -> ::core::ffi::c_int,
+    >,
+    pub ctl_set_running:
+        ::core::option::Option<unsafe extern "C" fn(id: u16, run: bool) -> ::core::ffi::c_int>,
+    pub ctl_get_running:
+        ::core::option::Option<unsafe extern "C" fn(id: u16) -> ::core::ffi::c_int>,
+    pub prompt_duration: ::core::option::Option<
+        unsafe extern "C" fn(
+            title: *const ::core::ffi::c_char,
+            seconds: *mut i32,
+            with_seconds: bool,
+        ) -> ::core::ffi::c_int,
     >,
 }
 pub type pda_api_table_t = pda_api_table;

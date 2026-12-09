@@ -74,7 +74,18 @@ pub enum Kind {
     /// Its value is the zoom, a percent of the picture's pixels (0 = fitted); its zoom
     /// buttons send the new zoom.
     Picture,
+    /// Duration selector (revision 26): a length of time, `"1 h 30 min"`; a tap opens the
+    /// duration picker (1 when chosen). [`set_value`] / [`value`]: seconds, up to
+    /// [`DURATION_MAX`]; whole minutes unless [`style::DURATION_SECONDS`].
+    Duration,
+    /// Countdown (revision 26): `m:ss` / `h:mm:ss` counting down by the clock, or up with
+    /// [`style::COUNTDOWN_UP`]; [`set_value`] / [`value`]: seconds, [`set_running`]. It
+    /// redraws itself each second while it runs; reaching 0 stops it and sends 0.
+    Countdown,
 }
+
+/// The longest duration or countdown in seconds, 99:59:59 (revision 26).
+pub const DURATION_MAX: i32 = sys::PDA_DURATION_MAX as i32;
 
 impl Kind {
     fn raw(self) -> sys::pda_ctl_kind_t {
@@ -103,6 +114,8 @@ impl Kind {
             Kind::TextView => sys::PDA_CTL_TEXTVIEW,
             Kind::Qr => sys::PDA_CTL_QR,
             Kind::Picture => sys::PDA_CTL_PICTURE,
+            Kind::Duration => sys::PDA_CTL_DURATION,
+            Kind::Countdown => sys::PDA_CTL_COUNTDOWN,
         }
     }
 }
@@ -277,6 +290,18 @@ pub mod style {
     /// Tab row: a path bar, `Card > PDA > photos`; a tap sends the part, nothing stays
     /// chosen; leading parts fold into `...` when it is too narrow.
     pub const TABS_PATH: u32 = sys::PDA_STYLE_TABS_PATH as u32;
+
+    // Revision 26.
+    /// Duration selector: seconds too (`"2 min 30 s"`, a seconds wheel in the picker).
+    pub const DURATION_SECONDS: u32 = sys::PDA_STYLE_DURATION_SECONDS as u32;
+    /// Countdown (bit): counts up from its value, a stopwatch.
+    pub const COUNTDOWN_UP: u32 = sys::PDA_STYLE_COUNTDOWN_UP as u32;
+    /// Countdown (bit): seven-segment digits as tall as the control.
+    pub const COUNTDOWN_DIGITS: u32 = sys::PDA_STYLE_COUNTDOWN_DIGITS as u32;
+    /// Month calendar: one week as a strip; the arrows move a week (0 sent, marks
+    /// cleared); marks by place in the week, [`set_checked`](super::set_checked)`(id, 0..6,
+    /// on)`, 0 = Sunday.
+    pub const MONTH_WEEK: u32 = sys::PDA_STYLE_MONTH_WEEK as u32;
 
     // Revision 22.
     /// Text view: a frame around it.
@@ -873,6 +898,24 @@ pub fn set_all_checked(id: u16, on: bool) -> Result<()> {
 pub fn set_hint(id: u16, hint: &str) -> Result<()> {
     rev25()?;
     check(cstr::with(hint, |t| pda_call!(ctl_set_hint(id, t)))).map(drop)
+}
+
+// ---- Revision 26 -----------------------------------------------------------------------
+
+/// Starts a countdown, or stops it where it is (revision 26). One at 0 does not start.
+pub fn set_running(id: u16, run: bool) -> Result<()> {
+    if crate::api_version().1 < 26 {
+        return Err(crate::Error::Invalid);
+    }
+    check(pda_call!(ctl_set_running(id, run))).map(drop)
+}
+
+/// Whether a countdown is running (revision 26).
+pub fn running(id: u16) -> Result<bool> {
+    if crate::api_version().1 < 26 {
+        return Err(crate::Error::Invalid);
+    }
+    check(pda_call!(ctl_get_running(id))).map(|v| v == 1)
 }
 
 /// A bitmap control's (or, revision 8, an icon button's) image: rows of `(w + 7) / 8`

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["pda-sys", "pda", "cargo-pda", "examples/tally.pda", "examples/hedgerow.pda", "tests/recipes.pda", "tests/where.pda", "tests/modtest.pda", "tests/styles.pda", "tests/widgets.pda", "tests/toolkit.pda", "tests/longpage.pda", "tests/extras.pda", "tests/cliptest.pda", "tests/rows.pda", "tests/settest.pda", "tests/sumtest.pda", "tests/cryptest.pda", "tests/help.pda", "tests/qrcode.pda", "tests/pictures.pda", "tests/browse.pda"]
+members = ["pda-sys", "pda", "cargo-pda", "examples/tally.pda", "examples/hedgerow.pda", "tests/recipes.pda", "tests/where.pda", "tests/modtest.pda", "tests/styles.pda", "tests/widgets.pda", "tests/toolkit.pda", "tests/longpage.pda", "tests/extras.pda", "tests/cliptest.pda", "tests/rows.pda", "tests/settest.pda", "tests/sumtest.pda", "tests/cryptest.pda", "tests/help.pda", "tests/qrcode.pda", "tests/pictures.pda", "tests/browse.pda", "tests/timers.pda"]
 
 [workspace.package]
 version = "0.1.0"

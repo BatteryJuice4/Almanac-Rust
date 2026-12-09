@@ -46,6 +46,7 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   must match the pictures of `sdk/examples/{help,qrcode,pictures}.pda` (Pictures' images
   are copied from `os/sdk/examples/pictures.pda/images` by `tests/run.sh`).
   Browse (`tests/browse.txt`, revision 25) must match those of `sdk/examples/browse.pda`.
+  Timers (`tests/timers.txt`, revision 26) must match those of `sdk/examples/timers.pda`.
 - The project drive is nearly full: build with `CARGO_INCREMENTAL=0`, and old builds
   under `target/debug/build/<app>/` (one folder per pda.h revision) may be deleted.
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its

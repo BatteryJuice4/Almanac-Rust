@@ -70,6 +70,18 @@ pub fn prompt_number(title: &str, label: &str, value: i32, min: i32, max: i32) -
     (r == 1).then_some(v)
 }
 
+/// The duration picker (revision 26): hours, minutes and, with `seconds`, seconds on
+/// wheels, with quick choices from 1 minute to 2 hours. The seconds chosen, or `None`.
+pub fn prompt_duration(title: &str, value: i32, seconds: bool) -> Option<i32> {
+    if crate::api_version().1 < 26 {
+        return None;
+    }
+    let mut v = value.clamp(0, crate::ctl::DURATION_MAX);
+    let p = &mut v as *mut i32;
+    let r = cstr::with(title, |tp| pda_call!(prompt_duration(tp, p, seconds)));
+    (r == 1).then_some(v)
+}
+
 /// A list to choose from (8 rows show, more scroll), `sel` chosen at first. The item
 /// chosen (from 0), or `None`.
 pub fn choose<S: AsRef<str>>(title: &str, items: &[S], sel: Option<usize>) -> Option<usize> {

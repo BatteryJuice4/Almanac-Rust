@@ -182,6 +182,14 @@ and the app sorts its rows (`ctl::set_sort`, `ctl::sort`, `ctl::clear_heads`).
 `style::LIST_TREE` is a tree view; `style::TABS_PATH` a path bar; `ctl::set_hint` a
 field's hint. `tests/browse.pda` matches the Lua Browse.
 
+**Durations, countdowns, week strips** (revision 26): `Kind::Duration` shows a length of
+time and opens the duration picker (`ctl::value`: seconds; `style::DURATION_SECONDS`);
+`Kind::Countdown` counts down by the clock, or up with `style::COUNTDOWN_UP`, in big
+digits with `style::COUNTDOWN_DIGITS` (`ctl::set_running`, `ctl::running`; 0 sent at the
+end); `style::MONTH_WEEK` makes a month calendar a week strip;
+`dialog::prompt_duration` is the picker as a dialog. `tests/timers.pda` matches the Lua
+Timers.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

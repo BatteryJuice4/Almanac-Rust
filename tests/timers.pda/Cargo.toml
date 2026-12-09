@@ -1,0 +1,13 @@
+[package]
+name = "timers"
+description = "A test app for durations, countdowns and week strips (pda.h revision 26), in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }
