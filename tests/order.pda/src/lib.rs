@@ -63,6 +63,7 @@ impl App for Order {
         label(ID_NAME_L, 4, 22, "Name:", Font::Bold);
         let _ = ctl::field(ID_NAME, Rect::new(60, 22, 170, h), 31, "", 0);
         let _ = ctl::set_style(ID_NAME, style::FIELD_BOXED);
+        let _ = ctl::set_words(ID_NAME, false); // a name: no word suggestions (revision 34)
         for (i, (id, t)) in [(ID_S, "S"), (ID_M, "M"), (ID_L, "L")].iter().enumerate() {
             let _ = ctl::add(*id, Kind::Push, Rect::new(60 + 31 * i as i32, 44, 30, h), t, 0);
             let _ = ctl::set_group(*id, 1);

@@ -242,6 +242,11 @@ chose for the app, the plural form first when the first argument is a whole numb
 `pda::languages()` is the user's list, `pda::app_language()` the one the app shows. All
 text is UTF-8. `tests/fruit.pda` is the OS's Fruit Stand example in Rust.
 
+**Words in fields** (revision 34): `ctl::set_words(id, false)` turns off word
+suggestions and spelling correction (Settings ▸ Words) in a field whose text is not words:
+names, user and host names, addresses, codes. They are on by default; password and number
+fields never have them. `tests/order.pda` uses it on its name field.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

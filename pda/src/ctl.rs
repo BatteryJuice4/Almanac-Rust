@@ -914,6 +914,16 @@ pub fn set_hint(id: u16, hint: &str) -> Result<()> {
     check(cstr::with(hint, |t| pda_call!(ctl_set_hint(id, t)))).map(drop)
 }
 
+/// Word suggestions and spelling correction in a field (revision 34; Settings > Words): on
+/// (the default) or off. Turn them off where words are not words: names, user and host
+/// names, addresses, codes. Password and number fields never have them.
+pub fn set_words(id: u16, on: bool) -> Result<()> {
+    if crate::api_version().1 < 34 {
+        return Err(crate::Error::Invalid);
+    }
+    check(pda_call!(ctl_set_words(id, on))).map(drop)
+}
+
 // ---- Revision 26 -----------------------------------------------------------------------
 
 /// Starts a countdown, or stops it where it is (revision 26). One at 0 does not start.
