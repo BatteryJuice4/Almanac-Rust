@@ -247,6 +247,15 @@ suggestions and spelling correction (Settings ▸ Words) in a field whose text i
 names, user and host names, addresses, codes. They are on by default; password and number
 fields never have them. `tests/order.pda` uses it on its name field.
 
+**Text-view markup** (revision 35): `ctl::set_long_text` takes the system's new markup
+as it is: `: ` indented poetry lines, a `\` at a line's end to break it, and spans
+`{r|...}` (red on colour screens), `{s|...}` (small raised verse numbers) and
+`{1|...}`-`{3|...}` (marks). See the OS's `sdk/README.md`.
+
+**Big files in parts** (revision 36): `fs::append(name, data)`, `fs::write_at(name,
+offset, data)` and `fs::rename(from, to)` write files too big to hold at once. They are
+not power-safe like `fs::write`: write under a working name and rename it into place.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

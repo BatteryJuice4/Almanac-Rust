@@ -1,5 +1,5 @@
 # Doc Test in Rust (tests/doctest.pda): reading the card's documents and the app's own
-# files in parts (revision 32) through pda::fs, on the OS's test data; the GPS tracks
+# files in parts (revision 32) and writing them in parts (revision 36) through pda::fs, on the OS's test data; the GPS tracks
 # allowed when asked. tests/run.sh puts the built package at @PKG@ and the OS at @OS@.
 settime 2026-12-09T09:00
 copydir @OS@/tests/ui/docread/data /sd/PDA
@@ -11,4 +11,4 @@ app doctest
 wait 100
 tap 30 220                      # Allow the tracks
 wait 200
-filehas /sd/PDA/appdata/doctest/result.txt maps: city.map park.map\ncity size: Ok(30)\ncity 11..20: "0123456789"\ncity past end: ""\nno such map: NotFound\nclimbing out: Invalid\nbooks: wrens.md\nown 3..6: Ok("3456")\nown past end: Ok(0)\ntracks: 2026-12-08-walk.gpx\ntrack start: "<?xml"\n
+filehas /sd/PDA/appdata/doctest/result.txt maps: city.map park.map\ncity size: Ok(30)\ncity 11..20: "0123456789"\ncity past end: ""\nno such map: NotFound\nclimbing out: Invalid\nbooks: wrens.md\nown 3..6: Ok("3456")\nown past end: Ok(0)\ntracks: 2026-12-08-walk.gpx\ntrack start: "<?xml"\nparts: Ok(()) Err(Invalid) Ok(()) Ok("aXYdef")\n

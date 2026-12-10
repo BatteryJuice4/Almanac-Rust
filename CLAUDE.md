@@ -60,6 +60,9 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   `sdk/examples/fruit.pda`, whose icon and `lang/` files `tests/run.sh` copies.
   Revision 34 (`ctl::set_words`, word suggestions off for a field) is used by Order's
   name field, as in the Lua example.
+  Revision 35 is text-view markup only (nothing to wrap; `ctl::set_long_text` passes it
+  on). Revision 36 (`fs::append`, `fs::write_at`, `fs::rename`) is checked by
+  `tests/doctest.txt`.
 - The project drive is nearly full: build with `CARGO_INCREMENTAL=0`, and old builds
   under `target/debug/build/<app>/` (one folder per pda.h revision) may be deleted.
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its

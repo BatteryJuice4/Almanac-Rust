@@ -93,6 +93,38 @@ pub fn read_at(name: &str, offset: u32, buf: &mut [u8]) -> Result<usize> {
     .map(|n| n as usize)
 }
 
+/// Adds `data` at the end of a file, making it if missing (revision 36). With
+/// [`write_at`] and [`rename`], for files too big to write at once; not power-safe like
+/// [`write`]: write under a working name and rename it into place when complete.
+pub fn append(name: &str, data: impl AsRef<[u8]>) -> Result<()> {
+    if crate::api_version().1 < 36 {
+        return Err(crate::Error::Invalid);
+    }
+    let d = data.as_ref();
+    check(cstr::with(name, |n| pda_call!(file_append(n, d.as_ptr() as *const c_void, d.len().min(i32::MAX as usize) as c_int)))).map(drop)
+}
+
+/// Writes `data` over an existing file from `offset` (at most its size), growing it past
+/// its end (revision 36). Not power-safe.
+pub fn write_at(name: &str, offset: u32, data: impl AsRef<[u8]>) -> Result<()> {
+    if crate::api_version().1 < 36 {
+        return Err(crate::Error::Invalid);
+    }
+    let d = data.as_ref();
+    check(cstr::with(name, |n| {
+        pda_call!(file_write_at(n, offset, d.as_ptr() as *const c_void, d.len().min(i32::MAX as usize) as c_int))
+    }))
+    .map(drop)
+}
+
+/// Renames one of the app's files, replacing `to` if it is there (revision 36).
+pub fn rename(from: &str, to: &str) -> Result<()> {
+    if crate::api_version().1 < 36 {
+        return Err(crate::Error::Invalid);
+    }
+    check(cstr::with(from, |f| cstr::with(to, |t| pda_call!(file_rename(f, t))))).map(drop)
+}
+
 /// A card folder of documents: where [`save_document`] puts a copy for another app
 /// (revision 30), and the folders [`documents`] and [`read_document`] read (revision 32).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
