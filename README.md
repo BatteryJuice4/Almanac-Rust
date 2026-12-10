@@ -233,6 +233,15 @@ a file a part at a time, read only; `fs::read_at` does the same for the app's ow
 Tracks need `"tracks": true` in the manifest (the user is asked once). `tests/doctest.pda`
 on the OS's test data.
 
+**Languages** (revision 33): list the languages your text comes in in the manifest, the
+default first (`"languages": ["en", "de"]`), and your app's name in others (`"names":
+{"de": "Obststand"}`); put the text in string files `lang/<tag>.txt` in the package
+(`key = text`, `{1}`..`{9}` for arguments, `key.one` / `key.other`... for plurals).
+`pda::tr("apples", &[&format!("{n}")])` gives a key's text in the language the system
+chose for the app, the plural form first when the first argument is a whole number;
+`pda::languages()` is the user's list, `pda::app_language()` the one the app shows. All
+text is UTF-8. `tests/fruit.pda` is the OS's Fruit Stand example in Rust.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

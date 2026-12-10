@@ -59,6 +59,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fruit"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "hedgerow"
 version = "0.1.0"
 dependencies = [

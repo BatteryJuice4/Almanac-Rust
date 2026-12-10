@@ -56,6 +56,8 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   Rec Test (`tests/rectest.txt`, revision 31) runs on the OS's `tests/ui/records/data`
   and is checked with `filehas` (no pictures); Doc Test (`tests/doctest.txt`, revision 32)
   likewise on `tests/ui/docread/data`.
+  Fruit Stand (`tests/fruit.txt`, revision 33: languages) must match those of
+  `sdk/examples/fruit.pda`, whose icon and `lang/` files `tests/run.sh` copies.
 - The project drive is nearly full: build with `CARGO_INCREMENTAL=0`, and old builds
   under `target/debug/build/<app>/` (one folder per pda.h revision) may be deleted.
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its

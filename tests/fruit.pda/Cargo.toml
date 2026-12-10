@@ -1,0 +1,13 @@
+[package]
+name = "fruit"
+description = "Fruit Stand: an app in five languages (pda::tr, revision 33), in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

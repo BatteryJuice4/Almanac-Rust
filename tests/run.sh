@@ -34,6 +34,9 @@
 #      OS's test data, replaced, added and deleted, a private one locked; filehas
 #  10n. Doc Test (tests/doctest.pda): the card's maps, books and tracks and the app's own
 #      files read in parts (revision 32), the tracks asked for once; filehas
+#  10o. Fruit Stand (tests/fruit.pda): languages (revision 33), its text, name and plurals
+#      in the user's first language it has; the OS's pictures of the Lua example
+#      sdk/examples/fruit.pda (its icon and lang/ files are copied from there)
 #  10g. Help Pages, QR Code and Pictures (tests/{help,qrcode,pictures}.pda): text views and
 #      the find bar (revision 22), QR codes and the symbol picker (23), picture views (24),
 #      the OS's pictures of the Lua examples sdk/examples/{help,qrcode,pictures}.pda
@@ -277,6 +280,20 @@ for app in help qrcode pictures browse timers birds order fetch; do
             || { cat "$out/sim-$app-$theme.log"; echo "tests: $app ($theme) FAILED"; exit 1; }
         echo "tests: $app ($theme) ok"
     done
+done
+# Fruit Stand: languages (revision 33), the same pictures as the OS's Lua example, with
+# its icon and string files.
+mkdir -p "$out/pkg/fruit.pda"
+"$pda" build --sim --manifest-path tests/fruit.pda/Cargo.toml --out "$out/pkg/fruit.pda" >/dev/null
+cp tests/fruit.pda/manifest.json os/sdk/examples/fruit.pda/icon.pbm "$out/pkg/fruit.pda/"
+cp -r os/sdk/examples/fruit.pda/lang "$out/pkg/fruit.pda/"
+sed "s#@PKG@#$out/pkg/fruit.pda#" tests/fruit.txt > "$out/fruit.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/fruit.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-fruit-$theme" --clean-data > "$out/sim-fruit-$theme.log" 2>&1 \
+        || { cat "$out/sim-fruit-$theme.log"; echo "tests: fruit ($theme) FAILED"; exit 1; }
+    echo "tests: fruit ($theme) ok"
 done
 # Fetch's Save for Reader (revision 30): the OS's savedoc pictures.
 sed "s#@PKG@#$out/pkg/fetch.pda#" tests/savedoc.txt > "$out/savedoc.txt"

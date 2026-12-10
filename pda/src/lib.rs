@@ -44,6 +44,7 @@ pub mod ctl;
 pub mod dialog;
 pub mod fs;
 mod gfx;
+pub mod lang;
 pub mod menu;
 pub mod module;
 pub mod net;
@@ -55,6 +56,7 @@ pub mod summary;
 pub mod time;
 
 pub use gfx::*;
+pub use lang::{app_language, languages, tr};
 
 use sys::pda_call;
 
