@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 29;
+pub const PDA_API_REVISION: u32 = 30;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -43,7 +43,9 @@ pub const PDA_HTTP_BODY_DEFAULT: u32 = 262144;
 pub const PDA_HTTP_BODY_MAX: u32 = 1048576;
 pub const PDA_HTTP_SEND_MAX: u32 = 262144;
 pub const PDA_HTTP_HEADERS_MAX: u32 = 2048;
-pub const PDA_TABLE_COUNT: u32 = 135;
+pub const PDA_DOC_MAX: u32 = 1048576;
+pub const PDA_DOC_TITLE_MAX: u32 = 63;
+pub const PDA_TABLE_COUNT: u32 = 136;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -507,6 +509,8 @@ pub struct pda_http_answer_t {
     pub length: i32,
     pub type_: [::core::ffi::c_char; 64usize],
 }
+pub const PDA_DOC_BOOK: pda_doc_kind_t = 1;
+pub type pda_doc_kind_t = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_api_table {
@@ -1161,6 +1165,17 @@ pub struct pda_api_table {
     pub net_close: ::core::option::Option<unsafe extern "C" fn(id: ::core::ffi::c_int)>,
     pub net_forget_cert: ::core::option::Option<
         unsafe extern "C" fn(host: *const ::core::ffi::c_char, port: u16) -> ::core::ffi::c_int,
+    >,
+    pub save_document: ::core::option::Option<
+        unsafe extern "C" fn(
+            kind: ::core::ffi::c_int,
+            title: *const ::core::ffi::c_char,
+            ext: *const ::core::ffi::c_char,
+            data: *const ::core::ffi::c_void,
+            len: ::core::ffi::c_int,
+            saved: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
     >,
 }
 pub type pda_api_table_t = pda_api_table;

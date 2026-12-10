@@ -213,6 +213,11 @@ first time), with `News::Open/Data/Sent/Closed`, `net::write`, `net::read`. The 
 needs `"net": true` and the user is asked once; refused calls give `Error::Denied`.
 `tests/fetch.pda` matches the Lua Fetch, against the simulator's fake servers.
 
+**Saving for other apps** (revision 30): `pda::fs::save_document(DocKind::Book, title,
+".md", text)` saves a new file in the card's `PDA/books/` for Reader, named from the
+title (never replacing one), and returns the name used. Fetch's Page ▸ Save for Reader
+uses it (`tests/savedoc.txt`, the OS's pictures).
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

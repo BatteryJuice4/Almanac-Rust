@@ -11,6 +11,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use pda::ctl::{self, Kind, Rect};
 use pda::net::{self, News, Request};
+use pda::fs::{self, DocKind};
 use pda::{App, Event, Font};
 
 const URL: u16 = 1;
@@ -20,6 +21,7 @@ const BACK: u16 = 4;
 const VIEW: u16 = 5;
 const M_COOKIES: u16 = 1;
 const M_ABOUT: u16 = 2;
+const M_SAVE: u16 = 3;
 
 /// Lines of `body`, as Lua's `(body .. "\n"):gmatch("(.-)\r?\n")` gives them.
 fn lines(body: &str) -> Vec<&str> {
@@ -101,11 +103,13 @@ struct Gemini {
 struct Fetch {
     history: Vec<String>,
     current: String,
+    shown: String, // the text view's text, for Save for Reader
     gemini: Option<Gemini>,
 }
 
 impl Fetch {
-    fn show(&self, text: &str) {
+    fn show(&mut self, text: &str) {
+        self.shown = text.to_string();
         let _ = ctl::set_long_text(VIEW, text);
         let _ = ctl::show(BACK, !self.history.is_empty());
         pda::form_draw();
@@ -226,6 +230,7 @@ impl App for Fetch {
     fn start() -> Self {
         pda::title("Fetch");
         let s = pda::screen();
+        let _ = pda::menu::add("Page", M_SAVE, "Save for Reader", None);
         let _ = pda::menu::add("Options", M_COOKIES, "Forget Cookies", None);
         let _ = pda::menu::add("Options", M_ABOUT, "About Fetch", None);
         let _ = ctl::field(URL, Rect::new(2, 18, s.width - 36, Font::Std.height() + 4), 300, "https://", 0);
@@ -236,7 +241,7 @@ impl App for Fetch {
         button(POST, 50, s.height - 18, "Post");
         let _ = ctl::show(BACK, false);
         pda::form_draw();
-        Fetch { history: Vec::new(), current: String::new(), gemini: None }
+        Fetch { history: Vec::new(), current: String::new(), shown: String::new(), gemini: None }
     }
 
     fn event(&mut self, e: &Event) {
@@ -265,6 +270,21 @@ impl App for Fetch {
                 if let Err(e) = r {
                     self.show(&format!("# Not sent\n**{}**", err_name(e)));
                 }
+            }
+            Event::Menu(M_SAVE) if self.current.is_empty() => {
+                pda::dialog::status(Some("Nothing to save yet"), 0);
+            }
+            Event::Menu(M_SAVE) => {
+                // ANCHOR: save
+                let title = self.current.split_once("://").map_or(self.current.as_str(), |p| p.1);
+                let text = format!("# {}\n\n{}", self.current, self.shown);
+                let msg = match fs::save_document(DocKind::Book, title, ".md", text) {
+                    Ok(name) => format!("Saved as {}", name),
+                    Err(pda::Error::NotFound) => "Not saved: no card".to_string(),
+                    Err(_) => "Not saved".to_string(),
+                };
+                pda::dialog::status(Some(&msg), 0);
+                // ANCHOR_END: save
             }
             Event::Menu(M_COOKIES) => {
                 net::clear_cookies();

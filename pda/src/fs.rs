@@ -80,3 +80,42 @@ pub fn list() -> Vec<String> {
     }
     out
 }
+
+/// Where [`save_document`] puts a copy for another app (revision 30).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DocKind {
+    /// The card's `PDA/books/`, where Reader lists it (`".md"` or `".txt"`).
+    Book,
+}
+
+/// The largest document [`save_document`] takes.
+pub const DOC_MAX: usize = sys::PDA_DOC_MAX as usize;
+
+/// Saves `data` as a new file for another app (revision 30): for [`DocKind::Book`], in the
+/// card's `PDA/books/` for Reader, `ext` `".md"` or `".txt"`. The system names it from
+/// `title` (characters a file name can't hold become '-') and adds " 2", " 3"... when the
+/// name is taken: it never replaces a file. Returns the file name used;
+/// `Err(Error::NotFound)` when there is no card, `Err(Error::Invalid)` on a system older
+/// than revision 30.
+pub fn save_document(kind: DocKind, title: &str, ext: &str, data: impl AsRef<[u8]>) -> Result<String> {
+    if crate::api_version().1 < 30 {
+        return Err(crate::Error::Invalid);
+    }
+    let data = data.as_ref();
+    let k = match kind {
+        DocKind::Book => sys::PDA_DOC_BOOK as c_int,
+    };
+    let mut saved = [0u8; sys::PDA_DOC_TITLE_MAX as usize + 16];
+    check(cstr::with2(title, ext, |t, e| {
+        pda_call!(save_document(
+            k,
+            t,
+            e,
+            data.as_ptr() as *const c_void,
+            data.len().min(i32::MAX as usize) as c_int,
+            saved.as_mut_ptr().cast(),
+            saved.len() as c_int
+        ))
+    }))?;
+    Ok(cstr::from_buf(&saved))
+}

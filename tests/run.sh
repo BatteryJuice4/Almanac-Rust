@@ -42,7 +42,8 @@
 #  10k. Order (tests/order.pda): keyboard focus (revision 28) from a Bluetooth keyboard,
 #      the OS's pictures of sdk/examples/order.pda
 #  10l. Fetch (tests/fetch.pda): the network (revision 29) against the simulator's fake
-#      servers, the OS's pictures of sdk/examples/fetch.pda
+#      servers, the OS's pictures of sdk/examples/fetch.pda; and its Save for Reader
+#      (revision 30, tests/savedoc.txt)
 #  10d. Set Test (tests/settest.pda): settings pages (revision 19), values chosen in
 #      Settings > Apps read by the app, and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
@@ -255,6 +256,15 @@ for app in help qrcode pictures browse timers birds order fetch; do
             || { cat "$out/sim-$app-$theme.log"; echo "tests: $app ($theme) FAILED"; exit 1; }
         echo "tests: $app ($theme) ok"
     done
+done
+# Fetch's Save for Reader (revision 30): the OS's savedoc pictures.
+sed "s#@PKG@#$out/pkg/fetch.pda#" tests/savedoc.txt > "$out/savedoc.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/savedoc.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-savedoc-$theme" --clean-data > "$out/sim-savedoc-$theme.log" 2>&1 \
+        || { cat "$out/sim-savedoc-$theme.log"; echo "tests: savedoc ($theme) FAILED"; exit 1; }
+    echo "tests: savedoc ($theme) ok"
 done
 # Birds side by side on the wider ls032 panel (black and white: one theme).
 sed "s#@PKG@#$out/pkg/birds.pda#" tests/birdswide.txt > "$out/birdswide.txt"

@@ -51,7 +51,8 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   those of `sdk/examples/birds.pda`. Order (`tests/order.txt`, revision 28, typed on the
   simulator's Bluetooth keyboard) must match those of `sdk/examples/order.pda`.
   Fetch (`tests/fetch.txt`, revision 29, the simulator's fake `.test` servers) must
-  match those of `sdk/examples/fetch.pda` (its launcher Info is not compared).
+  match those of `sdk/examples/fetch.pda` (its launcher Info is not compared), and its
+  Save for Reader (`tests/savedoc.txt`, revision 30) the OS's `tests/ui/savedoc.txt`.
 - The project drive is nearly full: build with `CARGO_INCREMENTAL=0`, and old builds
   under `target/debug/build/<app>/` (one folder per pda.h revision) may be deleted.
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its

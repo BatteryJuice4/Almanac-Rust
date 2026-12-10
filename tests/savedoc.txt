@@ -1,0 +1,35 @@
+# themes: both
+# Fetch in Rust saving for Reader (revision 30, pda::fs::save_document): the same steps and
+# pictures as the OS's os/tests/ui/savedoc.txt. tests/run.sh puts the package at @PKG@.
+settime 2026-12-09T09:00
+copydir @PKG@ /sd/PDA/apps/fetch.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+wait 100
+app fetch
+wait 100
+key menu
+tap 30 26                       # Page > Save for Reader: nothing yet
+wait 50
+check savedoc_nothing_$THEME
+tap 200 24
+type www.test/hello
+tap 218 24
+wait 50
+tap 30 220                      # Allow
+wait 100
+key menu
+wait 50
+check savedoc_menu_$THEME
+tap 30 26                       # Save for Reader
+wait 50
+check savedoc_saved_$THEME
+filehas /sd/PDA/books/www.test-hello.md https://www.test/hello
+filehas /sd/PDA/books/www.test-hello.md Hello from the fake web
+key menu
+tap 30 26                       # again: "www.test-hello 2.md" (Reader lists both)
+wait 50
+app reader
+wait 100
+check savedoc_reader_$THEME
