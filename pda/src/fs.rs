@@ -81,11 +81,77 @@ pub fn list() -> Vec<String> {
     out
 }
 
-/// Where [`save_document`] puts a copy for another app (revision 30).
+/// Part of the file: up to `buf.len()` bytes from `offset` (revision 32); the number
+/// read, 0 at or past the end. For files too big to read whole.
+pub fn read_at(name: &str, offset: u32, buf: &mut [u8]) -> Result<usize> {
+    if crate::api_version().1 < 32 {
+        return Err(crate::Error::Invalid);
+    }
+    check(cstr::with(name, |n| {
+        pda_call!(file_read_at(n, offset, buf.as_mut_ptr() as *mut c_void, buf.len().min(i32::MAX as usize) as c_int))
+    }))
+    .map(|n| n as usize)
+}
+
+/// A card folder of documents: where [`save_document`] puts a copy for another app
+/// (revision 30), and the folders [`documents`] and [`read_document`] read (revision 32).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DocKind {
     /// The card's `PDA/books/`, where Reader lists it (`".md"` or `".txt"`).
     Book,
+    /// `PDA/maps/`: map files made on a computer (read only).
+    Map,
+    /// `PDA/tracks/`: the GPS app's GPX tracks (read only). The manifest needs
+    /// `"tracks": true`, and the user is asked once: `Err(Error::Denied)` otherwise.
+    Track,
+}
+
+impl DocKind {
+    fn raw(self) -> c_int {
+        (match self {
+            DocKind::Book => sys::PDA_DOC_BOOK,
+            DocKind::Map => sys::PDA_DOC_MAP,
+            DocKind::Track => sys::PDA_DOC_TRACK,
+        }) as c_int
+    }
+}
+
+/// The names of the files in a document folder (revision 32; not hidden files or
+/// subfolders), in no particular order. `Err(Error::NotFound)` when there is no card.
+pub fn documents(kind: DocKind) -> Result<Vec<String>> {
+    if crate::api_version().1 < 32 {
+        return Err(crate::Error::Invalid);
+    }
+    let mut out = Vec::new();
+    let mut buf = [0u8; 128];
+    for i in 0.. {
+        let r = check(pda_call!(doc_list(kind.raw(), i, buf.as_mut_ptr().cast(), buf.len() as c_int)))?;
+        if r != 1 {
+            break;
+        }
+        out.push(cstr::from_buf(&buf));
+    }
+    Ok(out)
+}
+
+/// A document's size in bytes (revision 32).
+pub fn document_size(kind: DocKind, name: &str) -> Result<usize> {
+    if crate::api_version().1 < 32 {
+        return Err(crate::Error::Invalid);
+    }
+    check(cstr::with(name, |n| pda_call!(doc_size(kind.raw(), n)))).map(|n| n as usize)
+}
+
+/// Part of a document: up to `buf.len()` bytes from `offset` (revision 32); the number
+/// read, 0 at or past the end.
+pub fn read_document(kind: DocKind, name: &str, offset: u32, buf: &mut [u8]) -> Result<usize> {
+    if crate::api_version().1 < 32 {
+        return Err(crate::Error::Invalid);
+    }
+    check(cstr::with(name, |n| {
+        pda_call!(doc_read(kind.raw(), n, offset, buf.as_mut_ptr() as *mut c_void, buf.len().min(i32::MAX as usize) as c_int))
+    }))
+    .map(|n| n as usize)
 }
 
 /// The largest document [`save_document`] takes.
@@ -102,9 +168,10 @@ pub fn save_document(kind: DocKind, title: &str, ext: &str, data: impl AsRef<[u8
         return Err(crate::Error::Invalid);
     }
     let data = data.as_ref();
-    let k = match kind {
-        DocKind::Book => sys::PDA_DOC_BOOK as c_int,
-    };
+    if kind != DocKind::Book {
+        return Err(crate::Error::Invalid);
+    }
+    let k = kind.raw();
     let mut saved = [0u8; sys::PDA_DOC_TITLE_MAX as usize + 16];
     check(cstr::with2(title, ext, |t, e| {
         pda_call!(save_document(

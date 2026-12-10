@@ -54,7 +54,8 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   match those of `sdk/examples/fetch.pda` (its launcher Info is not compared), and its
   Save for Reader (`tests/savedoc.txt`, revision 30) the OS's `tests/ui/savedoc.txt`.
   Rec Test (`tests/rectest.txt`, revision 31) runs on the OS's `tests/ui/records/data`
-  and is checked with `filehas` (no pictures).
+  and is checked with `filehas` (no pictures); Doc Test (`tests/doctest.txt`, revision 32)
+  likewise on `tests/ui/docread/data`.
 - The project drive is nearly full: build with `CARGO_INCREMENTAL=0`, and old builds
   under `target/debug/build/<app>/` (one folder per pda.h revision) may be deleted.
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its

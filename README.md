@@ -226,6 +226,13 @@ iCalendar object, a vCard, a to-do's JSON), `records::put` adds or replaces one 
 once); a private record is `locked` while private records are hidden. `tests/rectest.pda`
 on the OS's test data.
 
+**The card's documents and files in parts** (revision 32): `pda::fs::documents(DocKind::Map)`
+(or `Book`, `Track`) lists a card folder (`PDA/maps/`, `PDA/books/`, the GPS app's
+`PDA/tracks/`), `fs::document_size` and `fs::read_document(kind, name, offset, buf)` read
+a file a part at a time, read only; `fs::read_at` does the same for the app's own files.
+Tracks need `"tracks": true` in the manifest (the user is asked once). `tests/doctest.pda`
+on the OS's test data.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.
