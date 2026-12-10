@@ -1,0 +1,26 @@
+# Rec Test in Rust (tests/rectest.pda): the built-in apps' records (revision 31) through
+# pda::records, on the OS's test data; then the private event locked once private
+# records are hidden. tests/run.sh puts the built package at @PKG@ and the OS at @OS@.
+settime 2026-12-09T09:00
+copydir @OS@/tests/ui/records/data /sd/PDA
+copydir @PKG@ /sd/PDA/apps/rectest.pda
+usb connect
+usb eject
+wait 100
+app rectest
+wait 100
+tap 30 220                      # Allow
+wait 200
+filehas /sd/PDA/appdata/rectest/result.txt events: a1 b2 c3(p)\nsummed: true\na1 keeps ATTENDEE: true\nput a1: Ok("a1")\na1 now: true, ATTENDEE true\na1's sum changed: true\nnew event id: Ok(36)\ndelete b2: Ok(())\nb2 again: Some(NotFound)\nnot an event: Some(Invalid)\ncontacts: u-ann u-bob\nann keeps X-PET: true\ndelete bob: Ok(())\ntodos: t1 t2\nput t1: Ok("t1")\ndelete t2: Ok(())\ntodos: 1\n
+filehas /sd/PDA/datebook.ics SUMMARY:Dentist moved
+app security
+wait 100
+tap 140 39                      # Password (needed before hiding): 1234, twice
+type 1234\n
+type 1234\n
+wait 100
+tap 207 86                      # Private: Hide
+wait 100
+app rectest
+wait 200
+filehas /sd/PDA/appdata/rectest/locked.txt events: c3(pL) a1 new\nget c3: Some(Denied)\ndelete c3: Some(Denied)\n

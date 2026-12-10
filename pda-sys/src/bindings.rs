@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 30;
+pub const PDA_API_REVISION: u32 = 31;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -45,7 +45,9 @@ pub const PDA_HTTP_SEND_MAX: u32 = 262144;
 pub const PDA_HTTP_HEADERS_MAX: u32 = 2048;
 pub const PDA_DOC_MAX: u32 = 1048576;
 pub const PDA_DOC_TITLE_MAX: u32 = 63;
-pub const PDA_TABLE_COUNT: u32 = 136;
+pub const PDA_REC_ID_MAX: u32 = 64;
+pub const PDA_REC_TEXT_MAX: u32 = 131072;
+pub const PDA_TABLE_COUNT: u32 = 140;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
@@ -511,6 +513,22 @@ pub struct pda_http_answer_t {
 }
 pub const PDA_DOC_BOOK: pda_doc_kind_t = 1;
 pub type pda_doc_kind_t = ::core::ffi::c_uint;
+pub const PDA_REC_EVENT: pda_rec_kind_t = 1;
+pub const PDA_REC_CONTACT: pda_rec_kind_t = 2;
+pub const PDA_REC_TODO: pda_rec_kind_t = 3;
+pub type pda_rec_kind_t = ::core::ffi::c_uint;
+pub const PDA_REC_F_PRIVATE: _bindgen_ty_17 = 1;
+pub const PDA_REC_F_LOCKED: _bindgen_ty_17 = 2;
+pub const PDA_REC_F_BIG: _bindgen_ty_17 = 4;
+pub type _bindgen_ty_17 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_rec_info_t {
+    pub id: [::core::ffi::c_char; 64usize],
+    pub changed: i64,
+    pub sum: u32,
+    pub flags: u32,
+}
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_api_table {
@@ -1175,6 +1193,36 @@ pub struct pda_api_table {
             len: ::core::ffi::c_int,
             saved: *mut ::core::ffi::c_char,
             cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub records: ::core::option::Option<
+        unsafe extern "C" fn(
+            kind: ::core::ffi::c_int,
+            out: *mut pda_rec_info_t,
+            max: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub record_get: ::core::option::Option<
+        unsafe extern "C" fn(
+            kind: ::core::ffi::c_int,
+            id: *const ::core::ffi::c_char,
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub record_put: ::core::option::Option<
+        unsafe extern "C" fn(
+            kind: ::core::ffi::c_int,
+            text: *const ::core::ffi::c_char,
+            len: ::core::ffi::c_int,
+            id_out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub record_delete: ::core::option::Option<
+        unsafe extern "C" fn(
+            kind: ::core::ffi::c_int,
+            id: *const ::core::ffi::c_char,
         ) -> ::core::ffi::c_int,
     >,
 }

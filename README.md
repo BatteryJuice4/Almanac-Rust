@@ -218,6 +218,14 @@ needs `"net": true` and the user is asked once; refused calls give `Error::Denie
 title (never replacing one), and returns the name used. Fetch's Page ▸ Save for Reader
 uses it (`tests/savedoc.txt`, the OS's pictures).
 
+**The built-in apps' records** (revision 31, for sync apps): `pda::records::list(Kind::Event)`
+(or `Contact`, `Todo`) gives every record's ID, change time and checksum (`sum`, which
+changes whenever the record does), `records::get` its text in its file's format (an
+iCalendar object, a vCard, a to-do's JSON), `records::put` adds or replaces one by its ID,
+`records::delete` deletes one. The manifest needs `"records": true` (the user is asked
+once); a private record is `locked` while private records are hidden. `tests/rectest.pda`
+on the OS's test data.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

@@ -47,6 +47,7 @@ mod gfx;
 pub mod menu;
 pub mod module;
 pub mod net;
+pub mod records;
 #[doc(hidden)]
 pub mod rt;
 pub mod settings;
@@ -263,7 +264,8 @@ pub enum Error {
     /// or baseline JPEG).
     Format,
     /// The network is not allowed for this app (revision 29: no `"net": true` in its
-    /// manifest, or the user said no).
+    /// manifest, or the user said no); nor the records (revision 31, [`records`]), or a
+    /// private record while private records are hidden.
     Denied,
     Other(i32),
 }

@@ -119,6 +119,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rectest"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "rows"
 version = "0.1.0"
 dependencies = [

@@ -30,6 +30,8 @@
 #      data, written to a file and checked line by line, private records hidden too.
 #  10f. Crypt Test (tests/cryptest.pda): the cryptography (revision 21), a box sealed on a
 #      PC opened, its own sealed and opened, changes refused, checked with filehas
+#  10m. Rec Test (tests/rectest.pda): the built-in apps' records (revision 31) on the
+#      OS's test data, replaced, added and deleted, a private one locked; filehas
 #  10g. Help Pages, QR Code and Pictures (tests/{help,qrcode,pictures}.pda): text views and
 #      the find bar (revision 22), QR codes and the symbol picker (23), picture views (24),
 #      the OS's pictures of the Lua examples sdk/examples/{help,qrcode,pictures}.pda
@@ -240,6 +242,15 @@ sed "s#@PKG@#$out/pkg/cryptest.pda#" tests/cryptest.txt > "$out/cryptest.txt"
     --data-dir "$out/sim-data-cryptest" --clean-data > "$out/sim-cryptest.log" 2>&1 \
     || { cat "$out/sim-cryptest.log"; echo "tests: cryptest FAILED"; exit 1; }
 echo "tests: cryptest ok"
+
+mkdir -p "$out/pkg/rectest.pda"
+"$pda" build --sim --manifest-path tests/rectest.pda/Cargo.toml --out "$out/pkg/rectest.pda" >/dev/null
+cp tests/rectest.pda/manifest.json "$out/pkg/rectest.pda/"
+sed "s#@PKG@#$out/pkg/rectest.pda#; s#@OS@#$here/os#" tests/rectest.txt > "$out/rectest.txt"
+"$sim/pda-sim" --headless --script "$out/rectest.txt" --panel jdi027 --out-dir "$out" \
+    --data-dir "$out/sim-data-rectest" --clean-data > "$out/sim-rectest.log" 2>&1 \
+    || { cat "$out/sim-rectest.log"; echo "tests: rectest FAILED"; exit 1; }
+echo "tests: rectest ok"
 # Help Pages, QR Code, Pictures, Browse, Timers, Birds, Order and Fetch: revisions 22-29,
 # the same pictures as the OS's Lua examples (sdk/examples/{help,qrcode,pictures,browse,
 # timers,birds,order,fetch}.pda). Pictures carries their images.
