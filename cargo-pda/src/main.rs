@@ -35,6 +35,11 @@ fn main() -> ExitCode {
         Some("new") => new(&args[1..]),
         Some("pack") => pack_cmd(&args[1..]),
         Some("bin") if args.len() == 3 => bin(Path::new(&args[1]), Path::new(&args[2])),
+        // The SDK's folder (its pda crate, examples and tests), for tools such as Almanac
+        // Studio that copy its examples.
+        Some("sdk") if args.len() == 1 => fs::canonicalize(SDK_DIR)
+            .map(|p| println!("{}", p.display()))
+            .map_err(|e| format!("{SDK_DIR}: {e}")),
         _ => Err(USAGE.into()),
     };
     match r {
@@ -50,7 +55,8 @@ const USAGE: &str = "usage:
   cargo pda build [--sim] [--device] [--release] [--manifest-path Cargo.toml] [--out DIR]
   cargo pda new NAME [--sdk DIR]
   cargo pda bin APP.ELF APP.BIN
-  cargo pda pack [--sim] [--manifest-path Cargo.toml] [--out FILE.pda]";
+  cargo pda pack [--sim] [--manifest-path Cargo.toml] [--out FILE.pda]
+  cargo pda sdk                (prints the SDK's folder)";
 
 struct Opts {
     sim: bool,
