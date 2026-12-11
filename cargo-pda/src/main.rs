@@ -3,12 +3,18 @@
 //!   cargo pda build [--sim] [--device] [--release] [--manifest-path Cargo.toml] [--out DIR]
 //!   cargo pda new NAME [--sdk DIR]
 //!   cargo pda bin APP.ELF APP.BIN
+//!   cargo pda pack [--sim] [--manifest-path Cargo.toml] [--out FILE.pda]
+//!
+//! `pack` builds for the device, then writes a one-file package (`<id>.<version>.pda`
+//! beside the package folder: the files the device needs, zipped; pack.rs). `--sim` also
+//! puts in the simulator's `.so`, for testing store installs in the simulator.
 //!
 //! `build --sim` makes the simulator's `app.so` (a host cdylib), `--device` the device's
 //! `app.bin` (a thumbv8m staticlib, linked at address 0 with rust-lld and the SDK's
 //! pda_app.ld, then converted); with neither, both. Results go in the package folder
 //! (the one with manifest.json), or `--out`. The app's file name comes from the
 //! manifest's "native" (app.bin; the simulator's is the same with .so).
+mod pack;
 mod pdabin;
 
 use std::fs;
@@ -27,6 +33,7 @@ fn main() -> ExitCode {
     let r = match args.first().map(String::as_str) {
         Some("build") => build(&args[1..]),
         Some("new") => new(&args[1..]),
+        Some("pack") => pack_cmd(&args[1..]),
         Some("bin") if args.len() == 3 => bin(Path::new(&args[1]), Path::new(&args[2])),
         _ => Err(USAGE.into()),
     };
@@ -42,7 +49,8 @@ fn main() -> ExitCode {
 const USAGE: &str = "usage:
   cargo pda build [--sim] [--device] [--release] [--manifest-path Cargo.toml] [--out DIR]
   cargo pda new NAME [--sdk DIR]
-  cargo pda bin APP.ELF APP.BIN";
+  cargo pda bin APP.ELF APP.BIN
+  cargo pda pack [--sim] [--manifest-path Cargo.toml] [--out FILE.pda]";
 
 struct Opts {
     sim: bool,
@@ -124,6 +132,32 @@ fn build(args: &[String]) -> Result<(), String> {
         bin(&elf, &out.join(&native))?;
     }
     Ok(())
+}
+
+fn pack_cmd(args: &[String]) -> Result<(), String> {
+    let mut manifest = PathBuf::from("Cargo.toml");
+    let mut out = None;
+    let mut sim = false;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--sim" => sim = true,
+            "--manifest-path" => manifest = it.next().ok_or("--manifest-path needs a file")?.into(),
+            "--out" => out = Some(PathBuf::from(it.next().ok_or("--out needs a file")?)),
+            _ => return Err(format!("unknown option {a}\n{USAGE}")),
+        }
+    }
+    let m = manifest.to_string_lossy().into_owned();
+    let mut b = vec!["--manifest-path".to_string(), m];
+    if !sim {
+        b.push("--device".into());
+    } else {
+        b.push("--release".into()); // --sim: both, the .so optimized, for the simulator's tests
+    }
+    build(&b)?;
+    let full = fs::canonicalize(&manifest).map_err(|e| e.to_string())?;
+    let pkg = full.parent().unwrap();
+    pack::pack(pkg, &native_name(pkg)?, sim, out).map(|_| ())
 }
 
 /// The manifest's "native" file name (app.bin when the manifest has none).

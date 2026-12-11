@@ -8,3 +8,4 @@ rust-version.workspace = true
 
 [dependencies]
 pda-sys = { path = "../pda-sys" }
+miniz_oxide = "0.8"  # deflate for `cargo pda pack` (MIT/Zlib/Apache-2.0)
