@@ -300,5 +300,11 @@ committing it.
 
 ## License
 
-MIT (`LICENSE`). Device builds link Rust's `core`, `alloc` and `compiler_builtins`
+GNU GPL version 3 or later ([LICENSE](LICENSE)): you may use, change, share and sell it, and who
+passes on a changed version shares its source under the same licence. [EXCEPTIONS.md](EXCEPTIONS.md)
+adds two permissions: it may be linked with the Pico's Bluetooth and Wi-Fi libraries, and
+**apps and plugins you make with it may have any licence**, also closed or paid ones.
+Contributions come under the same terms.
+
+Device builds link Rust's `core`, `alloc` and `compiler_builtins`
 (MIT / Apache-2.0) into each app.

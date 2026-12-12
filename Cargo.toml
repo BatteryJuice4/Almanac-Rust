@@ -5,7 +5,7 @@ members = ["pda-sys", "pda", "cargo-pda", "examples/tally.pda", "examples/hedger
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-or-later"
 rust-version = "1.80"
 
 # Device builds (cargo pda build --device) are always release builds.
