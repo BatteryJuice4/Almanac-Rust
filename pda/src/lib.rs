@@ -42,6 +42,7 @@ pub mod crypto;
 mod cstr;
 pub mod ctl;
 pub mod dialog;
+mod feature;
 pub mod fs;
 mod gfx;
 pub mod lang;
@@ -55,6 +56,7 @@ pub mod settings;
 pub mod summary;
 pub mod time;
 
+pub use feature::{feature, Feature, Source};
 pub use gfx::*;
 pub use lang::{app_language, languages, tr};
 
@@ -144,9 +146,21 @@ pub enum Event {
     },
     /// A table's column title was tapped (revision 25, [`ctl::set_heads`]): sort the rows
     /// by column `col` (from 0), from the end if `desc`, then draw the table again.
-    Sort { id: u16, col: i32, desc: bool },
+    Sort {
+        id: u16,
+        col: i32,
+        desc: bool,
+    },
     /// News of a request or connection (revision 29, [`net`]): its id and what happened.
-    Net { id: i32, news: net::News },
+    Net {
+        id: i32,
+        news: net::News,
+    },
+    /// A feature came, went, or comes from somewhere else now (revision 37, [`feature`]).
+    Feature {
+        feature: Feature,
+        source: Option<Source>,
+    },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -237,6 +251,10 @@ impl Event {
             sys::PDA_EVT_NET => Event::Net {
                 id: e.id as i32,
                 news: net::News::from_raw(e.key, e.value),
+            },
+            sys::PDA_EVT_FEATURE => Event::Feature {
+                feature: Feature::from_raw(e.id),
+                source: Source::from_raw(e.value as i32),
             },
             t => Event::Other(t as u16),
         }
@@ -435,7 +453,7 @@ impl Fix {
 /// What [`location`] knows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Location {
-    /// No GPS module is plugged in (or the system is older than revision 6).
+    /// There is no GPS, built in or from a module (or the system is older than revision 6).
     NoModule,
     /// The module is on but has no fix yet; `heard` satellites so far.
     Searching { heard: u8 },
@@ -443,8 +461,8 @@ pub enum Location {
     Fix(Fix),
 }
 
-/// Where the device is, from the GPS module (revision 6, the OS's `docs/gps.md`). The
-/// first call turns the module on for this app until it stops; a receiver needs from
+/// Where the device is, from its GPS or a GPS module (revision 6, the OS's `docs/gps.md`).
+/// The first call turns it on for this app until it stops; a receiver needs from
 /// seconds to a minute under open sky for its first fix. Ask from a timer, once a second.
 pub fn location() -> Location {
     if api_version().1 < 6 {

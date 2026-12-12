@@ -37,6 +37,8 @@
 #  10o. Fruit Stand (tests/fruit.pda): languages (revision 33), its text, name and plurals
 #      in the user's first language it has; the OS's pictures of the Lua example
 #      sdk/examples/fruit.pda (its icon and lang/ files are copied from there)
+#  10p. Part Test (tests/parttest.pda): what the device can do (revision 37), built in, from
+#      a module and missing; the OS's pictures of tests/ui/parts/parttest.pda
 #  10g. Help Pages, QR Code and Pictures (tests/{help,qrcode,pictures}.pda): text views and
 #      the find bar (revision 22), QR codes and the symbol picker (23), picture views (24),
 #      the OS's pictures of the Lua examples sdk/examples/{help,qrcode,pictures}.pda
@@ -120,6 +122,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-where-$theme" --clean-data > "$out/sim-where-$theme.log" 2>&1 \
         || { cat "$out/sim-where-$theme.log"; echo "tests: where ($theme) FAILED"; exit 1; }
     echo "tests: where ($theme) ok"
+done
+# Part Test: the device's features (revision 37), the same pictures as its Lua twin.
+mkdir -p "$out/pkg/parttest.pda"
+"$pda" build --sim --manifest-path tests/parttest.pda/Cargo.toml --out "$out/pkg/parttest.pda" >/dev/null
+cp tests/parttest.pda/manifest.json "$out/pkg/parttest.pda/"
+sed "s#@PKG@#$out/pkg/parttest.pda#" tests/parttest.txt > "$out/parttest.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/parttest.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-parttest-$theme" --clean-data > "$out/sim-parttest-$theme.log" 2>&1 \
+        || { cat "$out/sim-parttest-$theme.log"; echo "tests: parttest ($theme) FAILED"; exit 1; }
+    echo "tests: parttest ($theme) ok"
 done
 # Mod Test: expansion modules (revision 7), checked through the files it writes.
 mkdir -p "$out/pkg/modtest.pda"

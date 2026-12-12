@@ -257,6 +257,13 @@ as it is: `: ` indented poetry lines, a `\` at a line's end to break it, and spa
 offset, data)` and `fs::rename(from, to)` write files too big to hold at once. They are
 not power-safe like `fs::write`: write under a working name and rename it into place.
 
+**What the device can do** (revision 37): `pda::feature(Feature::Location)` is
+`Some(Source::BuiltIn)`, `Some(Source::Module)` or `None`, and `Event::Feature { feature,
+source }` says when that changes. Ask for the feature, not for a module: some devices have a
+GPS of their own. Say in `manifest.json` what the app needs or can use, `"uses": {"location":
+"needed", "camera": "optional"}`: the Store shows it, and the system tells the user what is
+missing when the app opens (it runs all the same). `tests/parttest.pda` is a small example.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

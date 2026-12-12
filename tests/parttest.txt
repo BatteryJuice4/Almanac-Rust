@@ -1,0 +1,34 @@
+# themes: both
+# Part Test in Rust (tests/parttest.pda): pda::feature and Event::Feature (revision 37) on a
+# device with its own GPS and no NFC, with a GPS module plugged in, and without any GPS (the
+# system's message over the app). Checked against the OS's pictures of its Lua twin
+# (os/tests/ui/parts.txt). tests/run.sh puts the built package at @PKG@.
+settime 2026-12-06T10:15
+gps at 51.5008 -0.1274 12.4
+part builtin gps
+part without nfc
+reboot
+wait 100
+copydir @PKG@ /sd/PDA/apps/parttest.pda
+usb connect
+usb eject
+wait 100
+app gps                         # a fix before the app asks
+wait 4000
+app parttest
+wait 1500
+check parts_app_builtin_$THEME
+exp insert gps
+wait 1500
+check parts_app_module_$THEME
+key home
+exp remove
+part builtin none
+part without nfc
+reboot
+wait 100
+app parttest
+wait 1500
+check parts_needs_$THEME
+tap 30 220                      # OK
+check parts_needs_ran_$THEME

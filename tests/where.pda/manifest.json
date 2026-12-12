@@ -4,5 +4,6 @@
   "api": 1,
   "author": "Almanac tests",
   "categories": ["Utilities"],
+  "uses": {"location": "needed"},
   "native": "app.bin"
 }
