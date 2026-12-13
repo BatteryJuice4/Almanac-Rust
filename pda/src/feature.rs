@@ -49,6 +49,10 @@ pub enum Feature {
     Touch,
     /// `light`: A screen light.
     Light,
+    /// `sound`: A buzzer (revision 38, [`crate::sound`], [`crate::beep`]).
+    Sound,
+    /// `vibrate`: A vibration motor (revision 38).
+    Vibrate,
     /// `card`: A memory card slot (a card may be out).
     Card,
     /// `modules`: The expansion connector.
@@ -88,6 +92,8 @@ impl Feature {
             sys::PDA_FEAT_COLOR => Feature::Color,
             sys::PDA_FEAT_TOUCH => Feature::Touch,
             sys::PDA_FEAT_LIGHT => Feature::Light,
+            sys::PDA_FEAT_SOUND => Feature::Sound,
+            sys::PDA_FEAT_VIBRATE => Feature::Vibrate,
             sys::PDA_FEAT_CARD => Feature::Card,
             sys::PDA_FEAT_MODULES => Feature::Modules,
             _ => Feature::Other(f),
@@ -115,6 +121,8 @@ impl Feature {
             Feature::Color => sys::PDA_FEAT_COLOR,
             Feature::Touch => sys::PDA_FEAT_TOUCH,
             Feature::Light => sys::PDA_FEAT_LIGHT,
+            Feature::Sound => sys::PDA_FEAT_SOUND,
+            Feature::Vibrate => sys::PDA_FEAT_VIBRATE,
             Feature::Card => sys::PDA_FEAT_CARD,
             Feature::Modules => sys::PDA_FEAT_MODULES,
             Feature::Other(f) => f as u32,

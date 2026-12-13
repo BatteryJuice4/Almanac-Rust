@@ -64,6 +64,8 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
   on). Revision 36 (`fs::append`, `fs::write_at`, `fs::rename`) is checked by
   `tests/doctest.txt`. Revision 37 (`pda::feature`, `Event::Feature`): Part Test
   (`tests/parttest.txt`) must match the OS's pictures of `tests/ui/parts/parttest.pda`.
+  Revision 38 (`pda::sound`, `Feature::Sound`, `Feature::Vibrate`): Sound Test
+  (`tests/soundtest.txt`) must match the OS's `tests/ui/sounds/soundtest.pda`.
 - The project drive is nearly full: build with `CARGO_INCREMENTAL=0`, and old builds
   under `target/debug/build/<app>/` (one folder per pda.h revision) may be deleted.
 - The guide (`docs/`, mdBook) quotes `examples/hedgerow.pda/src/lib.rs` between its

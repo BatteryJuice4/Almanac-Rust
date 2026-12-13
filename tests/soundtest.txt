@@ -1,0 +1,28 @@
+# themes: both
+# Sound Test in Rust (tests/soundtest.pda): pda::sound and pda::beep (revision 38), checked
+# against the OS's picture of its Lua twin (os/tests/ui/sounds.txt). tests/run.sh puts the
+# built package at @PKG@.
+settime 2026-12-12T21:00
+copydir @PKG@ /sd/PDA/apps/soundtest.pda
+usb connect
+usb eject
+wait 100
+app soundtest
+wait 1000
+check sounds_app_$THEME
+sound was none
+tap 50 66                       # message
+sound was message both
+wait 1000
+tap 50 138                      # beep
+sound was beep sound
+wait 1000
+tap 50 90                       # alarm
+sound was alarm both
+wait 1000
+tap 50 114                      # the tap ends it, and none is silence
+sound was none
+setting sound.quiet 1
+setting sound.quiet_from 1200
+tap 50 66                       # message in quiet hours
+sound was none

@@ -264,6 +264,11 @@ GPS of their own. Say in `manifest.json` what the app needs or can use, `"uses":
 "needed", "camera": "optional"}`: the Store shows it, and the system tells the user what is
 missing when the app opens (it runs all the same). `tests/parttest.pda` is a small example.
 
+**Sounds** (revision 38): `pda::sound(Sound::Message)` and `Sound::Alarm` are the system's own,
+heard, felt, both or neither as the user chose, and only alarms in their quiet hours;
+`pda::beep(hz, ms)` is a plain tone for games. `Feature::Sound` and `Feature::Vibrate` say what
+the device has.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

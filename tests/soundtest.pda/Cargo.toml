@@ -1,0 +1,13 @@
+[package]
+name = "soundtest"
+description = "A test app for the system's sounds (pda::sound, pda::beep), in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

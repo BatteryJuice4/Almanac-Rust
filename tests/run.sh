@@ -39,6 +39,8 @@
 #      sdk/examples/fruit.pda (its icon and lang/ files are copied from there)
 #  10p. Part Test (tests/parttest.pda): what the device can do (revision 37), built in, from
 #      a module and missing; the OS's pictures of tests/ui/parts/parttest.pda
+#  10q. Sound Test (tests/soundtest.pda): the system's sounds (revision 38), the OS's picture
+#      of tests/ui/sounds/soundtest.pda
 #  10g. Help Pages, QR Code and Pictures (tests/{help,qrcode,pictures}.pda): text views and
 #      the find bar (revision 22), QR codes and the symbol picker (23), picture views (24),
 #      the OS's pictures of the Lua examples sdk/examples/{help,qrcode,pictures}.pda
@@ -134,6 +136,17 @@ for theme in mono color; do
         --data-dir "$out/sim-data-parttest-$theme" --clean-data > "$out/sim-parttest-$theme.log" 2>&1 \
         || { cat "$out/sim-parttest-$theme.log"; echo "tests: parttest ($theme) FAILED"; exit 1; }
     echo "tests: parttest ($theme) ok"
+done
+mkdir -p "$out/pkg/soundtest.pda"
+"$pda" build --sim --manifest-path tests/soundtest.pda/Cargo.toml --out "$out/pkg/soundtest.pda" >/dev/null
+cp tests/soundtest.pda/manifest.json "$out/pkg/soundtest.pda/"
+sed "s#@PKG@#$out/pkg/soundtest.pda#" tests/soundtest.txt > "$out/soundtest.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/soundtest.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-soundtest-$theme" --clean-data > "$out/sim-soundtest-$theme.log" 2>&1 \
+        || { cat "$out/sim-soundtest-$theme.log"; echo "tests: soundtest ($theme) FAILED"; exit 1; }
+    echo "tests: soundtest ($theme) ok"
 done
 # Mod Test: expansion modules (revision 7), checked through the files it writes.
 mkdir -p "$out/pkg/modtest.pda"

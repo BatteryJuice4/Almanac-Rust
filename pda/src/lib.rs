@@ -490,7 +490,37 @@ pub fn location() -> Location {
     }
 }
 
-/// A tone on the speaker (nothing where there is none).
+/// The system's sounds ([`sound`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sound {
+    /// Silence: stops the app's alarm.
+    None,
+    /// A tick, for users who want one for each tap.
+    Key,
+    /// News, once.
+    Message,
+    /// Again and again until the user taps or presses anything, or a minute and a half.
+    Alarm,
+}
+
+/// One of the system's sounds (revision 38; nothing on an older system). Heard, felt, both
+/// or neither, as the user chose in Settings > Sounds; in their quiet hours only
+/// [`Sound::Alarm`] plays.
+pub fn sound(s: Sound) {
+    if api_version().1 < 38 {
+        return;
+    }
+    let which = match s {
+        Sound::None => sys::PDA_SOUND_NONE,
+        Sound::Key => sys::PDA_SOUND_KEY,
+        Sound::Message => sys::PDA_SOUND_MESSAGE,
+        Sound::Alarm => sys::PDA_SOUND_ALARM,
+    };
+    let _ = pda_call!(sound(which as i32));
+}
+
+/// A tone on the buzzer, for games and tools. Silent where there is none, when the user has
+/// sounds off, and in their quiet hours.
 pub fn beep(hz: u32, ms: u32) {
     pda_call!(beep(
         hz.min(i32::MAX as u32) as i32,
