@@ -11,14 +11,15 @@ pub const MAX_FILES: usize = 256;
 pub const MAX_DEPTH: usize = 4;
 
 /// The package-relative files the device needs, sorted.
-pub fn device_files(pkg: &Path, native: &str, with_so: bool) -> Result<Vec<String>, String> {
+/// `old`: native code that this build did not make.
+pub fn device_files(pkg: &Path, native: &str, old: &[String], with_so: bool) -> Result<Vec<String>, String> {
     let so = native.replace(".bin", ".so");
     let mut out = Vec::new();
     walk(pkg, pkg, &mut out)?;
     out.retain(|rel| {
         let top = rel.split('/').next().unwrap_or("");
         let skip_dir = rel.contains('/') && matches!(top, "src" | "target" | "build");
-        let skip_file = matches!(rel.as_str(), "Cargo.toml" | "Cargo.lock" | "CMakeLists.txt") || (*rel == so && !with_so);
+        let skip_file = matches!(rel.as_str(), "Cargo.toml" | "Cargo.lock" | "CMakeLists.txt") || (*rel == so && !with_so) || old.contains(rel);
         !skip_dir && !skip_file
     });
     out.sort();
@@ -138,8 +139,8 @@ pub fn version(manifest: &str) -> String {
 
 /// Writes the package for folder `pkg` (named `<id>.pda`, or `id` given) to `out` or
 /// `<pkg's parent>/<id>.<version>.pda`. Returns the file written.
-pub fn pack(pkg: &Path, native: &str, with_so: bool, out: Option<PathBuf>) -> Result<PathBuf, String> {
-    let names = device_files(pkg, native, with_so)?;
+pub fn pack(pkg: &Path, native: &str, old: &[String], with_so: bool, out: Option<PathBuf>) -> Result<PathBuf, String> {
+    let names = device_files(pkg, native, old, with_so)?;
     let mut files = Vec::new();
     for n in names {
         let d = fs::read(pkg.join(&n)).map_err(|e| format!("{n}: {e}"))?;

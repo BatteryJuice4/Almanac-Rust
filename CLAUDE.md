@@ -21,6 +21,8 @@ PDA_SIM_BUILD=/path/to/Pico-PDA/build-sim tests/run.sh
 - `pda-sys/src/bindings.rs` is generated: after pda.h changes, move `os/` and run
   `tools/bindgen.sh` (needs bindgen-cli and libclang). New pda.h functions also need a
   wrapper in the `pda` crate.
+- `MACHINES` in `cargo-pda/src/main.rs` lists the processors (`--for`); the names, file names
+  and header values are the OS's (`os/native_bin.c`, `sdk/include/pda_native.h`).
 - `cargo-pda/src/pdabin.rs` mirrors the OS's `tools/mkpdabin.py` (app.bin format in
   `pda_native.h`): change both together; `tests/run.sh` compares their output.
 - The `pda` crate is `#![no_std]` + `alloc`. On the device it provides the panic handler

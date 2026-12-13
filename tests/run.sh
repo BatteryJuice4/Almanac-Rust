@@ -3,7 +3,8 @@
 #   1. unit tests (cargo test)
 #   2. Tally (examples/tally.pda) built for the device: cargo-pda's app.bin is the same, byte
 #      for byte, as the OS's tools/mkpdabin.py makes from the same link, and passes the
-#      device loader's checks (the OS's test_native_bin)
+#      device loader's checks (the OS's test_native_bin); the same for RISC-V when its Rust
+#      target is installed, and that code is run in the OS's test interpreter
 #   3. Tally built for the simulator runs tests/tally.txt in both themes, checked against
 #      the OS's pictures of the Lua Tally
 #   4. Recipes (tests/recipes.pda), opened by a scanned code in the simulator's camera,
@@ -77,11 +78,12 @@ sim="${PDA_SIM_BUILD:-}"
 if [ -z "$sim" ]; then
     git -C os -c protocol.file.allow=always submodule update --init -q third_party/littlefs \
         third_party/rv3032-driver third_party/sharp-memory-lcd-driver \
-        third_party/st25r3916b-driver third_party/tca8418-driver third_party/tsc2007-driver
+        third_party/st25r3916b-driver third_party/tca8418-driver third_party/tsc2007-driver \
+        third_party/mipi-dbi-lcd-driver third_party/ft6x36-driver
     sim="$here/target/os-sim"
     gen=""; command -v ninja >/dev/null 2>&1 && gen="-G Ninja"
     cmake -S os/sim -B "$sim" $gen >/dev/null
-    cmake --build "$sim" --target pda-sim test_native_bin
+    cmake --build "$sim" --target pda-sim test_native_bin test_native_rv
 fi
 
 cargo build -q -p cargo-pda
@@ -91,6 +93,16 @@ python3 os/tools/mkpdabin.py "$here/target/thumbv8m.main-none-eabihf/release/app
 cmp "$out/py.bin" "$out/pkg/tally-rs.pda/app.bin"
 echo "tests: cargo-pda and mkpdabin.py agree"
 "$sim/test_native_bin" "$out/pkg/tally-rs.pda/app.bin"
+if rustup target list --installed 2>/dev/null | grep -q riscv32imac-unknown-none-elf; then
+    mkdir -p "$out/riscv"
+    "$pda" build --for riscv32 --manifest-path examples/tally.pda/Cargo.toml --out "$out/riscv"
+    python3 os/tools/mkpdabin.py "$here/target/riscv32imac-unknown-none-elf/release/app.elf" "$out/riscv/py.bin" >/dev/null
+    cmp "$out/riscv/py.bin" "$out/riscv/app.riscv32.bin"
+    "$sim/test_native_bin" "$out/riscv/app.riscv32.bin"
+    "$sim/test_native_rv" "$out/riscv/app.riscv32.bin" # its code starts and stops
+else
+    echo "tests: RISC-V skipped (rustup target add riscv32imac-unknown-none-elf)"
+fi
 
 cp examples/tally.pda/manifest.json examples/tally.pda/icon.pbm "$out/pkg/tally-rs.pda/"
 sed "s#@PKG@#$out/pkg/tally-rs.pda#" tests/tally.txt > "$out/tally.txt"

@@ -31,6 +31,7 @@ cargo pda new "My App"                          # makes My App.pda/
 cd "My App.pda"
 cargo pda build --sim                           # app.so: copy the folder to the card's PDA/apps/
 cargo pda build --device                        # app.bin for the device
+cargo pda build --for arm,riscv32               # and app.riscv32.bin, for RISC-V devices (below)
 cargo pda pack                                  # my-app.1.0.pda: one file, for the card or the store
 ```
 
@@ -278,6 +279,11 @@ the message and line, and the app ends. On the device a panic cannot unwind into
 system: it logs, shows the message and restarts the device (untested on hardware).
 
 ## How the device build works
+
+**Other processors.** One package can run on devices with different processors: `--for riscv32` (or
+`--for all`, also with `cargo pda pack`) makes `app.riscv32.bin` beside `app.bin`, for 32-bit RISC-V
+(RV32IMAC; `rustup target add riscv32imac-unknown-none-elf`). Each device loads its own. Tested in
+an interpreter only: no RISC-V Almanac exists yet.
 
 `cargo pda build --device` builds the app as a `staticlib` for `thumbv8m.main-none-eabihf`
 (release, `panic = "abort"`, LTO, `opt-level = "s"`), links it at address 0 with

@@ -13,6 +13,14 @@ const SHT_REL: u32 = 9;
 const SHF_ALLOC: u32 = 2;
 const SHN_UNDEF: u16 = 0;
 const SHN_ABS: u16 = 0xFFF1;
+const EM_ARM: u16 = 40;
+const EM_RISCV: u16 = 243;
+const RELOC_LUI: u32 = 0x4000_0000;
+const F_ALIGN_4K: u32 = 2;
+const RV_32: u32 = 1;
+const RV_HI20: u32 = 26;
+const RV_LO12_I: u32 = 27;
+const RV_LO12_S: u32 = 28;
 const R_ABS32: u32 = 2;
 const R_TARGET1: u32 = 38;
 const R_MOVW_ABS_NC: u32 = 47;
@@ -22,11 +30,18 @@ const PC_RELATIVE: &[u32] = &[
     0, 3, 10, 11, 28, 29, 30, 40, 42, 49, 50, 51, 52, 53, 54, 102, 103,
 ];
 
+/// RISC-V: likewise, and label differences (ADD/SUB/SET), which no load address changes.
+fn rv_pc_relative(typ: u32) -> bool {
+    matches!(typ, 0 | 16..=19 | 23..=25 | 33..=40 | 43..=45 | 51..=57 | 60 | 61)
+}
+
 pub struct Summary {
     pub image: usize,
     pub bss: u32,
     pub words: usize,
-    pub movt: usize,
+    /// Instructions with an address's upper half: MOVT (Arm) or LUI (RISC-V).
+    pub upper: usize,
+    pub riscv: bool,
 }
 
 fn u16_at(b: &[u8], o: usize) -> Result<u16, String> {
@@ -82,8 +97,12 @@ pub fn convert(
     let e_shentsize = u16_at(elf, 46)? as usize;
     let e_shnum = u16_at(elf, 48)? as usize;
     let e_shstrndx = u16_at(elf, 50)? as usize;
-    if e_machine != 40 {
-        return Err("not an Arm file".into());
+    if e_machine != EM_ARM && e_machine != EM_RISCV {
+        return Err("not an Arm or RISC-V file".into());
+    }
+    let riscv = e_machine == EM_RISCV;
+    if riscv && u32_at(elf, 36)? & 0xE != 0 {
+        return Err("built with floating-point registers in calls: use a soft-float target".into());
     }
     if e_type != 2 {
         return Err("not a linked executable".into());
@@ -159,19 +178,21 @@ pub fn convert(
         let Some(target) = secs.get(s.info as usize) else {
             continue;
         };
-        if s.typ == SHT_RELA && target.flags & SHF_ALLOC != 0 {
-            return Err(format!("{}: RELA relocations not supported", name(s)));
+        let (ours, other) = if riscv { (SHT_RELA, SHT_REL) } else { (SHT_REL, SHT_RELA) };
+        if s.typ == other && target.flags & SHF_ALLOC != 0 {
+            return Err(format!("{}: an unexpected kind of relocations", name(s)));
         }
-        if s.typ != SHT_REL || target.flags & SHF_ALLOC == 0 || target.size == 0 {
+        if s.typ != ours || target.flags & SHF_ALLOC == 0 || target.size == 0 {
             continue;
         }
         found = true;
         let symtab = secs.get(s.link as usize).ok_or("bad symbol table")?;
-        for k in 0..(s.size / 8) as usize {
-            let r_off = u32_at(elf, s.off as usize + k * 8)?;
-            let r_info = u32_at(elf, s.off as usize + k * 8 + 4)?;
+        let entry = if riscv { 12 } else { 8 };
+        for k in 0..s.size as usize / entry {
+            let r_off = u32_at(elf, s.off as usize + k * entry)?;
+            let r_info = u32_at(elf, s.off as usize + k * entry + 4)?;
             let (typ, sym) = (r_info & 0xFF, (r_info >> 8) as usize);
-            if PC_RELATIVE.contains(&typ) {
+            if if riscv { rv_pc_relative(typ) } else { PC_RELATIVE.contains(&typ) } {
                 continue;
             }
             let so = symtab.off as usize + sym * 16;
@@ -182,20 +203,31 @@ pub fn convert(
             }
             let off = r_off as usize;
             match typ {
-                R_ABS32 | R_TARGET1 => {
+                RV_LO12_I | RV_LO12_S if riscv => flags |= F_ALIGN_4K,
+                RV_HI20 if riscv => {
+                    if off & 1 != 0 || off + 4 > image_end {
+                        return Err(format!("LUI at 0x{off:x} is misplaced"));
+                    }
+                    if blob[off] & 0x7F != 0x37 {
+                        return Err(format!("no LUI at 0x{off:x}: link with --no-relax"));
+                    }
+                    fixups.insert((r_off, r_off | RELOC_LUI));
+                    flags |= F_ALIGN_4K;
+                }
+                R_ABS32 | R_TARGET1 | RV_32 if riscv == (typ == RV_32) => {
                     if off + 4 > image_end {
                         return Err(format!("address word at 0x{off:x} is outside the image"));
                     }
                     fixups.insert((r_off, r_off));
                 }
-                R_MOVT_ABS => {
+                R_MOVT_ABS if !riscv => {
                     if off & 1 != 0 || off + 4 > image_end {
                         return Err(format!("MOVT at 0x{off:x} is misplaced"));
                     }
                     fixups.insert((r_off, r_off | RELOC_MOVT));
                     flags |= F_ALIGN_64K;
                 }
-                R_MOVW_ABS_NC => flags |= F_ALIGN_64K,
+                R_MOVW_ABS_NC if !riscv => flags |= F_ALIGN_64K,
                 _ => {
                     return Err(format!(
                         "relocation type {typ} against '{}' at 0x{off:x} is not supported",
@@ -208,8 +240,8 @@ pub fn convert(
     if !found {
         return Err("no relocations kept: link with --emit-relocs".into());
     }
-    if e_entry & 1 == 0 || (e_entry & !1) as usize >= image_end {
-        return Err("entry is not Thumb code inside the image (pda__entry missing?)".into());
+    if (e_entry & 1 == 0) != riscv || (e_entry & !1) as usize >= image_end {
+        return Err("the entry is not code inside the image (pda__entry missing?)".into());
     }
     let mut rel = Vec::with_capacity(fixups.len() * 4);
     for &(_, r) in &fixups {
@@ -218,7 +250,7 @@ pub fn convert(
     let crc = crc32(crc32(0, &blob), &rel);
     let mut out = Vec::with_capacity(HEADER + blob.len() + rel.len());
     out.extend_from_slice(&pda_sys::PDA_BIN_MAGIC.to_le_bytes());
-    out.extend_from_slice(&(pda_sys::PDA_BIN_FORMAT as u16).to_le_bytes());
+    out.extend_from_slice(&(if riscv { 2u16 } else { pda_sys::PDA_BIN_FORMAT as u16 }).to_le_bytes());
     out.extend_from_slice(&(HEADER as u16).to_le_bytes());
     out.extend_from_slice(&api_version.to_le_bytes());
     out.extend_from_slice(&api_revision.to_le_bytes());
@@ -229,21 +261,25 @@ pub fn convert(
         fixups.len() as u32,
         crc,
         flags,
-        0,
+        riscv as u32, // PDA_MACHINE_*
     ] {
         out.extend_from_slice(&v.to_le_bytes());
     }
     debug_assert_eq!(out.len(), HEADER);
     out.extend_from_slice(&blob);
     out.extend_from_slice(&rel);
-    let movt = fixups.iter().filter(|f| f.1 & RELOC_MOVT != 0).count();
+    let upper = fixups
+        .iter()
+        .filter(|f| f.1 & (RELOC_MOVT | RELOC_LUI) != 0)
+        .count();
     Ok((
         out,
         Summary {
             image: image_end,
             bss,
-            words: fixups.len() - movt,
-            movt,
+            words: fixups.len() - upper,
+            upper,
+            riscv,
         },
     ))
 }

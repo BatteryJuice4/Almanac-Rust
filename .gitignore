@@ -1,5 +1,6 @@
 /target
 examples/*.pda/app.so
 examples/*.pda/app.bin
+examples/*.pda/app.*.bin
 docs/src/img/
 docs/theme/
