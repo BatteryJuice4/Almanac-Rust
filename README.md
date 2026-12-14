@@ -145,7 +145,7 @@ and calls `ctl::set_items` again. `tests/rows.pda` and `tests/reorder.txt` check
 system's list under the app's name; opening the app clears them.
 
 **Settings pages** (revision 19): describe the page in `manifest.json` as `"settings"`
-(the OS SDK's `sdk/README.md`), and Settings ▸ Apps shows it without starting the app.
+(the OS SDK's `sdk/README.md`), and Settings ▸ App Settings shows it without starting the app.
 `pda::settings::{int, switch, text, set_int, set_text, open}` read, set and show it.
 `tests/settest.pda` and `tests/settest.txt` check it.
 

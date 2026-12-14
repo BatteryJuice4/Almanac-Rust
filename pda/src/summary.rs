@@ -373,7 +373,7 @@ pub struct Place {
     pub zone: String,
 }
 
-/// The home city (Settings ▸ Date & Time), or `None` when it has no position (UTC).
+/// The home city (Settings ▸ Time Zone), or `None` when it has no position (UTC).
 pub fn home() -> Option<Place> {
     if !new_enough() {
         return None;

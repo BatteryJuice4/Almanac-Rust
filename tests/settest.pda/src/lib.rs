@@ -1,5 +1,5 @@
 //! Set Test: a test app for settings pages (revision 19, `pda::settings`). Its manifest
-//! has the OS's Greeter page; tests/settest.txt sets values in Settings ▸ Apps, then this
+//! has the OS's Greeter page; tests/settest.txt sets values in Settings ▸ App Settings, then this
 //! writes what it reads (and what setting does) into `result.txt` for `filehas`.
 #![no_std]
 

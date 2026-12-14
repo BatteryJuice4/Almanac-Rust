@@ -1,5 +1,5 @@
 # Set Test in Rust (tests/settest.pda) reads its settings page (revision 19; the OS's
-# Greeter page in its manifest): values chosen in Settings > Apps are what the app reads;
+# Greeter page in its manifest): values chosen in Settings > App Settings are what the app reads;
 # values the page doesn't allow are refused, others saved. tests/run.sh puts the built
 # package at @PKG@.
 copydir @PKG@ /sd/PDA/apps/settest.pda
@@ -7,8 +7,9 @@ usb connect
 usb eject
 wait 100
 app settings
-wait 50
-tap 110 230                     # Apps...
+key down
+key down
+tap 60 191                      # App Settings
 wait 50
 tap 60 46                       # Set Test (Mail, Set Test, Weather)
 wait 50

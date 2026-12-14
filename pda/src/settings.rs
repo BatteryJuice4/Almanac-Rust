@@ -1,6 +1,6 @@
 //! The app's settings page (pda.h revision 19). Describe the page in `manifest.json` as
 //! `"settings"` (headings, switches, choices, numbers and text; see the OS SDK's
-//! `sdk/README.md`), and Settings ▸ Apps shows it without starting the app. These read
+//! `sdk/README.md`), and Settings ▸ App Settings shows it without starting the app. These read
 //! and set its values; [`open`] shows the same page from inside the app. On an older
 //! system the values read as 0 / `None` and nothing is saved.
 use alloc::string::String;
@@ -68,7 +68,7 @@ pub fn set_text(key: &str, value: &str) -> Result<()> {
     .map(|_| ())
 }
 
-/// Shows the app's settings page (the same one Settings ▸ Apps shows), so the app can
+/// Shows the app's settings page (the same one Settings ▸ App Settings shows), so the app can
 /// keep a copy in its menu. True if the user changed something.
 pub fn open() -> bool {
     new_enough() && pda_call!(settings_open())

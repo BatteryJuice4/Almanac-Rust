@@ -59,7 +59,7 @@
 #      servers, the OS's pictures of sdk/examples/fetch.pda; and its Save for Reader
 #      (revision 30, tests/savedoc.txt)
 #  10d. Set Test (tests/settest.pda): settings pages (revision 19), values chosen in
-#      Settings > Apps read by the app, and its own set, checked with filehas
+#      Settings > App Settings read by the app, and its own set, checked with filehas
 #  11. Hedgerow (the maze game in the guide, docs/) plays tests/hedgerow.txt, checked
 #      against tests/ref/, without a panic; the guide's images and quoted code are there
 # tests/run.sh --update-refs writes Hedgerow's pictures instead: look at each before
