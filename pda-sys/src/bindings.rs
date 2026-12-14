@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 39;
+pub const PDA_API_REVISION: u32 = 40;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -51,7 +51,8 @@ pub const PDA_REC_ID_MAX: u32 = 64;
 pub const PDA_REC_TEXT_MAX: u32 = 131072;
 pub const PDA_LANG_TAG_MAX: u32 = 12;
 pub const PDA_MIC_RATE: u32 = 16000;
-pub const PDA_TABLE_COUNT: u32 = 159;
+pub const PDA_FMT_MAX: u32 = 32;
+pub const PDA_TABLE_COUNT: u32 = 161;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -577,6 +578,23 @@ pub const PDA_SOUND_KEY: _bindgen_ty_20 = 1;
 pub const PDA_SOUND_MESSAGE: _bindgen_ty_20 = 2;
 pub const PDA_SOUND_ALARM: _bindgen_ty_20 = 3;
 pub type _bindgen_ty_20 = ::core::ffi::c_uint;
+pub const PDA_FMT_TIME: _bindgen_ty_21 = 0;
+pub const PDA_FMT_TIME_TIGHT: _bindgen_ty_21 = 1;
+pub const PDA_FMT_HOUR: _bindgen_ty_21 = 2;
+pub const PDA_FMT_DATE: _bindgen_ty_21 = 3;
+pub const PDA_FMT_DATE_WDAY: _bindgen_ty_21 = 4;
+pub const PDA_FMT_DATE_LONG: _bindgen_ty_21 = 5;
+pub const PDA_FMT_MONTH_DAY: _bindgen_ty_21 = 6;
+pub type _bindgen_ty_21 = ::core::ffi::c_uint;
+pub const PDA_TS_24H: _bindgen_ty_22 = 0;
+pub const PDA_TS_ORDER: _bindgen_ty_22 = 1;
+pub const PDA_TS_WEEK_START: _bindgen_ty_22 = 2;
+pub type _bindgen_ty_22 = ::core::ffi::c_uint;
+pub const PDA_ORDER_MDY: _bindgen_ty_23 = 0;
+pub const PDA_ORDER_DMY: _bindgen_ty_23 = 1;
+pub const PDA_ORDER_DOTS: _bindgen_ty_23 = 2;
+pub const PDA_ORDER_ISO: _bindgen_ty_23 = 3;
+pub type _bindgen_ty_23 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_api_table {
@@ -1372,6 +1390,17 @@ pub struct pda_api_table {
         unsafe extern "C" fn(out: *mut i16, max: ::core::ffi::c_int) -> ::core::ffi::c_int,
     >,
     pub mic_level: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub format_time: ::core::option::Option<
+        unsafe extern "C" fn(
+            buf: *mut ::core::ffi::c_char,
+            len: ::core::ffi::c_int,
+            what: ::core::ffi::c_int,
+            t: i64,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub time_style: ::core::option::Option<
+        unsafe extern "C" fn(which: ::core::ffi::c_int) -> ::core::ffi::c_int,
+    >,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

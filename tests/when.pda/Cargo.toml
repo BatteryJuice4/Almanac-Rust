@@ -1,0 +1,13 @@
+[package]
+name = "when"
+description = "The When example in Rust: times and dates in the user's style (revision 40)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

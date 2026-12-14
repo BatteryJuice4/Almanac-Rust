@@ -44,6 +44,8 @@
 #      of tests/ui/sounds/soundtest.pda
 #  10r. Noise (tests/noise.pda): the microphone, choosing by typing, staying awake (revision
 #      39), the pictures of the OS's Lua sdk/examples/noise.pda
+#  10s. When (tests/when.pda): times and dates in the user's style (revision 40), the
+#      pictures of the OS's Lua sdk/examples/when.pda
 #  10g. Help Pages, QR Code and Pictures (tests/{help,qrcode,pictures}.pda): text views and
 #      the find bar (revision 22), QR codes and the symbol picker (23), picture views (24),
 #      the OS's pictures of the Lua examples sdk/examples/{help,qrcode,pictures}.pda
@@ -173,6 +175,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-noise-$theme" --clean-data > "$out/sim-noise-$theme.log" 2>&1 \
         || { cat "$out/sim-noise-$theme.log"; echo "tests: noise ($theme) FAILED"; exit 1; }
     echo "tests: noise ($theme) ok"
+done
+# When: times and dates in the user's style (revision 40).
+mkdir -p "$out/pkg/when.pda"
+"$pda" build --sim --manifest-path tests/when.pda/Cargo.toml --out "$out/pkg/when.pda" >/dev/null
+cp tests/when.pda/manifest.json os/sdk/examples/when.pda/icon.pbm "$out/pkg/when.pda/"
+sed "s#@PKG@#$out/pkg/when.pda#" tests/when.txt > "$out/when.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/when.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-when-$theme" --clean-data > "$out/sim-when-$theme.log" 2>&1 \
+        || { cat "$out/sim-when-$theme.log"; echo "tests: when ($theme) FAILED"; exit 1; }
+    echo "tests: when ($theme) ok"
 done
 # Mod Test: expansion modules (revision 7), checked through the files it writes.
 mkdir -p "$out/pkg/modtest.pda"

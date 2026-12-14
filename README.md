@@ -274,6 +274,10 @@ Revision 39: `pda::mic` (the microphone as samples, `Event::Mic`; the manifest's
 `dialog::choose_find` (a long list narrowed by typing) and `pda::stay_awake` (Auto-off waits);
 `tests/noise.pda` uses all three.
 
+Revision 40: `pda::time::format(Form::Time, t)` writes a time or a date the way the user chose in
+Settings ▸ Date and Time, and `pda::time::style()` gives the choices themselves (24 hours, the order,
+the week's first day) for text of your own; `tests/when.pda` uses both.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.
