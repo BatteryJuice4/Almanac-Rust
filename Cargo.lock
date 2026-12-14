@@ -87,6 +87,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "logbook"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "longpage"
 version = "0.1.0"
 dependencies = [

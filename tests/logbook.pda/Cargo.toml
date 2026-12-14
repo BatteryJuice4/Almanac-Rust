@@ -1,0 +1,13 @@
+[package]
+name = "logbook"
+description = "The Logbook example in Rust: found by the Find button (revision 41)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

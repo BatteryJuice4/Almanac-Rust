@@ -278,6 +278,10 @@ Revision 40: `pda::time::format(Form::Time, t)` writes a time or a date the way 
 Settings ▸ Date and Time, and `pda::time::style()` gives the choices themselves (24 hours, the order,
 the week's first day) for text of your own; `tests/when.pda` uses both.
 
+Revision 41: the Find button looks in the files the manifest's `"find"` names, and
+`pda::find_target()` says which match the user tapped (its file, where, and the text looked for);
+`tests/logbook.pda` uses it.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

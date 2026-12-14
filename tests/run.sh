@@ -46,6 +46,8 @@
 #      39), the pictures of the OS's Lua sdk/examples/noise.pda
 #  10s. When (tests/when.pda): times and dates in the user's style (revision 40), the
 #      pictures of the OS's Lua sdk/examples/when.pda
+#  10t. Logbook (tests/logbook.pda): the Find button in an app's files (revision 41), the
+#      pictures of the OS's Lua sdk/examples/logbook.pda
 #  10g. Help Pages, QR Code and Pictures (tests/{help,qrcode,pictures}.pda): text views and
 #      the find bar (revision 22), QR codes and the symbol picker (23), picture views (24),
 #      the OS's pictures of the Lua examples sdk/examples/{help,qrcode,pictures}.pda
@@ -187,6 +189,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-when-$theme" --clean-data > "$out/sim-when-$theme.log" 2>&1 \
         || { cat "$out/sim-when-$theme.log"; echo "tests: when ($theme) FAILED"; exit 1; }
     echo "tests: when ($theme) ok"
+done
+# Logbook: the Find button in an app's own files (revision 41).
+mkdir -p "$out/pkg/logbook.pda"
+"$pda" build --sim --manifest-path tests/logbook.pda/Cargo.toml --out "$out/pkg/logbook.pda" >/dev/null
+cp tests/logbook.pda/manifest.json os/sdk/examples/logbook.pda/icon.pbm "$out/pkg/logbook.pda/"
+sed -e "s#@PKG@#$out/pkg/logbook.pda#" -e "s#@OS@#$PWD/os#" tests/logbook.txt > "$out/logbook.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/logbook.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-logbook-$theme" --clean-data > "$out/sim-logbook-$theme.log" 2>&1 \
+        || { cat "$out/sim-logbook-$theme.log"; echo "tests: logbook ($theme) FAILED"; exit 1; }
+    echo "tests: logbook ($theme) ok"
 done
 # Mod Test: expansion modules (revision 7), checked through the files it writes.
 mkdir -p "$out/pkg/modtest.pda"

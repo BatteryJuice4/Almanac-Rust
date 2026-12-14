@@ -1,0 +1,9 @@
+{
+  "name": "Logbook",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac examples",
+  "categories": ["Organizer"],
+  "find": ["log.txt", "*.md"],
+  "native": "app.bin"
+}

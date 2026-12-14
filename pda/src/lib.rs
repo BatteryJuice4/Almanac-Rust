@@ -392,6 +392,36 @@ pub fn qr_body() -> Option<alloc::string::String> {
     Some(alloc::string::String::from_utf8_lossy(&buf[..got]).into_owned())
 }
 
+/// What the user tapped in Find ([`find_target`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FindTarget {
+    /// The app's file the match is in.
+    pub file: alloc::string::String,
+    /// What was looked for.
+    pub text: alloc::string::String,
+    /// Where the match is in the file, in bytes.
+    pub offset: u32,
+}
+
+/// The match the user tapped in Find, when that is how the app was opened (revision 41): ask in
+/// `start`. The manifest's `"find": ["*.md", "log.csv"]` names the app's own text files that the
+/// Find button looks in, without starting the app. `None` when the app was opened any other way,
+/// or the system is older.
+pub fn find_target() -> Option<FindTarget> {
+    if api_version().1 < 41 {
+        return None;
+    }
+    let mut t = sys::pda_find_target_t { file: [0; 32], text: [0; 32], offset: 0 };
+    if pda_call!(find_target(&mut t)) != 1 {
+        return None;
+    }
+    let text = |b: &[core::ffi::c_char]| {
+        let bytes: alloc::vec::Vec<u8> = b.iter().take_while(|&&c| c != 0).map(|&c| c as u8).collect();
+        alloc::string::String::from_utf8_lossy(&bytes).into_owned()
+    };
+    Some(FindTarget { file: text(&t.file), text: text(&t.text), offset: t.offset })
+}
+
 /// A header field of the scanned code the app was opened with (revision 5), unescaped:
 /// `"KIND"`, `"TITLE"`, or the app's own `"X-..."` keys. `None` if it is absent, the app
 /// was opened normally, or the system is older.
