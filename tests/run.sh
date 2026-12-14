@@ -42,6 +42,8 @@
 #      a module and missing; the OS's pictures of tests/ui/parts/parttest.pda
 #  10q. Sound Test (tests/soundtest.pda): the system's sounds (revision 38), the OS's picture
 #      of tests/ui/sounds/soundtest.pda
+#  10r. Noise (tests/noise.pda): the microphone, choosing by typing, staying awake (revision
+#      39), the pictures of the OS's Lua sdk/examples/noise.pda
 #  10g. Help Pages, QR Code and Pictures (tests/{help,qrcode,pictures}.pda): text views and
 #      the find bar (revision 22), QR codes and the symbol picker (23), picture views (24),
 #      the OS's pictures of the Lua examples sdk/examples/{help,qrcode,pictures}.pda
@@ -159,6 +161,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-soundtest-$theme" --clean-data > "$out/sim-soundtest-$theme.log" 2>&1 \
         || { cat "$out/sim-soundtest-$theme.log"; echo "tests: soundtest ($theme) FAILED"; exit 1; }
     echo "tests: soundtest ($theme) ok"
+done
+# Noise: the microphone, a long list, staying awake (revision 39).
+mkdir -p "$out/pkg/noise.pda"
+"$pda" build --sim --manifest-path tests/noise.pda/Cargo.toml --out "$out/pkg/noise.pda" >/dev/null
+cp tests/noise.pda/manifest.json os/sdk/examples/noise.pda/icon.pbm "$out/pkg/noise.pda/"
+sed "s#@PKG@#$out/pkg/noise.pda#" tests/noise.txt > "$out/noise.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/noise.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-noise-$theme" --clean-data > "$out/sim-noise-$theme.log" 2>&1 \
+        || { cat "$out/sim-noise-$theme.log"; echo "tests: noise ($theme) FAILED"; exit 1; }
+    echo "tests: noise ($theme) ok"
 done
 # Mod Test: expansion modules (revision 7), checked through the files it writes.
 mkdir -p "$out/pkg/modtest.pda"

@@ -47,6 +47,7 @@ pub mod fs;
 mod gfx;
 pub mod lang;
 pub mod menu;
+pub mod mic;
 pub mod module;
 pub mod net;
 pub mod records;
@@ -161,6 +162,9 @@ pub enum Event {
         feature: Feature,
         source: Option<Source>,
     },
+    /// Sound from the microphone (revision 39, [`mic`]): how many samples wait, or why it
+    /// stopped (the module was taken out).
+    Mic(Result<usize>),
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -256,6 +260,7 @@ impl Event {
                 feature: Feature::from_raw(e.id),
                 source: Source::from_raw(e.value as i32),
             },
+            sys::PDA_EVT_MIC => Event::Mic(check(e.value as i32).map(|n| n as usize)),
             t => Event::Other(t as u16),
         }
     }
@@ -501,6 +506,16 @@ pub enum Sound {
     Message,
     /// Again and again until the user taps or presses anything, or a minute and a half.
     Alarm,
+}
+
+/// While `on`, Auto-off leaves the device on (revision 39): for an app that is watched or
+/// heard without being touched. The battery lasts a day or two like that, so turn it off as
+/// soon as the work is done. The power button still works, below 5 % of battery Auto-off no
+/// longer waits, and it ends with the app.
+pub fn stay_awake(on: bool) {
+    if api_version().1 >= 39 {
+        pda_call!(stay_awake(on as i32));
+    }
 }
 
 /// One of the system's sounds (revision 38; nothing on an older system). Heard, felt, both

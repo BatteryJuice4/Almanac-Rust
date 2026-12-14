@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 38;
+pub const PDA_API_REVISION: u32 = 39;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -29,6 +29,8 @@ pub const PDA_CTL_F_PASSWORD: u32 = 64;
 pub const PDA_CTL_F_NUMBER: u32 = 128;
 pub const PDA_MAX_MENUS: u32 = 4;
 pub const PDA_MAX_MENU_ITEMS: u32 = 10;
+pub const PDA_CHOSE_NONE: i32 = -1;
+pub const PDA_CHOSE_OTHER: i32 = -2;
 pub const PDA_FILE_NAME_MAX: u32 = 31;
 pub const PDA_MODULE_DATA_SIZE: u32 = 186;
 pub const PDA_SUMMARY_TEXT: u32 = 64;
@@ -48,13 +50,20 @@ pub const PDA_DOC_TITLE_MAX: u32 = 63;
 pub const PDA_REC_ID_MAX: u32 = 64;
 pub const PDA_REC_TEXT_MAX: u32 = 131072;
 pub const PDA_LANG_TAG_MAX: u32 = 12;
-pub const PDA_TABLE_COUNT: u32 = 153;
+pub const PDA_MIC_RATE: u32 = 16000;
+pub const PDA_TABLE_COUNT: u32 = 159;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
+pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
+pub const PDA_MACHINE_ARMV8M: u32 = 0;
+pub const PDA_MACHINE_RISCV32: u32 = 1;
+pub const PDA_MACHINES: u32 = 2;
 pub const PDA_RELOC_OFFSET: u32 = 1073741823;
 pub const PDA_RELOC_WORD: u32 = 0;
 pub const PDA_RELOC_MOVT: u32 = 2147483648;
+pub const PDA_RELOC_LUI: u32 = 1073741824;
 pub const PDA_BIN_F_ALIGN_64K: u32 = 1;
+pub const PDA_BIN_F_ALIGN_4K: u32 = 2;
 pub const PDA_OK: _bindgen_ty_1 = 0;
 pub const PDA_E_IO: _bindgen_ty_1 = -1;
 pub const PDA_E_NOENT: _bindgen_ty_1 = -2;
@@ -122,6 +131,7 @@ pub const PDA_EVT_ROW_MOVED: pda_event_type_t = 13;
 pub const PDA_EVT_SORT: pda_event_type_t = 14;
 pub const PDA_EVT_NET: pda_event_type_t = 15;
 pub const PDA_EVT_FEATURE: pda_event_type_t = 16;
+pub const PDA_EVT_MIC: pda_event_type_t = 17;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -1344,6 +1354,24 @@ pub struct pda_api_table {
     pub sound: ::core::option::Option<
         unsafe extern "C" fn(sound: ::core::ffi::c_int) -> ::core::ffi::c_int,
     >,
+    pub choose_find: ::core::option::Option<
+        unsafe extern "C" fn(
+            title: *const ::core::ffi::c_char,
+            hint: *const ::core::ffi::c_char,
+            items: *const *const ::core::ffi::c_char,
+            count: ::core::ffi::c_int,
+            other: *const ::core::ffi::c_char,
+            typed: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub stay_awake: ::core::option::Option<unsafe extern "C" fn(on: ::core::ffi::c_int)>,
+    pub mic_open: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub mic_close: ::core::option::Option<unsafe extern "C" fn()>,
+    pub mic_read: ::core::option::Option<
+        unsafe extern "C" fn(out: *mut i16, max: ::core::ffi::c_int) -> ::core::ffi::c_int,
+    >,
+    pub mic_level: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]
@@ -1360,5 +1388,5 @@ pub struct pda_bin_header_t {
     pub reloc_count: u32,
     pub crc32: u32,
     pub flags: u32,
-    pub reserved: u32,
+    pub machine: u32,
 }

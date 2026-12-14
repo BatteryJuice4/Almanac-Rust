@@ -270,6 +270,10 @@ heard, felt, both or neither as the user chose, and only alarms in their quiet h
 `pda::beep(hz, ms)` is a plain tone for games. `Feature::Sound` and `Feature::Vibrate` say what
 the device has.
 
+Revision 39: `pda::mic` (the microphone as samples, `Event::Mic`; the manifest's `"mic": true`),
+`dialog::choose_find` (a long list narrowed by typing) and `pda::stay_awake` (Auto-off waits);
+`tests/noise.pda` uses all three.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

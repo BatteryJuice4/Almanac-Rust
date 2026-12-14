@@ -96,6 +96,38 @@ pub fn choose<S: AsRef<str>>(title: &str, items: &[S], sel: Option<usize>) -> Op
     usize::try_from(r).ok()
 }
 
+/// What [`choose_find`] was answered with.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Found {
+    /// An item, from 0.
+    Item(usize),
+    /// The `other` button, and what was typed.
+    Other(String),
+}
+
+/// A long list with a search line (revision 39): typing leaves the items with every word
+/// typed somewhere in them, case and accents ignored. `other`: a button for something that
+/// isn't in the list. On an older system it is [`choose`], without the button.
+pub fn choose_find<S: AsRef<str>>(title: &str, hint: &str, items: &[S], other: Option<&str>) -> Option<Found> {
+    if crate::api_version().1 < 39 {
+        return choose(title, items, None).map(Found::Item);
+    }
+    let text: Vec<Vec<u8>> = items.iter().map(|s| cstr::owned(s.as_ref())).collect();
+    let ptrs: Vec<*const c_char> = text.iter().map(|t| t.as_ptr() as *const c_char).collect();
+    let n = ptrs.len().min(c_int::MAX as usize) as c_int;
+    let mut typed = [0u8; 128];
+    let tp = typed.as_mut_ptr() as *mut c_char;
+    let cap = typed.len() as c_int;
+    let r = cstr::with3(title, hint, other.unwrap_or(""), |t, h, o| {
+        pda_call!(choose_find(t, h, ptrs.as_ptr(), n, o, tp, cap))
+    });
+    if r == sys::PDA_CHOSE_OTHER as c_int {
+        let len = typed.iter().position(|&c| c == 0).unwrap_or(typed.len());
+        return Some(Found::Other(String::from_utf8_lossy(&typed[..len]).into_owned()));
+    }
+    usize::try_from(r).ok().map(Found::Item)
+}
+
 /// Opens the progress box (one at a time). While it is open the pen goes to it: the app
 /// gets no pen events. Work may run in one go or a step at a time from a timer.
 pub fn progress_open(title: &str, message: &str) -> bool {
