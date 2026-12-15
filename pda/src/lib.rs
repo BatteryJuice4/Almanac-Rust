@@ -56,6 +56,7 @@ pub mod rt;
 pub mod settings;
 pub mod summary;
 pub mod time;
+pub mod title_icon;
 
 pub use feature::{feature, Feature, Source};
 pub use gfx::*;

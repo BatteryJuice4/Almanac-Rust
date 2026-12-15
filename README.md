@@ -282,6 +282,10 @@ Revision 41: the Find button looks in the files the manifest's `"find"` names, a
 `pda::find_target()` says which match the user tapped (its file, where, and the text looked for);
 `tests/logbook.pda` uses it.
 
+Revision 42: `pda::title_icon::set(id, &TitleIcon {...})` offers up to four icons for the
+launcher's title row (the user is asked once; `false` when they said no), `clear(id)` takes one
+away and `tapped()` says which one opened the app; `tests/water.pda` uses them.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

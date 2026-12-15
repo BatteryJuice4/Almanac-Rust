@@ -1,0 +1,27 @@
+# themes: both
+# pda.h revision 42 in Rust (tests/water.pda): icons in the launcher's title row, the same pictures
+# as the OS's Lua sdk/examples/water.pda: the question asked once, the count beside the glass, a
+# folder when the row is full, and the app told which icon opened it.
+settime 2026-12-14T09:00
+power battery 3900
+copydir @PKG@ /sd/PDA/apps/water.pda
+reboot
+wait 100
+app water
+wait 100
+check trow_ask_$THEME
+tap 32 220                  # Allow
+wait 50
+tap 175 190                 # + twice
+tap 175 190
+wait 50
+check trow_water_$THEME
+key home
+wait 100
+check trow_folder_$THEME
+tap 194 8                   # the folder: its icons
+wait 50
+check trow_open_$THEME
+tap 140 24                  # Glasses today: Water opens, told which
+wait 100
+check trow_tapped_$THEME

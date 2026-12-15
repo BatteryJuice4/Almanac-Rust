@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 41;
+pub const PDA_API_REVISION: u32 = 42;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -52,7 +52,7 @@ pub const PDA_REC_TEXT_MAX: u32 = 131072;
 pub const PDA_LANG_TAG_MAX: u32 = 12;
 pub const PDA_MIC_RATE: u32 = 16000;
 pub const PDA_FMT_MAX: u32 = 32;
-pub const PDA_TABLE_COUNT: u32 = 162;
+pub const PDA_TABLE_COUNT: u32 = 165;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -601,6 +601,15 @@ pub struct pda_find_target_t {
     pub file: [::core::ffi::c_char; 32usize],
     pub text: [::core::ffi::c_char; 32usize],
     pub offset: u32,
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_title_icon_t {
+    pub bits: [u8; 32usize],
+    pub label: [::core::ffi::c_char; 24usize],
+    pub text: [::core::ffi::c_char; 8usize],
+    pub on: u8,
+    pub pad: [u8; 3usize],
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -1411,6 +1420,15 @@ pub struct pda_api_table {
     pub find_target: ::core::option::Option<
         unsafe extern "C" fn(out: *mut pda_find_target_t) -> ::core::ffi::c_int,
     >,
+    pub title_icon_set: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: ::core::ffi::c_int,
+            icon: *const pda_title_icon_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub title_icon_clear:
+        ::core::option::Option<unsafe extern "C" fn(id: ::core::ffi::c_int) -> ::core::ffi::c_int>,
+    pub title_icon_tapped: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]
