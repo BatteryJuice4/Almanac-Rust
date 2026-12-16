@@ -48,6 +48,8 @@
 #      pictures of the OS's Lua sdk/examples/when.pda
 #  10v. Nudge (tests/nudge.pda): reminders and background runs (revision 44), the
 #      pictures of the OS's Lua sdk/examples/nudge.pda
+#  10w. Postcard (tests/postcard.pda): opening things in other apps (revision 45), the
+#      pictures of the OS's Lua sdk/examples/postcard.pda
 #  10u. Water (tests/water.pda): icons in the launcher's title row (revision 42), the
 #      pictures of the OS's Lua sdk/examples/water.pda
 #  10t. Logbook (tests/logbook.pda): the Find button in an app's files (revision 41), the
@@ -229,6 +231,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-nudge-$theme" --clean-data > "$out/sim-nudge-$theme.log" 2>&1 \
         || { cat "$out/sim-nudge-$theme.log"; echo "tests: nudge ($theme) FAILED"; exit 1; }
     echo "tests: nudge ($theme) ok"
+done
+# Postcard: opening things in other apps (revision 45).
+mkdir -p "$out/pkg/postcard.pda"
+"$pda" build --sim --manifest-path tests/postcard.pda/Cargo.toml --out "$out/pkg/postcard.pda" >/dev/null
+cp tests/postcard.pda/manifest.json os/sdk/examples/postcard.pda/icon.pbm "$out/pkg/postcard.pda/"
+sed -e "s#@PKG@#$out/pkg/postcard.pda#" tests/postcard.txt > "$out/postcard.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/postcard.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-postcard-$theme" --clean-data > "$out/sim-postcard-$theme.log" 2>&1 \
+        || { cat "$out/sim-postcard-$theme.log"; echo "tests: postcard ($theme) FAILED"; exit 1; }
+    echo "tests: postcard ($theme) ok"
 done
 # Mod Test: expansion modules (revision 7), checked through the files it writes.
 mkdir -p "$out/pkg/modtest.pda"

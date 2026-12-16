@@ -1,0 +1,13 @@
+[package]
+name = "postcard"
+description = "The Postcard example in Rust: opening things in other apps (revision 45)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

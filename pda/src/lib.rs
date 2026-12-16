@@ -44,6 +44,7 @@ pub mod ctl;
 pub mod dialog;
 mod feature;
 pub mod fs;
+pub mod handoff;
 mod gfx;
 pub mod lang;
 pub mod menu;

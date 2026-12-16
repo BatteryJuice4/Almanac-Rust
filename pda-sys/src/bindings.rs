@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 44;
+pub const PDA_API_REVISION: u32 = 45;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -56,7 +56,8 @@ pub const PDA_REMINDERS: u32 = 4;
 pub const PDA_REMINDER_TEXT_MAX: u32 = 40;
 pub const PDA_BACKGROUND_MIN: u32 = 15;
 pub const PDA_BACKGROUND_MS: u32 = 30000;
-pub const PDA_TABLE_COUNT: u32 = 169;
+pub const PDA_SHARE_MAX: u32 = 2048;
+pub const PDA_TABLE_COUNT: u32 = 172;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -618,6 +619,8 @@ pub struct pda_title_icon_t {
 }
 pub const PDA_LAUNCH_NORMAL: pda_launch_t = 0;
 pub const PDA_LAUNCH_BACKGROUND: pda_launch_t = 1;
+pub const PDA_LAUNCH_OPEN: pda_launch_t = 2;
+pub const PDA_LAUNCH_SHARE: pda_launch_t = 3;
 pub type pda_launch_t = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -1448,6 +1451,18 @@ pub struct pda_api_table {
     pub background_every:
         ::core::option::Option<unsafe extern "C" fn(minutes: i32) -> ::core::ffi::c_int>,
     pub launch_reason: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub open: ::core::option::Option<
+        unsafe extern "C" fn(what: *const ::core::ffi::c_char) -> ::core::ffi::c_int,
+    >,
+    pub share: ::core::option::Option<
+        unsafe extern "C" fn(text: *const ::core::ffi::c_char) -> ::core::ffi::c_int,
+    >,
+    pub launch_text: ::core::option::Option<
+        unsafe extern "C" fn(
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

@@ -292,6 +292,11 @@ and `clear` read and clear them; `background_every(minutes)` runs the app while 
 off (the manifest's `"background": true`, asked once), and `launch_reason()` returns
 `Launch::Background` in such a run. `tests/nudge.pda` uses them.
 
+Revision 45: `pda::handoff::open(what)` hands a link (`"mailto:..."`) or a file to the app
+that opens it, `share(text)` offers text to the apps that take it (Send To); an app listed in
+its manifest's `"opens"` or `"receives"` starts with `launch_reason()` returning `Launch::Open`
+or `Launch::Share`, and `handoff::launch_text()` says what. `tests/postcard.pda` uses them.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

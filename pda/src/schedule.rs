@@ -59,13 +59,21 @@ pub enum Launch {
     Normal,
     /// A background run: no screen.
     Background,
+    /// Revision 45: started to open a link or a file ([`crate::handoff::launch_text`]).
+    Open,
+    /// Revision 45: started with text sent to it ([`crate::handoff::launch_text`]).
+    Share,
 }
 
 /// Why the app was started; the same until it stops.
 pub fn launch_reason() -> Launch {
-    if crate::api_version().1 >= 44 && pda_call!(launch_reason()) == sys::PDA_LAUNCH_BACKGROUND as i32 {
-        Launch::Background
-    } else {
-        Launch::Normal
+    if crate::api_version().1 < 44 {
+        return Launch::Normal;
+    }
+    match pda_call!(launch_reason()) {
+        r if r == sys::PDA_LAUNCH_BACKGROUND as i32 => Launch::Background,
+        r if r == sys::PDA_LAUNCH_OPEN as i32 => Launch::Open,
+        r if r == sys::PDA_LAUNCH_SHARE as i32 => Launch::Share,
+        _ => Launch::Normal,
     }
 }
