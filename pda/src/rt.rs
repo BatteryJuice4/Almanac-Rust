@@ -1,5 +1,6 @@
 //! The runtime behind [`app!`](crate::app): the entry the system calls, the app's state
-//! between events, panics, and (on the device) the memory allocator.
+//! between events, panics, and the memory allocator (pda_malloc on the device, the PC's counted in
+//! the simulator).
 use alloc::boxed::Box;
 use core::sync::atomic::{AtomicBool, AtomicPtr, Ordering};
 
@@ -184,4 +185,74 @@ mod heap {
 
     #[global_allocator]
     static HEAP: PdaAlloc = PdaAlloc;
+}
+
+/// In the simulator: the PC's allocator, counted, so the simulator's `memory` script
+/// command and Almanac Studio can tell how much the app's own code uses (on the device it
+/// is part of pda_malloc's figures).
+#[cfg(not(target_os = "none"))]
+mod heap {
+    use core::alloc::{GlobalAlloc, Layout};
+    use core::sync::atomic::{AtomicUsize, Ordering};
+    use std::alloc::System;
+
+    static IN_USE: AtomicUsize = AtomicUsize::new(0);
+    static PEAK: AtomicUsize = AtomicUsize::new(0);
+
+    struct Counted;
+
+    fn more(n: usize) {
+        let now = IN_USE.fetch_add(n, Ordering::Relaxed) + n;
+        PEAK.fetch_max(now, Ordering::Relaxed);
+    }
+
+    unsafe impl GlobalAlloc for Counted {
+        unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+            let p = unsafe { System.alloc(l) };
+            if !p.is_null() {
+                more(l.size());
+            }
+            p
+        }
+
+        unsafe fn alloc_zeroed(&self, l: Layout) -> *mut u8 {
+            let p = unsafe { System.alloc_zeroed(l) };
+            if !p.is_null() {
+                more(l.size());
+            }
+            p
+        }
+
+        unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+            unsafe { System.dealloc(p, l) };
+            IN_USE.fetch_sub(l.size(), Ordering::Relaxed);
+        }
+
+        unsafe fn realloc(&self, p: *mut u8, l: Layout, new_size: usize) -> *mut u8 {
+            let q = unsafe { System.realloc(p, l, new_size) };
+            if !q.is_null() {
+                IN_USE.fetch_sub(l.size(), Ordering::Relaxed);
+                more(new_size);
+            }
+            q
+        }
+    }
+
+    #[global_allocator]
+    static HEAP: Counted = Counted;
+
+    /// `pda__heap`: bytes the app's Rust code has now and has had at most (the simulator
+    /// looks it up; not part of pda.h).
+    ///
+    /// # Safety
+    /// Both pointers are valid or null.
+    #[no_mangle]
+    pub unsafe extern "C" fn pda__heap(in_use: *mut usize, peak: *mut usize) {
+        if !in_use.is_null() {
+            unsafe { *in_use = IN_USE.load(Ordering::Relaxed) };
+        }
+        if !peak.is_null() {
+            unsafe { *peak = PEAK.load(Ordering::Relaxed) };
+        }
+    }
 }
