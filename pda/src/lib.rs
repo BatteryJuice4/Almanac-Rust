@@ -362,6 +362,43 @@ pub fn set_timer(ms: Option<u32>) {
 }
 
 /// Ends the app and returns to the launcher (after [`App::stop`]).
+/// The app's memory, in bytes (revision 46): see [`memory`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Memory {
+    /// What the app may use in all.
+    pub total: u32,
+    /// In use now.
+    pub used: u32,
+    /// The most in use since the app started.
+    pub peak: u32,
+    /// The biggest single block one allocation can get now.
+    pub largest: u32,
+}
+
+/// How much memory the app has, uses, has used at most, and the biggest block it can get
+/// now (revision 46): use it to size what you load at once, as devices differ. `None` before
+/// revision 46. In the simulator `used` and `peak` count the app's Rust allocations (the PC's
+/// allocator), the rest is the app heap's.
+pub fn memory() -> Option<Memory> {
+    if api_version().1 < 46 {
+        return None;
+    }
+    let mut m = sys::pda_memory_t { total: 0, used: 0, peak: 0, largest: 0 };
+    if pda_call!(memory(&mut m)) < 0 {
+        return None;
+    }
+    #[allow(unused_mut)]
+    let mut out = Memory { total: m.total, used: m.used, peak: m.peak, largest: m.largest };
+    #[cfg(not(target_os = "none"))]
+    {
+        let (used, peak) = rt::heap::counts();
+        out.used = used as u32;
+        out.peak = peak as u32;
+        out.total = m.total.saturating_sub(m.used).saturating_add(out.used);
+    }
+    Some(out)
+}
+
 pub fn exit() {
     pda_call!(exit())
 }

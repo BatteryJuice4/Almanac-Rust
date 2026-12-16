@@ -191,7 +191,7 @@ mod heap {
 /// command and Almanac Studio can tell how much the app's own code uses (on the device it
 /// is part of pda_malloc's figures).
 #[cfg(not(target_os = "none"))]
-mod heap {
+pub(crate) mod heap {
     use core::alloc::{GlobalAlloc, Layout};
     use core::sync::atomic::{AtomicUsize, Ordering};
     use std::alloc::System;
@@ -240,6 +240,11 @@ mod heap {
 
     #[global_allocator]
     static HEAP: Counted = Counted;
+
+    /// Bytes the app's Rust code has now and has had at most ([`crate::memory`]).
+    pub(crate) fn counts() -> (usize, usize) {
+        (IN_USE.load(Ordering::Relaxed), PEAK.load(Ordering::Relaxed))
+    }
 
     /// `pda__heap`: bytes the app's Rust code has now and has had at most (the simulator
     /// looks it up; not part of pda.h).

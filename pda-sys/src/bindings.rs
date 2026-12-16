@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 45;
+pub const PDA_API_REVISION: u32 = 46;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -57,7 +57,7 @@ pub const PDA_REMINDER_TEXT_MAX: u32 = 40;
 pub const PDA_BACKGROUND_MIN: u32 = 15;
 pub const PDA_BACKGROUND_MS: u32 = 30000;
 pub const PDA_SHARE_MAX: u32 = 2048;
-pub const PDA_TABLE_COUNT: u32 = 172;
+pub const PDA_TABLE_COUNT: u32 = 173;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -622,6 +622,14 @@ pub const PDA_LAUNCH_BACKGROUND: pda_launch_t = 1;
 pub const PDA_LAUNCH_OPEN: pda_launch_t = 2;
 pub const PDA_LAUNCH_SHARE: pda_launch_t = 3;
 pub type pda_launch_t = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_memory_t {
+    pub total: u32,
+    pub used: u32,
+    pub peak: u32,
+    pub largest: u32,
+}
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_api_table {
@@ -1463,6 +1471,8 @@ pub struct pda_api_table {
             cap: ::core::ffi::c_int,
         ) -> ::core::ffi::c_int,
     >,
+    pub memory:
+        ::core::option::Option<unsafe extern "C" fn(out: *mut pda_memory_t) -> ::core::ffi::c_int>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

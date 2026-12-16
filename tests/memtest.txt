@@ -1,0 +1,9 @@
+# Mem Test in Rust (tests/memtest.pda) uses pda::memory (revision 46): the figures make sense,
+# and 256 KB taken and given back show in used and peak. tests/run.sh puts the package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/memtest.pda
+usb connect
+usb eject
+wait 100
+app memtest
+wait 100
+filehas /sd/PDA/appdata/memtest/result.txt sane=true\sgrew=true\sfell=true\skept=1835008

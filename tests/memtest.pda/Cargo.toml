@@ -1,0 +1,13 @@
+[package]
+name = "memtest"
+description = "The memory test: pda::memory (revision 46)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

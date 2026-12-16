@@ -297,6 +297,10 @@ that opens it, `share(text)` offers text to the apps that take it (Send To); an 
 its manifest's `"opens"` or `"receives"` starts with `launch_reason()` returning `Launch::Open`
 or `Launch::Share`, and `handoff::launch_text()` says what. `tests/postcard.pda` uses them.
 
+Revision 46: `pda::memory()` gives the app's memory (`Memory`: total, used, peak and the largest
+block one allocation can get, in bytes), to size what it loads at once. In the simulator `used`
+and `peak` count the app's Rust allocations. `tests/memtest.pda` checks it.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

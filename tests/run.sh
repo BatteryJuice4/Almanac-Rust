@@ -50,6 +50,7 @@
 #      pictures of the OS's Lua sdk/examples/nudge.pda
 #  10w. Postcard (tests/postcard.pda): opening things in other apps (revision 45), the
 #      pictures of the OS's Lua sdk/examples/postcard.pda
+#  10x. Mem Test (tests/memtest.pda): the app's memory (revision 46), through its file
 #  10u. Water (tests/water.pda): icons in the launcher's title row (revision 42), the
 #      pictures of the OS's Lua sdk/examples/water.pda
 #  10t. Logbook (tests/logbook.pda): the Find button in an app's files (revision 41), the
@@ -244,6 +245,15 @@ for theme in mono color; do
         || { cat "$out/sim-postcard-$theme.log"; echo "tests: postcard ($theme) FAILED"; exit 1; }
     echo "tests: postcard ($theme) ok"
 done
+# Mem Test: the app's memory (revision 46), checked through the file it writes.
+mkdir -p "$out/pkg/memtest.pda"
+"$pda" build --sim --manifest-path tests/memtest.pda/Cargo.toml --out "$out/pkg/memtest.pda" >/dev/null
+cp tests/memtest.pda/manifest.json os/sdk/examples/nudge.pda/icon.pbm "$out/pkg/memtest.pda/"
+sed -e "s#@PKG@#$out/pkg/memtest.pda#" tests/memtest.txt > "$out/memtest.txt"
+"$sim/pda-sim" --headless --script "$out/memtest.txt" --panel jdi027 --out-dir "$out" \
+    --data-dir "$out/sim-data-memtest" --clean-data > "$out/sim-memtest.log" 2>&1 \
+    || { cat "$out/sim-memtest.log"; echo "tests: memtest FAILED"; exit 1; }
+echo "tests: memtest ok"
 # Mod Test: expansion modules (revision 7), checked through the files it writes.
 mkdir -p "$out/pkg/modtest.pda"
 "$pda" build --sim --manifest-path tests/modtest.pda/Cargo.toml --out "$out/pkg/modtest.pda" >/dev/null
