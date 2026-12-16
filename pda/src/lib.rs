@@ -53,6 +53,7 @@ pub mod net;
 pub mod records;
 #[doc(hidden)]
 pub mod rt;
+pub mod schedule;
 pub mod settings;
 pub mod summary;
 pub mod time;
@@ -166,6 +167,9 @@ pub enum Event {
     /// Sound from the microphone (revision 39, [`mic`]): how many samples wait, or why it
     /// stopped (the module was taken out).
     Mic(Result<usize>),
+    /// Reminder `slot` rang (revision 44, [`schedule`]), while the app was open or before
+    /// this start.
+    Reminder(i32),
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -262,6 +266,7 @@ impl Event {
                 source: Source::from_raw(e.value as i32),
             },
             sys::PDA_EVT_MIC => Event::Mic(check(e.value as i32).map(|n| n as usize)),
+            sys::PDA_EVT_REMINDER => Event::Reminder(e.value as i32),
             t => Event::Other(t as u16),
         }
     }

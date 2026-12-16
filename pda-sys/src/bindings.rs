@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 43;
+pub const PDA_API_REVISION: u32 = 44;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -52,7 +52,11 @@ pub const PDA_REC_TEXT_MAX: u32 = 131072;
 pub const PDA_LANG_TAG_MAX: u32 = 12;
 pub const PDA_MIC_RATE: u32 = 16000;
 pub const PDA_FMT_MAX: u32 = 32;
-pub const PDA_TABLE_COUNT: u32 = 165;
+pub const PDA_REMINDERS: u32 = 4;
+pub const PDA_REMINDER_TEXT_MAX: u32 = 40;
+pub const PDA_BACKGROUND_MIN: u32 = 15;
+pub const PDA_BACKGROUND_MS: u32 = 30000;
+pub const PDA_TABLE_COUNT: u32 = 169;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -133,6 +137,7 @@ pub const PDA_EVT_SORT: pda_event_type_t = 14;
 pub const PDA_EVT_NET: pda_event_type_t = 15;
 pub const PDA_EVT_FEATURE: pda_event_type_t = 16;
 pub const PDA_EVT_MIC: pda_event_type_t = 17;
+pub const PDA_EVT_REMINDER: pda_event_type_t = 18;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -611,6 +616,9 @@ pub struct pda_title_icon_t {
     pub on: u8,
     pub pad: [u8; 3usize],
 }
+pub const PDA_LAUNCH_NORMAL: pda_launch_t = 0;
+pub const PDA_LAUNCH_BACKGROUND: pda_launch_t = 1;
+pub type pda_launch_t = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_api_table {
@@ -1429,6 +1437,17 @@ pub struct pda_api_table {
     pub title_icon_clear:
         ::core::option::Option<unsafe extern "C" fn(id: ::core::ffi::c_int) -> ::core::ffi::c_int>,
     pub title_icon_tapped: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub reminder_set: ::core::option::Option<
+        unsafe extern "C" fn(
+            slot: ::core::ffi::c_int,
+            when: i64,
+            text: *const ::core::ffi::c_char,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub reminder_get: ::core::option::Option<unsafe extern "C" fn(slot: ::core::ffi::c_int) -> i64>,
+    pub background_every:
+        ::core::option::Option<unsafe extern "C" fn(minutes: i32) -> ::core::ffi::c_int>,
+    pub launch_reason: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

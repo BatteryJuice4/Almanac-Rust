@@ -46,6 +46,8 @@
 #      39), the pictures of the OS's Lua sdk/examples/noise.pda
 #  10s. When (tests/when.pda): times and dates in the user's style (revision 40), the
 #      pictures of the OS's Lua sdk/examples/when.pda
+#  10v. Nudge (tests/nudge.pda): reminders and background runs (revision 44), the
+#      pictures of the OS's Lua sdk/examples/nudge.pda
 #  10u. Water (tests/water.pda): icons in the launcher's title row (revision 42), the
 #      pictures of the OS's Lua sdk/examples/water.pda
 #  10t. Logbook (tests/logbook.pda): the Find button in an app's files (revision 41), the
@@ -215,6 +217,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-water-$theme" --clean-data > "$out/sim-water-$theme.log" 2>&1 \
         || { cat "$out/sim-water-$theme.log"; echo "tests: water ($theme) FAILED"; exit 1; }
     echo "tests: water ($theme) ok"
+done
+# Nudge: reminders and background runs (revision 44).
+mkdir -p "$out/pkg/nudge.pda"
+"$pda" build --sim --manifest-path tests/nudge.pda/Cargo.toml --out "$out/pkg/nudge.pda" >/dev/null
+cp tests/nudge.pda/manifest.json os/sdk/examples/nudge.pda/icon.pbm "$out/pkg/nudge.pda/"
+sed -e "s#@PKG@#$out/pkg/nudge.pda#" tests/nudge.txt > "$out/nudge.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/nudge.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-nudge-$theme" --clean-data > "$out/sim-nudge-$theme.log" 2>&1 \
+        || { cat "$out/sim-nudge-$theme.log"; echo "tests: nudge ($theme) FAILED"; exit 1; }
+    echo "tests: nudge ($theme) ok"
 done
 # Mod Test: expansion modules (revision 7), checked through the files it writes.
 mkdir -p "$out/pkg/modtest.pda"

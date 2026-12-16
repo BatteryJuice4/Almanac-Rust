@@ -1,0 +1,13 @@
+[package]
+name = "nudge"
+description = "The Nudge example in Rust: reminders and background runs (revision 44)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

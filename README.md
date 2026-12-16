@@ -286,6 +286,12 @@ Revision 42: `pda::title_icon::set(id, &TitleIcon {...})` offers up to four icon
 launcher's title row (the user is asked once; `false` when they said no), `clear(id)` takes one
 away and `tapped()` says which one opened the app; `tests/water.pda` uses them.
 
+Revision 44: `pda::schedule::remind(slot, when, text)` sets one of four reminders that ring
+while the app is closed or the device is off (`Event::Reminder(slot)` afterwards), `reminder`
+and `clear` read and clear them; `background_every(minutes)` runs the app while the device is
+off (the manifest's `"background": true`, asked once), and `launch_reason()` returns
+`Launch::Background` in such a run. `tests/nudge.pda` uses them.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.
