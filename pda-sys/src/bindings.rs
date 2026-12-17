@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 49;
+pub const PDA_API_REVISION: u32 = 50;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -58,7 +58,10 @@ pub const PDA_BACKGROUND_MIN: u32 = 15;
 pub const PDA_BACKGROUND_MS: u32 = 30000;
 pub const PDA_SHARE_MAX: u32 = 2048;
 pub const PDA_CRASH_MAX: u32 = 4096;
-pub const PDA_TABLE_COUNT: u32 = 180;
+pub const PDA_BLE_MAX: u32 = 244;
+pub const PDA_BLE_UUID_MAX: u32 = 37;
+pub const PDA_BLE_NO_RESPONSE: u32 = 1;
+pub const PDA_TABLE_COUNT: u32 = 188;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -141,6 +144,7 @@ pub const PDA_EVT_FEATURE: pda_event_type_t = 16;
 pub const PDA_EVT_MIC: pda_event_type_t = 17;
 pub const PDA_EVT_REMINDER: pda_event_type_t = 18;
 pub const PDA_EVT_PLAYED: pda_event_type_t = 19;
+pub const PDA_EVT_BLE: pda_event_type_t = 20;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -631,6 +635,20 @@ pub struct pda_memory_t {
     pub used: u32,
     pub peak: u32,
     pub largest: u32,
+}
+pub const PDA_BLE_SCANNED: _bindgen_ty_24 = 1;
+pub const PDA_BLE_CONNECTED: _bindgen_ty_24 = 2;
+pub const PDA_BLE_DONE: _bindgen_ty_24 = 3;
+pub const PDA_BLE_VALUE: _bindgen_ty_24 = 4;
+pub const PDA_BLE_GONE: _bindgen_ty_24 = 5;
+pub type _bindgen_ty_24 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_ble_device_t {
+    pub addr: [::core::ffi::c_char; 18usize],
+    pub name: [::core::ffi::c_char; 25usize],
+    pub reserved: u8,
+    pub rssi: i16,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -1511,6 +1529,48 @@ pub struct pda_api_table {
     >,
     pub play_stop: ::core::option::Option<unsafe extern "C" fn()>,
     pub play_position: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub ble_scan: ::core::option::Option<
+        unsafe extern "C" fn(service: *const ::core::ffi::c_char) -> ::core::ffi::c_int,
+    >,
+    pub ble_devices: ::core::option::Option<
+        unsafe extern "C" fn(
+            out: *mut pda_ble_device_t,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub ble_connect: ::core::option::Option<
+        unsafe extern "C" fn(addr: *const ::core::ffi::c_char) -> ::core::ffi::c_int,
+    >,
+    pub ble_disconnect: ::core::option::Option<unsafe extern "C" fn()>,
+    pub ble_read: ::core::option::Option<
+        unsafe extern "C" fn(
+            service: *const ::core::ffi::c_char,
+            characteristic: *const ::core::ffi::c_char,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub ble_write: ::core::option::Option<
+        unsafe extern "C" fn(
+            service: *const ::core::ffi::c_char,
+            characteristic: *const ::core::ffi::c_char,
+            data: *const ::core::ffi::c_void,
+            len: ::core::ffi::c_int,
+            flags: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub ble_subscribe: ::core::option::Option<
+        unsafe extern "C" fn(
+            service: *const ::core::ffi::c_char,
+            characteristic: *const ::core::ffi::c_char,
+            on: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub ble_value: ::core::option::Option<
+        unsafe extern "C" fn(
+            out: *mut ::core::ffi::c_void,
+            cap: ::core::ffi::c_int,
+            characteristic: *mut ::core::ffi::c_char,
+        ) -> ::core::ffi::c_int,
+    >,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

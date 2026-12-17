@@ -1,0 +1,10 @@
+{
+  "name": "Pulse",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac examples",
+  "categories": ["Utilities"],
+  "bluetooth": true,
+  "uses": {"bluetooth": "needed"},
+  "native": "app.bin"
+}

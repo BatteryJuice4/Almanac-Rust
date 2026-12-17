@@ -1,0 +1,13 @@
+[package]
+name = "pulse"
+description = "The Pulse example in Rust: Bluetooth LE devices (revision 50)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

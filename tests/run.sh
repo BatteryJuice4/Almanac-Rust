@@ -56,6 +56,8 @@
 #  10z. Crash Test (tests/crashtest.pda): logs and crash reports (revision 48), through files
 #  11a. Chimes (tests/chimes.pda): playing sounds (revision 49), the pictures of the OS's Lua
 #      sdk/examples/chimes.pda
+#  11b. Pulse (tests/pulse.pda): Bluetooth LE devices (revision 50), the pictures of the OS's
+#      Lua sdk/examples/pulse.pda, against the simulator's heart-rate band
 #  10u. Water (tests/water.pda): icons in the launcher's title row (revision 42), the
 #      pictures of the OS's Lua sdk/examples/water.pda
 #  10t. Logbook (tests/logbook.pda): the Find button in an app's files (revision 41), the
@@ -275,6 +277,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-chimes-$theme" --clean-data > "$out/sim-chimes-$theme.log" 2>&1 \
         || { cat "$out/sim-chimes-$theme.log"; echo "tests: chimes ($theme) FAILED"; exit 1; }
     echo "tests: chimes ($theme) ok"
+done
+# Pulse: Bluetooth LE devices (revision 50).
+mkdir -p "$out/pkg/pulse.pda"
+"$pda" build --sim --manifest-path tests/pulse.pda/Cargo.toml --out "$out/pkg/pulse.pda" >/dev/null
+cp tests/pulse.pda/manifest.json os/sdk/examples/pulse.pda/icon.pbm "$out/pkg/pulse.pda/"
+sed -e "s#@PKG@#$out/pkg/pulse.pda#" tests/pulse.txt > "$out/pulse.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/pulse.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-pulse-$theme" --clean-data > "$out/sim-pulse-$theme.log" 2>&1 \
+        || { cat "$out/sim-pulse-$theme.log"; echo "tests: pulse ($theme) FAILED"; exit 1; }
+    echo "tests: pulse ($theme) ok"
 done
 # Crash Test: logs and crash reports (revision 48), checked through the files.
 mkdir -p "$out/pkg/crashtest.pda"

@@ -198,6 +198,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "pulse"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "qrcode"
 version = "0.1.0"
 dependencies = [

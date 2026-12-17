@@ -314,6 +314,11 @@ Revision 49: `pda::play::play(name, Volume::User | Volume::Level(n))` plays a WA
 speaker; `Event::Played` comes at its end, `play::stop()` and `play::position()` stop it and
 say how far it got. `tests/chimes.pda` draws the Lua Chimes' pictures.
 
+Revision 50: `pda::ble` talks to Bluetooth LE devices: `scan(Some("180d"))`, `devices()`,
+`connect(addr)`, `read`, `write`, `subscribe` and `value()`, every answer in
+`Event::Ble(News)`. The manifest needs `"bluetooth": true`. `tests/pulse.pda` draws the Lua
+Pulse's pictures against the simulator's heart-rate band.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

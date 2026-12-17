@@ -38,6 +38,7 @@ extern crate std;
 
 pub use pda_sys as sys;
 
+pub mod ble;
 pub mod crypto;
 mod cstr;
 pub mod ctl;
@@ -175,6 +176,8 @@ pub enum Event {
     /// The sound from [`play::play`] ended (`Ok`), or stopped (revision 49): `Err(NotFound)`
     /// when the speaker was taken out.
     Played(Result<()>),
+    /// News from a Bluetooth LE device (revision 50, [`ble`]).
+    Ble(ble::News),
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -273,6 +276,7 @@ impl Event {
             sys::PDA_EVT_MIC => Event::Mic(check(e.value as i32).map(|n| n as usize)),
             sys::PDA_EVT_REMINDER => Event::Reminder(e.value as i32),
             sys::PDA_EVT_PLAYED => Event::Played(check(e.value as i32).map(|_| ())),
+            sys::PDA_EVT_BLE => Event::Ble(ble::News::from_raw(e.key, e.value)),
             t => Event::Other(t as u16),
         }
     }
