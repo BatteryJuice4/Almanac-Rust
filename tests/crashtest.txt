@@ -1,0 +1,23 @@
+# Crash Test in Rust (tests/crashtest.pda): logs and crash reports (revision 48). A panic writes
+# PDA/logs/crashtest.crash.txt with the panic and the last log lines; the next start reads it
+# once with pda::last_crash. tests/run.sh puts the package at @PKG@.
+settime 2026-12-16T10:00
+copydir @PKG@ /sd/PDA/apps/crashtest.pda
+usb connect
+usb eject
+wait 100
+app crashtest
+wait 100
+filehas /sd/PDA/appdata/crashtest/result.txt had=false\sagain=false
+tap 30 36                         # Boom: a panic
+wait 100
+tap 30 220                        # OK to the App Error alert
+wait 100
+filehas /sd/PDA/logs/crashtest.crash.txt App:\sCrash\sTest\s(crashtest)\s2.0
+filehas /sd/PDA/logs/crashtest.crash.txt panic:
+filehas /sd/PDA/logs/crashtest.crash.txt the\sBoom\sbutton
+filehas /sd/PDA/logs/crashtest.crash.txt 10:00:00\sabout\sto\spanic
+app crashtest
+wait 100
+filehas /sd/PDA/appdata/crashtest/result.txt had=true\spanic=true\sagain=false
+filehas /sd/PDA/logs/crashtest.log started

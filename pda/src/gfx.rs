@@ -144,6 +144,40 @@ pub fn bitmap(x: i32, y: i32, w: i32, h: i32, bits: &[u8], c: Color) {
     pda_call!(bitmap(x, y, w, h, bits.as_ptr(), c.0))
 }
 
+/// Shades of grey (rows of `w` bytes, 0 black to 255 white) drawn dithered black on white, as
+/// picture views show pictures (revision 47). Nothing is drawn if `gray` is too short.
+pub fn gray(x: i32, y: i32, w: i32, h: i32, gray: &[u8]) {
+    if crate::api_version().1 < 47 || w < 1 || h < 1 || gray.len() < w as usize * h as usize {
+        return;
+    }
+    pda_call!(gray(x, y, w, h, gray.as_ptr()))
+}
+
+/// A decoded picture: shades of grey, rows of `w` bytes ([`decode_picture`]).
+#[derive(Clone, Debug, Default)]
+pub struct GrayPicture {
+    pub w: i32,
+    pub h: i32,
+    pub pixels: alloc::vec::Vec<u8>,
+}
+
+/// A PNG or JPEG (named as for [`crate::ctl::set_picture`]: a file in the app's folder,
+/// `"pkg:path"`, or the file the app was opened with) as shades of grey shrunk to fit
+/// `box_w` x `box_h`, its shape kept, never enlarged (revision 47).
+pub fn decode_picture(name: &str, box_w: i32, box_h: i32) -> crate::Result<GrayPicture> {
+    if crate::api_version().1 < 47 || box_w < 1 || box_h < 1 {
+        return Err(crate::Error::Invalid);
+    }
+    let cap = box_w as usize * box_h as usize;
+    let mut pixels = alloc::vec![0u8; cap];
+    let (mut w, mut h): (core::ffi::c_int, core::ffi::c_int) = (0, 0);
+    crate::check(cstr::with(name, |n| {
+        pda_call!(picture_decode(n, box_w, box_h, pixels.as_mut_ptr(), cap as core::ffi::c_int, &mut w, &mut h))
+    }))?;
+    pixels.truncate(w as usize * h as usize);
+    Ok(GrayPicture { w, h, pixels })
+}
+
 /// Text with its top at `y`; returns the x just after it.
 pub fn text(f: Font, x: i32, y: i32, s: &str, c: Color) -> i32 {
     cstr::with(s, |p| pda_call!(text(f.raw(), x, y, p, c.0)))

@@ -1,0 +1,7 @@
+{
+  "name": "Crash Test",
+  "version": "2.0",
+  "api": 1,
+  "author": "Almanac examples",
+  "native": "app.bin"
+}

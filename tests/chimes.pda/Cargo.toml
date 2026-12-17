@@ -1,0 +1,13 @@
+[package]
+name = "chimes"
+description = "The Chimes example in Rust: playing sounds (revision 49)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

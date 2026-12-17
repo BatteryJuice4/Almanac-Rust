@@ -31,6 +31,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "chimes"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "cliptest"
 version = "0.1.0"
 dependencies = [
@@ -38,7 +45,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "crashtest"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "cryptest"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
+name = "darkroom"
 version = "0.1.0"
 dependencies = [
  "pda",

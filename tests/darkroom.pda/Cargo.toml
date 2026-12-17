@@ -1,0 +1,13 @@
+[package]
+name = "darkroom"
+description = "The Darkroom example in Rust: pictures for the app's own drawing (revision 47)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

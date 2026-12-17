@@ -49,6 +49,7 @@ mod gfx;
 pub mod lang;
 pub mod menu;
 pub mod mic;
+pub mod play;
 pub mod module;
 pub mod net;
 pub mod records;
@@ -171,6 +172,9 @@ pub enum Event {
     /// Reminder `slot` rang (revision 44, [`schedule`]), while the app was open or before
     /// this start.
     Reminder(i32),
+    /// The sound from [`play::play`] ended (`Ok`), or stopped (revision 49): `Err(NotFound)`
+    /// when the speaker was taken out.
+    Played(Result<()>),
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -268,6 +272,7 @@ impl Event {
             },
             sys::PDA_EVT_MIC => Event::Mic(check(e.value as i32).map(|n| n as usize)),
             sys::PDA_EVT_REMINDER => Event::Reminder(e.value as i32),
+            sys::PDA_EVT_PLAYED => Event::Played(check(e.value as i32).map(|_| ())),
             t => Event::Other(t as u16),
         }
     }
@@ -362,6 +367,30 @@ pub fn set_timer(ms: Option<u32>) {
 }
 
 /// Ends the app and returns to the launcher (after [`App::stop`]).
+/// Writes a crash report for the app (revision 48): `PDA/logs/<id>.crash.txt` with `reason`
+/// and the last lines it logged. The SDK's panic handling calls it; an app needs it only for
+/// errors it gives up on itself.
+pub fn crash_report(reason: &str) {
+    if api_version().1 >= 48 {
+        cstr::with(reason, |r| pda_call!(crash_report(r)));
+    }
+}
+
+/// The report the system wrote when the app last stopped because of an error (revision 48),
+/// once: `None` when there is none or it was read already. Offer to send it to yourself.
+pub fn last_crash() -> Option<alloc::string::String> {
+    if api_version().1 < 48 {
+        return None;
+    }
+    let mut buf = alloc::vec![0u8; sys::PDA_CRASH_MAX as usize];
+    let n = pda_call!(last_crash(buf.as_mut_ptr() as *mut core::ffi::c_char, buf.len() as i32));
+    if n < 0 {
+        return None;
+    }
+    buf.truncate(n as usize);
+    Some(alloc::string::String::from_utf8_lossy(&buf).into_owned())
+}
+
 /// The app's memory, in bytes (revision 46): see [`memory`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Memory {

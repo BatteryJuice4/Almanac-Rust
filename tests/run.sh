@@ -51,6 +51,11 @@
 #  10w. Postcard (tests/postcard.pda): opening things in other apps (revision 45), the
 #      pictures of the OS's Lua sdk/examples/postcard.pda
 #  10x. Mem Test (tests/memtest.pda): the app's memory (revision 46), through its file
+#  10y. Darkroom (tests/darkroom.pda): pictures for the app's own drawing (revision 47), the
+#      pictures of the OS's Lua sdk/examples/darkroom.pda
+#  10z. Crash Test (tests/crashtest.pda): logs and crash reports (revision 48), through files
+#  11a. Chimes (tests/chimes.pda): playing sounds (revision 49), the pictures of the OS's Lua
+#      sdk/examples/chimes.pda
 #  10u. Water (tests/water.pda): icons in the launcher's title row (revision 42), the
 #      pictures of the OS's Lua sdk/examples/water.pda
 #  10t. Logbook (tests/logbook.pda): the Find button in an app's files (revision 41), the
@@ -245,6 +250,41 @@ for theme in mono color; do
         || { cat "$out/sim-postcard-$theme.log"; echo "tests: postcard ($theme) FAILED"; exit 1; }
     echo "tests: postcard ($theme) ok"
 done
+# Darkroom: pictures for the app's own drawing (revision 47); its picture from the OS's example.
+mkdir -p "$out/pkg/darkroom.pda"
+"$pda" build --sim --manifest-path tests/darkroom.pda/Cargo.toml --out "$out/pkg/darkroom.pda" >/dev/null
+cp tests/darkroom.pda/manifest.json os/sdk/examples/darkroom.pda/icon.pbm "$out/pkg/darkroom.pda/"
+cp -r os/sdk/examples/darkroom.pda/images "$out/pkg/darkroom.pda/"
+sed -e "s#@PKG@#$out/pkg/darkroom.pda#" tests/darkroom.txt > "$out/darkroom.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/darkroom.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-darkroom-$theme" --clean-data > "$out/sim-darkroom-$theme.log" 2>&1 \
+        || { cat "$out/sim-darkroom-$theme.log"; echo "tests: darkroom ($theme) FAILED"; exit 1; }
+    echo "tests: darkroom ($theme) ok"
+done
+# Chimes: playing sounds (revision 49); its sounds from the OS's example.
+mkdir -p "$out/pkg/chimes.pda"
+"$pda" build --sim --manifest-path tests/chimes.pda/Cargo.toml --out "$out/pkg/chimes.pda" >/dev/null
+cp tests/chimes.pda/manifest.json os/sdk/examples/chimes.pda/icon.pbm "$out/pkg/chimes.pda/"
+cp -r os/sdk/examples/chimes.pda/sounds "$out/pkg/chimes.pda/"
+sed -e "s#@PKG@#$out/pkg/chimes.pda#" tests/chimes.txt > "$out/chimes.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/chimes.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-chimes-$theme" --clean-data > "$out/sim-chimes-$theme.log" 2>&1 \
+        || { cat "$out/sim-chimes-$theme.log"; echo "tests: chimes ($theme) FAILED"; exit 1; }
+    echo "tests: chimes ($theme) ok"
+done
+# Crash Test: logs and crash reports (revision 48), checked through the files.
+mkdir -p "$out/pkg/crashtest.pda"
+"$pda" build --sim --manifest-path tests/crashtest.pda/Cargo.toml --out "$out/pkg/crashtest.pda" >/dev/null
+cp tests/crashtest.pda/manifest.json os/sdk/examples/nudge.pda/icon.pbm "$out/pkg/crashtest.pda/"
+sed -e "s#@PKG@#$out/pkg/crashtest.pda#" tests/crashtest.txt > "$out/crashtest.txt"
+"$sim/pda-sim" --headless --script "$out/crashtest.txt" --panel jdi027 --out-dir "$out" \
+    --data-dir "$out/sim-data-crashtest" --clean-data > "$out/sim-crashtest.log" 2>&1 \
+    || { cat "$out/sim-crashtest.log"; echo "tests: crashtest FAILED"; exit 1; }
+echo "tests: crashtest ok"
 # Mem Test: the app's memory (revision 46), checked through the file it writes.
 mkdir -p "$out/pkg/memtest.pda"
 "$pda" build --sim --manifest-path tests/memtest.pda/Cargo.toml --out "$out/pkg/memtest.pda" >/dev/null

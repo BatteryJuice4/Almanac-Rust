@@ -301,6 +301,19 @@ Revision 46: `pda::memory()` gives the app's memory (`Memory`: total, used, peak
 block one allocation can get, in bytes), to size what it loads at once. In the simulator `used`
 and `peak` count the app's Rust allocations. `tests/memtest.pda` checks it.
 
+Revision 47: `pda::decode_picture(name, box_w, box_h)` reads a PNG or JPEG as shades of grey
+fitted to a box (`GrayPicture`: `w`, `h`, `pixels`), and `pda::gray(x, y, w, h, &pixels)` draws
+them dithered, for an app's own drawing. `tests/darkroom.pda` draws the Lua Darkroom's pictures.
+
+Revision 48: what an app logs is kept on the card (`PDA/logs/<id>.log`), and a panic writes a
+crash report (`<id>.crash.txt`) before the app stops: the SDK's panic handler calls
+`pda::crash_report` itself. `pda::last_crash()` gives the app its last report once, at its next
+start, to offer sending it to its maker. `tests/crashtest.pda` checks both through the files.
+
+Revision 49: `pda::play::play(name, Volume::User | Volume::Level(n))` plays a WAV file on the
+speaker; `Event::Played` comes at its end, `play::stop()` and `play::position()` stop it and
+say how far it got. `tests/chimes.pda` draws the Lua Chimes' pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

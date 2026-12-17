@@ -26,7 +26,9 @@ pub unsafe fn entry(
     POISONED.store(false, Ordering::Relaxed);
     #[cfg(not(target_os = "none"))]
     std::panic::set_hook(Box::new(|info| {
-        crate::log(&alloc::format!("panic: {info}"));
+        let msg = alloc::format!("panic: {info}");
+        crate::log(&msg);
+        crate::crash_report(&msg); /* revision 48: PDA/logs/<id>.crash.txt */
     }));
     app
 }
@@ -114,6 +116,7 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
     let msg = core::str::from_utf8(&b.0[..b.1]).unwrap_or("panic");
     if !POISONED.swap(true, Ordering::Relaxed) {
         crate::log(msg);
+        crate::crash_report(msg); // revision 48: on the card before the restart
         crate::alert(crate::AlertKind::Error, "App Error", msg, "Restart");
     }
     // SCB->AIRCR: VECTKEY | SYSRESETREQ (Armv8-M Architecture Reference Manual, B3.2).
