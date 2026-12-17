@@ -324,6 +324,9 @@ the launcher and Today when the user has turned glance cards on in Settings (off
 `glance::clear()` takes it away and `glance::all()` lists every app's card (`Error::Denied`
 while they are off). `tests/fern.pda` draws the Lua Fern's pictures.
 
+Revision 52: `pda::time::utc()` is the UTC time, for login codes and servers' times
+(`None` on an older system); `pda::time::now()` stays the user's local time.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

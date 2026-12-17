@@ -8,6 +8,16 @@ pub fn now() -> i64 {
     pda_call!(time())
 }
 
+/// UTC time as seconds since 1970-01-01 00:00 UTC (revision 52), for what must not follow the
+/// time zone: login codes, a server's timestamps. `None` on an older system.
+pub fn utc() -> Option<i64> {
+    if api_version().1 >= 52 {
+        Some(pda_call!(time_utc()))
+    } else {
+        None
+    }
+}
+
 /// Milliseconds since boot (wraps after 49 days).
 pub fn millis() -> u32 {
     pda_call!(millis())

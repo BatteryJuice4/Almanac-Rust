@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 51;
+pub const PDA_API_REVISION: u32 = 52;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -62,7 +62,7 @@ pub const PDA_BLE_MAX: u32 = 244;
 pub const PDA_BLE_UUID_MAX: u32 = 37;
 pub const PDA_BLE_NO_RESPONSE: u32 = 1;
 pub const PDA_GLANCE_MAX: u32 = 80;
-pub const PDA_TABLE_COUNT: u32 = 190;
+pub const PDA_TABLE_COUNT: u32 = 191;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -1587,6 +1587,7 @@ pub struct pda_api_table {
     pub glances: ::core::option::Option<
         unsafe extern "C" fn(out: *mut pda_glance_t, cap: ::core::ffi::c_int) -> ::core::ffi::c_int,
     >,
+    pub time_utc: ::core::option::Option<unsafe extern "C" fn() -> i64>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]
