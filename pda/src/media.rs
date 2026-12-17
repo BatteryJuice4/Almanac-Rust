@@ -238,7 +238,7 @@ pub fn saved_position(kind: Kind, name: &str) -> Saved {
         return Saved::Never;
     }
     let r = cstr::with(name, |n| pda_call!(media_saved_position(kind.raw(), n)));
-    if r == sys::PDA_MEDIA_FINISHED {
+    if r == sys::PDA_MEDIA_FINISHED as c_int {
         Saved::Finished
     } else if r < 0 {
         Saved::Never
