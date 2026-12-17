@@ -319,6 +319,11 @@ Revision 50: `pda::ble` talks to Bluetooth LE devices: `scan(Some("180d"))`, `de
 `Event::Ble(News)`. The manifest needs `"bluetooth": true`. `tests/pulse.pda` draws the Lua
 Pulse's pictures against the simulator's heart-rate band.
 
+Revision 51: `pda::glance::set(text)` keeps the app's glance card (two short lines), shown by
+the launcher and Today when the user has turned glance cards on in Settings (off at first);
+`glance::clear()` takes it away and `glance::all()` lists every app's card (`Error::Denied`
+while they are off). `tests/fern.pda` draws the Lua Fern's pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

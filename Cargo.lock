@@ -80,6 +80,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fern"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "fetch"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,13 @@
+[package]
+name = "fern"
+description = "The Fern example in Rust: glance cards (revision 51)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

@@ -58,6 +58,8 @@
 #      sdk/examples/chimes.pda
 #  11b. Pulse (tests/pulse.pda): Bluetooth LE devices (revision 50), the pictures of the OS's
 #      Lua sdk/examples/pulse.pda, against the simulator's heart-rate band
+#  11c. Fern (tests/fern.pda): glance cards (revision 51), the pictures of the OS's Lua
+#      sdk/examples/fern.pda
 #  10u. Water (tests/water.pda): icons in the launcher's title row (revision 42), the
 #      pictures of the OS's Lua sdk/examples/water.pda
 #  10t. Logbook (tests/logbook.pda): the Find button in an app's files (revision 41), the
@@ -289,6 +291,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-pulse-$theme" --clean-data > "$out/sim-pulse-$theme.log" 2>&1 \
         || { cat "$out/sim-pulse-$theme.log"; echo "tests: pulse ($theme) FAILED"; exit 1; }
     echo "tests: pulse ($theme) ok"
+done
+# Fern: glance cards (revision 51), beside two of the OS's Lua examples.
+mkdir -p "$out/pkg/fern.pda"
+"$pda" build --sim --manifest-path tests/fern.pda/Cargo.toml --out "$out/pkg/fern.pda" >/dev/null
+cp tests/fern.pda/manifest.json os/sdk/examples/fern.pda/icon.pbm "$out/pkg/fern.pda/"
+sed -e "s#@PKG@#$out/pkg/fern.pda#" -e "s#@OS@#$here/os#" tests/fern.txt > "$out/fern.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/fern.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-fern-$theme" --clean-data > "$out/sim-fern-$theme.log" 2>&1 \
+        || { cat "$out/sim-fern-$theme.log"; echo "tests: fern ($theme) FAILED"; exit 1; }
+    echo "tests: fern ($theme) ok"
 done
 # Crash Test: logs and crash reports (revision 48), checked through the files.
 mkdir -p "$out/pkg/crashtest.pda"
