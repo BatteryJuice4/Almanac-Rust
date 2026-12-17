@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 52;
+pub const PDA_API_REVISION: u32 = 53;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -62,7 +62,10 @@ pub const PDA_BLE_MAX: u32 = 244;
 pub const PDA_BLE_UUID_MAX: u32 = 37;
 pub const PDA_BLE_NO_RESPONSE: u32 = 1;
 pub const PDA_GLANCE_MAX: u32 = 80;
-pub const PDA_TABLE_COUNT: u32 = 191;
+pub const PDA_MEDIA_QUEUE_MAX: u32 = 1000;
+pub const PDA_MEDIA_TEXT_MAX: u32 = 96;
+pub const PDA_MEDIA_FINISHED: i32 = -2;
+pub const PDA_TABLE_COUNT: u32 = 203;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -146,6 +149,7 @@ pub const PDA_EVT_MIC: pda_event_type_t = 17;
 pub const PDA_EVT_REMINDER: pda_event_type_t = 18;
 pub const PDA_EVT_PLAYED: pda_event_type_t = 19;
 pub const PDA_EVT_BLE: pda_event_type_t = 20;
+pub const PDA_EVT_MEDIA: pda_event_type_t = 21;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -495,6 +499,7 @@ pub const PDA_NET_OPEN: _bindgen_ty_13 = 2;
 pub const PDA_NET_DATA: _bindgen_ty_13 = 3;
 pub const PDA_NET_SENT: _bindgen_ty_13 = 4;
 pub const PDA_NET_CLOSED: _bindgen_ty_13 = 5;
+pub const PDA_NET_PROGRESS: _bindgen_ty_13 = 6;
 pub type _bindgen_ty_13 = ::core::ffi::c_uint;
 pub const PDA_NET_E_OFFLINE: _bindgen_ty_14 = -100;
 pub const PDA_NET_E_DNS: _bindgen_ty_14 = -101;
@@ -540,6 +545,8 @@ pub struct pda_http_answer_t {
 pub const PDA_DOC_BOOK: pda_doc_kind_t = 1;
 pub const PDA_DOC_MAP: pda_doc_kind_t = 2;
 pub const PDA_DOC_TRACK: pda_doc_kind_t = 3;
+pub const PDA_DOC_MUSIC: pda_doc_kind_t = 4;
+pub const PDA_DOC_PODCAST: pda_doc_kind_t = 5;
 pub type pda_doc_kind_t = ::core::ffi::c_uint;
 pub const PDA_REC_EVENT: pda_rec_kind_t = 1;
 pub const PDA_REC_CONTACT: pda_rec_kind_t = 2;
@@ -660,6 +667,45 @@ pub struct pda_glance_t {
     pub reserved: [u8; 7usize],
     pub changed: i64,
 }
+pub const PDA_MEDIA_STOPPED: _bindgen_ty_25 = 0;
+pub const PDA_MEDIA_PLAYING: _bindgen_ty_25 = 1;
+pub const PDA_MEDIA_PAUSED: _bindgen_ty_25 = 2;
+pub type _bindgen_ty_25 = ::core::ffi::c_uint;
+pub const PDA_MEDIA_EV_STATE: _bindgen_ty_26 = 1;
+pub const PDA_MEDIA_EV_TRACK: _bindgen_ty_26 = 2;
+pub const PDA_MEDIA_EV_ENDED: _bindgen_ty_26 = 3;
+pub const PDA_MEDIA_EV_ERROR: _bindgen_ty_26 = 4;
+pub type _bindgen_ty_26 = ::core::ffi::c_uint;
+pub const PDA_MEDIA_FMT_NONE: _bindgen_ty_27 = 0;
+pub const PDA_MEDIA_FMT_MP3: _bindgen_ty_27 = 1;
+pub const PDA_MEDIA_FMT_OPUS: _bindgen_ty_27 = 2;
+pub const PDA_MEDIA_FMT_WAV: _bindgen_ty_27 = 3;
+pub type _bindgen_ty_27 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_media_tags_t {
+    pub title: [::core::ffi::c_char; 96usize],
+    pub artist: [::core::ffi::c_char; 96usize],
+    pub album: [::core::ffi::c_char; 96usize],
+    pub track: i32,
+    pub length_ms: i32,
+    pub format: i32,
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_media_status_t {
+    pub state: i32,
+    pub index: i32,
+    pub count: i32,
+    pub position_ms: i32,
+    pub length_ms: i32,
+    pub kind: i32,
+    pub name: [::core::ffi::c_char; 160usize],
+    pub owner: [::core::ffi::c_char; 32usize],
+    pub tags: pda_media_tags_t,
+}
+pub const PDA_DOWNLOAD_F_RESUME: _bindgen_ty_28 = 1;
+pub type _bindgen_ty_28 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_api_table {
@@ -1588,6 +1634,59 @@ pub struct pda_api_table {
         unsafe extern "C" fn(out: *mut pda_glance_t, cap: ::core::ffi::c_int) -> ::core::ffi::c_int,
     >,
     pub time_utc: ::core::option::Option<unsafe extern "C" fn() -> i64>,
+    pub media_play: ::core::option::Option<
+        unsafe extern "C" fn(
+            kind: ::core::ffi::c_int,
+            names: *const *const ::core::ffi::c_char,
+            count: ::core::ffi::c_int,
+            index: ::core::ffi::c_int,
+            from_ms: i32,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub media_pause: ::core::option::Option<unsafe extern "C" fn()>,
+    pub media_resume: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub media_stop: ::core::option::Option<unsafe extern "C" fn()>,
+    pub media_skip: ::core::option::Option<
+        unsafe extern "C" fn(delta: ::core::ffi::c_int) -> ::core::ffi::c_int,
+    >,
+    pub media_seek: ::core::option::Option<unsafe extern "C" fn(ms: i32) -> ::core::ffi::c_int>,
+    pub media_status: ::core::option::Option<
+        unsafe extern "C" fn(out: *mut pda_media_status_t) -> ::core::ffi::c_int,
+    >,
+    pub media_tags: ::core::option::Option<
+        unsafe extern "C" fn(
+            kind: ::core::ffi::c_int,
+            name: *const ::core::ffi::c_char,
+            out: *mut pda_media_tags_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub media_saved_position: ::core::option::Option<
+        unsafe extern "C" fn(
+            kind: ::core::ffi::c_int,
+            name: *const ::core::ffi::c_char,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub http_download: ::core::option::Option<
+        unsafe extern "C" fn(
+            req: *const pda_http_request_t,
+            kind: ::core::ffi::c_int,
+            name: *const ::core::ffi::c_char,
+            flags: u32,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub http_progress: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: ::core::ffi::c_int,
+            done: *mut i32,
+            total: *mut i32,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub doc_remove: ::core::option::Option<
+        unsafe extern "C" fn(
+            kind: ::core::ffi::c_int,
+            name: *const ::core::ffi::c_char,
+        ) -> ::core::ffi::c_int,
+    >,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

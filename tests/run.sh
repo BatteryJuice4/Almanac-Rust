@@ -60,6 +60,8 @@
 #      Lua sdk/examples/pulse.pda, against the simulator's heart-rate band
 #  11c. Fern (tests/fern.pda): glance cards (revision 51), the pictures of the OS's Lua
 #      sdk/examples/fern.pda
+#  11d. Jukebox (tests/jukebox.pda): the music player (revision 53), the pictures of the OS's
+#      Lua sdk/examples/jukebox.pda
 #  10u. Water (tests/water.pda): icons in the launcher's title row (revision 42), the
 #      pictures of the OS's Lua sdk/examples/water.pda
 #  10t. Logbook (tests/logbook.pda): the Find button in an app's files (revision 41), the
@@ -303,6 +305,18 @@ for theme in mono color; do
         --data-dir "$out/sim-data-fern-$theme" --clean-data > "$out/sim-fern-$theme.log" 2>&1 \
         || { cat "$out/sim-fern-$theme.log"; echo "tests: fern ($theme) FAILED"; exit 1; }
     echo "tests: fern ($theme) ok"
+done
+# Jukebox: the music player (revision 53), the OS's Lua Jukebox's pictures.
+mkdir -p "$out/pkg/jukebox.pda"
+"$pda" build --sim --manifest-path tests/jukebox.pda/Cargo.toml --out "$out/pkg/jukebox.pda" >/dev/null
+cp tests/jukebox.pda/manifest.json os/sdk/examples/jukebox.pda/icon.pbm "$out/pkg/jukebox.pda/"
+sed -e "s#@PKG@#$out/pkg/jukebox.pda#" -e "s#@OS@#$here/os#" tests/jukebox.txt > "$out/jukebox.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/jukebox.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-jukebox-$theme" --clean-data > "$out/sim-jukebox-$theme.log" 2>&1 \
+        || { cat "$out/sim-jukebox-$theme.log"; echo "tests: jukebox ($theme) FAILED"; exit 1; }
+    echo "tests: jukebox ($theme) ok"
 done
 # Crash Test: logs and crash reports (revision 48), checked through the files.
 mkdir -p "$out/pkg/crashtest.pda"

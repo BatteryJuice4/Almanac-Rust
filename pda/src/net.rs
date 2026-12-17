@@ -136,6 +136,8 @@ pub enum News {
     Sent,
     /// The far end closed the connection (`None`), or it broke.
     Closed(Option<NetError>),
+    /// A [`download`] goes on: the percent, `None` when the size is not known (revision 53).
+    Progress(Option<u8>),
     Other(u16),
 }
 
@@ -149,6 +151,7 @@ impl News {
             sys::PDA_NET_DATA => News::Data,
             sys::PDA_NET_SENT => News::Sent,
             sys::PDA_NET_CLOSED => News::Closed(if v < 0 { Some(err()) } else { None }),
+            sys::PDA_NET_PROGRESS => News::Progress(if v < 0 { None } else { Some(v.min(100) as u8) }),
             k => News::Other(k as u16),
         }
     }
@@ -208,6 +211,18 @@ impl<'a> Request<'a> {
     }
     /// Starts it: the id, which [`News::Done`] will carry.
     pub fn send(&self) -> Result<i32> {
+        self.start(None)
+    }
+
+    /// Starts it as a download into a file on the card (revision 53; see [`download`]).
+    pub fn download(&self, kind: crate::media::Kind, name: &str, resume: bool) -> Result<i32> {
+        if api_version().1 < 53 {
+            return Err(Error::Invalid);
+        }
+        self.start(Some((kind, name, resume)))
+    }
+
+    fn start(&self, to: Option<(crate::media::Kind, &str, bool)>) -> Result<i32> {
         ready()?;
         let url = cstr::owned(self.url);
         let method = self.method.map(cstr::owned);
@@ -221,8 +236,35 @@ impl<'a> Request<'a> {
             max_bytes: self.max_bytes.min(i32::MAX as u32) as i32,
             flags: self.flags,
         };
-        check(pda_call!(http_request(&req)))
+        match to {
+            None => check(pda_call!(http_request(&req))),
+            Some((kind, name, resume)) => {
+                let flags = if resume { sys::PDA_DOWNLOAD_F_RESUME } else { 0 };
+                check(cstr::with(name, |n| pda_call!(http_download(&req, kind.raw(), n, flags))))
+            }
+        }
     }
+}
+
+/// Downloads `url` straight to the card (revision 53): to `name` in `kind`'s folder through
+/// `name` + ".part", renamed when complete. With `resume`, an earlier `.part` is continued (if
+/// the server allows it; else it starts again). [`News::Progress`] as it comes, then
+/// [`News::Done`] ([`answer`] has no body). A network failure keeps the `.part`; an HTTP
+/// error removes it. The manifest needs `"net": true`, as for [`fetch`].
+pub fn download(url: &str, kind: crate::media::Kind, name: &str, resume: bool) -> Result<i32> {
+    Request::get(url).download(kind, name, resume)
+}
+
+/// A download's bytes so far and in all (`None` when the server did not say).
+pub fn progress(id: i32) -> Option<(u32, Option<u32>)> {
+    if api_version().1 < 53 {
+        return None;
+    }
+    let (mut done, mut total) = (0i32, -1i32);
+    if pda_call!(http_progress(id, &mut done, &mut total)) < 0 {
+        return None;
+    }
+    Some((done.max(0) as u32, if total < 0 { None } else { Some(total as u32) }))
 }
 
 /// A GET of `url`: `Request::get(url).send()`.

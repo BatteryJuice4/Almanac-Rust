@@ -49,6 +49,7 @@ pub mod glance;
 pub mod handoff;
 mod gfx;
 pub mod lang;
+pub mod media;
 pub mod menu;
 pub mod mic;
 pub mod play;
@@ -179,6 +180,8 @@ pub enum Event {
     Played(Result<()>),
     /// News from a Bluetooth LE device (revision 50, [`ble`]).
     Ble(ble::News),
+    /// What the music player does (revision 53, [`media`]), for the app that started it.
+    Media(media::News),
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -278,6 +281,7 @@ impl Event {
             sys::PDA_EVT_REMINDER => Event::Reminder(e.value as i32),
             sys::PDA_EVT_PLAYED => Event::Played(check(e.value as i32).map(|_| ())),
             sys::PDA_EVT_BLE => Event::Ble(ble::News::from_raw(e.key, e.value)),
+            sys::PDA_EVT_MEDIA => Event::Media(media::News::from_raw(e.key, e.value)),
             t => Event::Other(t as u16),
         }
     }

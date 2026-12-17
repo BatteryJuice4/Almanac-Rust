@@ -136,6 +136,12 @@ pub enum DocKind {
     /// `PDA/tracks/`: the GPS app's GPX tracks (read only). The manifest needs
     /// `"tracks": true`, and the user is asked once: `Err(Error::Denied)` otherwise.
     Track,
+    /// `PDA/music/` (revision 53): MP3, Opus and WAV files, names with up to three folders,
+    /// sorted (read only; play them with [`crate::media`]).
+    Music,
+    /// `PDA/podcasts/` (revision 53), likewise; [`remove_document`] deletes an episode and
+    /// [`crate::net::download`] fetches one.
+    Podcast,
 }
 
 impl DocKind {
@@ -144,6 +150,8 @@ impl DocKind {
             DocKind::Book => sys::PDA_DOC_BOOK,
             DocKind::Map => sys::PDA_DOC_MAP,
             DocKind::Track => sys::PDA_DOC_TRACK,
+            DocKind::Music => sys::PDA_DOC_MUSIC,
+            DocKind::Podcast => sys::PDA_DOC_PODCAST,
         }) as c_int
     }
 }
@@ -155,7 +163,7 @@ pub fn documents(kind: DocKind) -> Result<Vec<String>> {
         return Err(crate::Error::Invalid);
     }
     let mut out = Vec::new();
-    let mut buf = [0u8; 128];
+    let mut buf = [0u8; 256];
     for i in 0.. {
         let r = check(pda_call!(doc_list(kind.raw(), i, buf.as_mut_ptr().cast(), buf.len() as c_int)))?;
         if r != 1 {
@@ -184,6 +192,14 @@ pub fn read_document(kind: DocKind, name: &str, offset: u32, buf: &mut [u8]) -> 
         pda_call!(doc_read(kind.raw(), n, offset, buf.as_mut_ptr() as *mut c_void, buf.len().min(i32::MAX as usize) as c_int))
     }))
     .map(|n| n as usize)
+}
+
+/// Deletes a podcast episode (revision 53; only [`DocKind::Podcast`]), stopping it if it plays.
+pub fn remove_document(kind: DocKind, name: &str) -> Result<()> {
+    if crate::api_version().1 < 53 {
+        return Err(crate::Error::Invalid);
+    }
+    check(cstr::with(name, |n| pda_call!(doc_remove(kind.raw(), n)))).map(drop)
 }
 
 /// The largest document [`save_document`] takes.

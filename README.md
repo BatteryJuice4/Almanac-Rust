@@ -327,6 +327,14 @@ while they are off). `tests/fern.pda` draws the Lua Fern's pictures.
 Revision 52: `pda::time::utc()` is the UTC time, for login codes and servers' times
 (`None` on an older system); `pda::time::now()` stays the user's local time.
 
+Revision 53: `pda::media` works the system's music player (`play` a list of MP3, Opus or WAV
+files from `Kind::Music`, `Kind::Podcast` or the app's folder; `pause`, `resume`, `skip`,
+`seek`, `stop`, `status`, `tags`, `saved_position`; news in `Event::Media`). It plays on when
+the app stops. `pda::net::download` fetches a big file to the card (`News::Progress`,
+`net::progress`, resuming); `fs::DocKind::Music` / `Podcast` list the card's songs and
+episodes, `fs::remove_document` deletes an episode. `tests/jukebox.pda` draws the Lua
+Jukebox's pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.
