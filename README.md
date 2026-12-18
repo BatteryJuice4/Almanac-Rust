@@ -358,6 +358,10 @@ controls join a step with `ctl::set_tab(control, steps_id, Some(step))`); their 
 `Event::Steps { id, step, what }` (`what`: `Next`, `Back`, `Done`). `tests/partyplan.pda` draws
 the Lua Party Plan's pictures.
 
+Revision 59: `pda::section` makes folding sections (`add`, `open`, `is_open`, `set_note`,
+`head_height`; controls join with `ctl::set_tab(control, section_id, Some(0))`); their news is
+`Event::Section { id, open }`. `tests/campsite.pda` draws the Lua Campsite's pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

@@ -481,6 +481,7 @@ enum Slot {
     Timeline,
     Tokens,
     Steps,
+    Section,
 }
 
 struct Kept(UnsafeCell<Option<BTreeMap<(u16, Slot), Box<dyn Any>>>>);
@@ -539,6 +540,16 @@ pub(crate) fn is_steps(id: u16) -> bool {
 
 pub(crate) fn keep_steps(id: u16, titles: Box<dyn Any>) {
     keep(id, Slot::Steps, titles);
+}
+
+/// Whether control `id` is made by [`crate::section::add`] (its news is
+/// [`Event::Section`](crate::Event::Section)).
+pub(crate) fn is_section(id: u16) -> bool {
+    kept().contains_key(&(id, Slot::Section))
+}
+
+pub(crate) fn keep_section(id: u16, title: Box<dyn Any>) {
+    keep(id, Slot::Section, title);
 }
 
 fn forget(id: u16) {

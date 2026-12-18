@@ -50,6 +50,7 @@ pub mod grid;
 pub mod timeline;
 pub mod tokens;
 pub mod steps;
+pub mod section;
 pub mod handoff;
 mod gfx;
 pub mod lang;
@@ -219,6 +220,8 @@ pub enum Event {
         step: i32,
         what: steps::What,
     },
+    /// The user opened (`open`) or closed a folding section (revision 59, [`section`]).
+    Section { id: u16, open: bool },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -280,6 +283,10 @@ impl Event {
                 row: e.value as i32,
                 col: x,
                 changed: e.key != 0,
+            },
+            sys::PDA_EVT_CONTROL if ctl::is_section(e.id) => Event::Section {
+                id: e.id,
+                open: e.value != 0,
             },
             sys::PDA_EVT_CONTROL if ctl::is_steps(e.id) => Event::Steps {
                 id: e.id,
