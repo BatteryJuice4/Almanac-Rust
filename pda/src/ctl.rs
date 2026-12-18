@@ -145,6 +145,8 @@ pub mod flags {
     pub const PASSWORD: u32 = crate::sys::PDA_CTL_F_PASSWORD;
     /// Field: digits, a leading `-` and one `.` (revision 8).
     pub const NUMBER: u32 = crate::sys::PDA_CTL_F_NUMBER;
+    /// Field: Markdown drawn as it reads, a Format menu (revision 61, [`crate::rich`]).
+    pub const RICH: u32 = crate::sys::PDA_CTL_F_RICH;
 }
 
 /// Looks for [`set_style`] (revision 8): each kind has its own; 0 is the classic look.

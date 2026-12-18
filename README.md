@@ -366,6 +366,10 @@ Revision 60: `pda::checks` gives fields checks (`set` with `REQUIRED`, `NUMBER`,
 `EMAIL`; `set_problem`, `problem`, `form`); no events. `tests/bookclub.pda` draws the Lua Book
 Club's pictures.
 
+Revision 61: `ctl::flags::RICH` makes a rich-text field; `pda::rich` has `format` (`BOLD`,
+`ITALIC`, `STRIKE`, `CODE`, `HEADING`, `LIST`, `QUOTE`) and `formats`. `tests/notebook.pda` draws
+the Lua Notebook's pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.
