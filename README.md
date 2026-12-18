@@ -353,6 +353,11 @@ Revision 57: `pda::tokens` makes token fields (`add`, `push`, `get`, `all`, `rem
 `Event::Tokens { id, index, what }` (`what`: `Added`, `Removed`, `Chosen`), one per change.
 `tests/sendnote.pda` draws the Lua Send Note's pictures.
 
+Revision 58: `pda::steps` makes step-by-step pages (`add`, `go`, `current`, `set_ready`, `body`;
+controls join a step with `ctl::set_tab(control, steps_id, Some(step))`); their news is
+`Event::Steps { id, step, what }` (`what`: `Next`, `Back`, `Done`). `tests/partyplan.pda` draws
+the Lua Party Plan's pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

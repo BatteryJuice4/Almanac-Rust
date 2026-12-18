@@ -480,9 +480,9 @@ sed "s#@PKG@#$out/pkg/doctest.pda#; s#@OS@#$here/os#" tests/doctest.txt > "$out/
     || { cat "$out/sim-doctest.log"; echo "tests: doctest FAILED"; exit 1; }
 echo "tests: doctest ok"
 # Help Pages, QR Code, Pictures, Browse, Timers, Birds, Order and Fetch: revisions 22-29,
-# Crumbs: revision 54, Scores: revision 55, Day Plan: revision 56 and Send Note: revision 57, the same pictures as the OS's Lua examples
-# (sdk/examples/{help,qrcode,pictures,browse,timers,birds,order,fetch,crumbs,scores,dayplan,sendnote}.pda). Pictures carries their images.
-for app in help qrcode pictures browse timers birds order fetch crumbs scores dayplan sendnote; do
+# Crumbs: revision 54, Scores: revision 55, Day Plan: revision 56, Send Note: revision 57 and Party Plan: revision 58, the same pictures as the OS's Lua examples
+# (sdk/examples/{help,qrcode,pictures,browse,timers,birds,order,fetch,crumbs,scores,dayplan,sendnote,partyplan}.pda). Pictures carries their images.
+for app in help qrcode pictures browse timers birds order fetch crumbs scores dayplan sendnote partyplan; do
     mkdir -p "$out/pkg/$app.pda"
     "$pda" build --sim --manifest-path tests/$app.pda/Cargo.toml --out "$out/pkg/$app.pda" >/dev/null
     cp tests/$app.pda/manifest.json "$out/pkg/$app.pda/"

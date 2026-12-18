@@ -49,6 +49,7 @@ pub mod glance;
 pub mod grid;
 pub mod timeline;
 pub mod tokens;
+pub mod steps;
 pub mod handoff;
 mod gfx;
 pub mod lang;
@@ -211,6 +212,13 @@ pub enum Event {
         index: i32,
         what: tokens::What,
     },
+    /// News from step-by-step pages (revision 58, [`steps`]): `step` is the one shown now
+    /// (from 0).
+    Steps {
+        id: u16,
+        step: i32,
+        what: steps::What,
+    },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -272,6 +280,11 @@ impl Event {
                 row: e.value as i32,
                 col: x,
                 changed: e.key != 0,
+            },
+            sys::PDA_EVT_CONTROL if ctl::is_steps(e.id) => Event::Steps {
+                id: e.id,
+                step: e.value as i32,
+                what: steps::What::from_raw(e.key),
             },
             sys::PDA_EVT_CONTROL if ctl::is_tokens(e.id) => Event::Tokens {
                 id: e.id,

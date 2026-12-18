@@ -1,0 +1,32 @@
+# themes: both
+# Party Plan in Rust (tests/partyplan.pda): revision 58, the same steps and pictures as the OS's
+# Lua example (os/tests/ui/steps.txt). tests/run.sh puts the package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/partyplan.pda
+usb connect
+usb eject
+wait 100
+app partyplan
+wait 50
+check steps_start_$THEME
+tap 212 229                     # Next is greyed: nothing happens
+type Picnic                     # a name: Next ready
+wait 20
+check steps_ready_$THEME
+tap 212 229                     # Next: the day
+wait 20
+check steps_day_$THEME
+tap 212 229                     # Next: the guests
+tap 20 76                       # Ben
+tap 20 120                      # Dee
+wait 20
+check steps_guests_$THEME
+tap 212 229                     # Next: the last step, Done instead of Next
+wait 20
+check steps_last_$THEME
+tap 26 229                      # Back: the guests again, still ticked
+wait 20
+check steps_back_$THEME
+tap 212 229
+tap 212 229                     # Done
+wait 20
+check steps_done_$THEME
