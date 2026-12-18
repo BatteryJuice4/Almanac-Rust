@@ -481,8 +481,8 @@ sed "s#@PKG@#$out/pkg/doctest.pda#; s#@OS@#$here/os#" tests/doctest.txt > "$out/
 echo "tests: doctest ok"
 # Help Pages, QR Code, Pictures, Browse, Timers, Birds, Order and Fetch: revisions 22-29,
 # Crumbs: revision 54, Scores: revision 55, Day Plan: revision 56, Send Note: revision 57, Party Plan: revision 58, Campsite: revision 59, Book Club: revision 60 and Notebook: revision 61, the same pictures as the OS's Lua examples
-# (sdk/examples/{help,qrcode,pictures,browse,timers,birds,order,fetch,crumbs,scores,dayplan,sendnote,partyplan,campsite,bookclub,notebook}.pda). Pictures carries their images.
-for app in help qrcode pictures browse timers birds order fetch crumbs scores dayplan sendnote partyplan campsite bookclub notebook; do
+# (sdk/examples/{help,qrcode,pictures,browse,timers,birds,order,fetch,crumbs,scores,dayplan,sendnote,partyplan,campsite,bookclub,notebook,getaway}.pda). Pictures carries their images.
+for app in help qrcode pictures browse timers birds order fetch crumbs scores dayplan sendnote partyplan campsite bookclub notebook getaway; do
     mkdir -p "$out/pkg/$app.pda"
     "$pda" build --sim --manifest-path tests/$app.pda/Cargo.toml --out "$out/pkg/$app.pda" >/dev/null
     cp tests/$app.pda/manifest.json "$out/pkg/$app.pda/"

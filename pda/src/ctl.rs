@@ -88,6 +88,9 @@ pub enum Kind {
     /// Back shows the list and sends 0. [`set_value`] chooses the side shown; [`value`]
     /// is that side, or 2 when side by side.
     Split,
+    /// A first and last day (revision 62); a tap opens the range picker and a new range sends
+    /// [`crate::Event::Control`] (value 1). [`crate::dates`] sets and reads it.
+    DateRange,
 }
 
 /// The longest duration or countdown in seconds, 99:59:59 (revision 26).
@@ -123,6 +126,7 @@ impl Kind {
             Kind::Duration => sys::PDA_CTL_DURATION,
             Kind::Countdown => sys::PDA_CTL_COUNTDOWN,
             Kind::Split => sys::PDA_CTL_SPLIT,
+            Kind::DateRange => sys::PDA_CTL_DATE_RANGE,
         }
     }
 }

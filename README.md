@@ -366,6 +366,9 @@ Revision 60: `pda::checks` gives fields checks (`set` with `REQUIRED`, `NUMBER`,
 `EMAIL`; `set_problem`, `problem`, `form`); no events. `tests/bookclub.pda` draws the Lua Book
 Club's pictures.
 
+Revision 62: `ctl::Kind::DateRange` and `pda::dates` (`set`, `get`, `prompt`, `add`, `between`)
+on `YYYYMMDD` dates. `tests/getaway.pda` draws the Lua Getaway's pictures.
+
 Revision 61: `ctl::flags::RICH` makes a rich-text field; `pda::rich` has `format` (`BOLD`,
 `ITALIC`, `STRIKE`, `CODE`, `HEADING`, `LIST`, `QUOTE`) and `formats`. `tests/notebook.pda` draws
 the Lua Notebook's pictures.

@@ -1,0 +1,29 @@
+# themes: both
+# Getaway in Rust (tests/getaway.pda): revision 62, the same steps and pictures as the OS's
+# Lua example (os/tests/ui/daterange.txt). tests/run.sh puts the package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/getaway.pda
+usb connect
+usb eject
+wait 100
+app getaway
+wait 50
+check daterange_start_$THEME
+tap 110 57                      # the selector: the picker at the first day's month
+wait 20
+check daterange_picker_$THEME
+tap 24 159                      # the 20th: the first day, on to the last
+wait 20
+check daterange_first_$THEME
+tap 152 159                     # the 24th: the last day
+wait 20
+check daterange_last_$THEME
+tap 189 30                      # July
+tap 216 123                     # the 10th: past 14 days, so the 3rd
+wait 20
+check daterange_limit_$THEME
+tap 24 229                      # OK
+wait 20
+check daterange_chosen_$THEME
+tap 30 110                      # Week later
+wait 20
+check daterange_later_$THEME

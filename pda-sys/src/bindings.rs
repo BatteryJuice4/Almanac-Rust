@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 61;
+pub const PDA_API_REVISION: u32 = 62;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -103,7 +103,7 @@ pub const PDA_GLANCE_MAX: u32 = 80;
 pub const PDA_MEDIA_QUEUE_MAX: u32 = 1000;
 pub const PDA_MEDIA_TEXT_MAX: u32 = 96;
 pub const PDA_MEDIA_FINISHED: u32 = 2147483647;
-pub const PDA_TABLE_COUNT: u32 = 246;
+pub const PDA_TABLE_COUNT: u32 = 251;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -251,6 +251,7 @@ pub const PDA_CTL_TIMELINE: pda_ctl_kind_t = 31;
 pub const PDA_CTL_TOKENS: pda_ctl_kind_t = 32;
 pub const PDA_CTL_STEPS: pda_ctl_kind_t = 33;
 pub const PDA_CTL_SECTION: pda_ctl_kind_t = 34;
+pub const PDA_CTL_DATE_RANGE: pda_ctl_kind_t = 35;
 pub type pda_ctl_kind_t = ::core::ffi::c_uint;
 pub type pda_gadget_fn = ::core::option::Option<
     unsafe extern "C" fn(
@@ -1938,6 +1939,38 @@ pub struct pda_api_table {
     pub field_format:
         ::core::option::Option<unsafe extern "C" fn(id: u16, fmt: u32) -> ::core::ffi::c_int>,
     pub field_formats: ::core::option::Option<unsafe extern "C" fn(id: u16) -> ::core::ffi::c_int>,
+    pub ctl_set_date_range: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: u16,
+            first: ::core::ffi::c_int,
+            last: ::core::ffi::c_int,
+            max_days: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub ctl_get_date_range: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: u16,
+            first: *mut ::core::ffi::c_int,
+            last: *mut ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub prompt_date_range: ::core::option::Option<
+        unsafe extern "C" fn(
+            title: *const ::core::ffi::c_char,
+            first: *mut ::core::ffi::c_int,
+            last: *mut ::core::ffi::c_int,
+            max_days: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub date_add: ::core::option::Option<
+        unsafe extern "C" fn(
+            date: ::core::ffi::c_int,
+            days: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub days_between: ::core::option::Option<
+        unsafe extern "C" fn(a: ::core::ffi::c_int, b: ::core::ffi::c_int) -> ::core::ffi::c_int,
+    >,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]
