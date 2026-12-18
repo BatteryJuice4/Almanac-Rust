@@ -335,6 +335,10 @@ the app stops. `pda::net::download` fetches a big file to the card (`News::Progr
 episodes, `fs::remove_document` deletes an episode. `tests/jukebox.pda` draws the Lua
 Jukebox's pictures.
 
+Revision 54: `pda::dialog::toast(message, Some("Undo"), 0)` shows a short message with an
+action over the app; `Event::Toast { id, used }` says whether the action was tapped.
+`tests/crumbs.pda` draws the Lua Crumbs' pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

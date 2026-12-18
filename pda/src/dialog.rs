@@ -168,6 +168,28 @@ pub fn status(message: Option<&str>, ms: u32) {
     }
 }
 
+/// A short message just above the bottom of the app area (revision 54), over the app, with an
+/// action word at its right such as `"Undo"` (`None`: none), for `ms` milliseconds (0: 4000
+/// with an action, 2500 without; at most 10000). Returns its id, or `None` on an older system.
+/// Then [`Event::Toast`](crate::Event::Toast) says whether the action was tapped, and
+/// [`Event::Redraw`](crate::Event::Redraw) follows. The way to delete: at once, keeping what
+/// an undo needs, with `toast("Note deleted", Some("Undo"), 0)`.
+pub fn toast(message: &str, action: Option<&str>, ms: u32) -> Option<u16> {
+    if crate::api_version().1 < 54 {
+        return None;
+    }
+    let ms = ms.min(10_000) as c_int;
+    let id = cstr::with(message, |mp| match action {
+        Some(a) => cstr::with(a, |ap| pda_call!(toast(mp, ap, ms))),
+        None => pda_call!(toast(mp, core::ptr::null(), ms)),
+    });
+    if id > 0 {
+        Some(id as u16)
+    } else {
+        None
+    }
+}
+
 /// Adds a notification to the system's list (revision 18): the bell on the silkscreen,
 /// under this app's name. Tapping it opens the app; opening the app clears its
 /// notifications. `title` up to 39 bytes (not empty), `text` up to 99, one line. For news

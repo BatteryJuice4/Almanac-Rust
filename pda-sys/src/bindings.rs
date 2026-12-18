@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 53;
+pub const PDA_API_REVISION: u32 = 54;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -65,7 +65,7 @@ pub const PDA_GLANCE_MAX: u32 = 80;
 pub const PDA_MEDIA_QUEUE_MAX: u32 = 1000;
 pub const PDA_MEDIA_TEXT_MAX: u32 = 96;
 pub const PDA_MEDIA_FINISHED: u32 = 2147483647;
-pub const PDA_TABLE_COUNT: u32 = 203;
+pub const PDA_TABLE_COUNT: u32 = 204;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -150,6 +150,7 @@ pub const PDA_EVT_REMINDER: pda_event_type_t = 18;
 pub const PDA_EVT_PLAYED: pda_event_type_t = 19;
 pub const PDA_EVT_BLE: pda_event_type_t = 20;
 pub const PDA_EVT_MEDIA: pda_event_type_t = 21;
+pub const PDA_EVT_TOAST: pda_event_type_t = 22;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -1685,6 +1686,13 @@ pub struct pda_api_table {
         unsafe extern "C" fn(
             kind: ::core::ffi::c_int,
             name: *const ::core::ffi::c_char,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub toast: ::core::option::Option<
+        unsafe extern "C" fn(
+            message: *const ::core::ffi::c_char,
+            action: *const ::core::ffi::c_char,
+            ms: ::core::ffi::c_int,
         ) -> ::core::ffi::c_int,
     >,
 }

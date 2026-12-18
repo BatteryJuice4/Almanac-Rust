@@ -182,6 +182,9 @@ pub enum Event {
     Ble(ble::News),
     /// What the music player does (revision 53, [`media`]), for the app that started it.
     Media(media::News),
+    /// The short message [`dialog::toast`] returned `id` for is gone (revision 54): `used` if
+    /// its action was tapped, else it went unused (its time, a tap beside it, a dialog).
+    Toast { id: u16, used: bool },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -282,6 +285,10 @@ impl Event {
             sys::PDA_EVT_PLAYED => Event::Played(check(e.value as i32).map(|_| ())),
             sys::PDA_EVT_BLE => Event::Ble(ble::News::from_raw(e.key, e.value)),
             sys::PDA_EVT_MEDIA => Event::Media(media::News::from_raw(e.key, e.value)),
+            sys::PDA_EVT_TOAST => Event::Toast {
+                id: e.id,
+                used: e.value != 0,
+            },
             t => Event::Other(t as u16),
         }
     }
