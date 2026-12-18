@@ -479,6 +479,7 @@ enum Slot {
     Heads,
     Grid,
     Timeline,
+    Tokens,
 }
 
 struct Kept(UnsafeCell<Option<BTreeMap<(u16, Slot), Box<dyn Any>>>>);
@@ -517,6 +518,16 @@ pub(crate) fn is_timeline(id: u16) -> bool {
 
 pub(crate) fn keep_timeline(id: u16) {
     keep(id, Slot::Timeline, Box::new(()));
+}
+
+/// Whether control `id` is a token field made by [`crate::tokens::add`] (its news is
+/// [`Event::Tokens`](crate::Event::Tokens)).
+pub(crate) fn is_tokens(id: u16) -> bool {
+    kept().contains_key(&(id, Slot::Tokens))
+}
+
+pub(crate) fn keep_tokens(id: u16) {
+    keep(id, Slot::Tokens, Box::new(()));
 }
 
 fn forget(id: u16) {

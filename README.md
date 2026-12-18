@@ -348,6 +348,11 @@ Revision 56: `pda::timeline` makes day timelines (`add` with `NOW` / `MOVE`, `ad
 their news is `Event::Timeline { id, item, minute, what }` (`what`: `Tapped`, `Chosen`, `Moved`,
 `Resized`). `tests/dayplan.pda` draws the Lua Day Plan's pictures.
 
+Revision 57: `pda::tokens` makes token fields (`add`, `push`, `get`, `all`, `remove`, `clear`,
+`count`; suggestions through `ctl::set_items`, a hint through `ctl::set_hint`); their news is
+`Event::Tokens { id, index, what }` (`what`: `Added`, `Removed`, `Chosen`), one per change.
+`tests/sendnote.pda` draws the Lua Send Note's pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

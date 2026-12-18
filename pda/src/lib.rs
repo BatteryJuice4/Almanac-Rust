@@ -48,6 +48,7 @@ pub mod fs;
 pub mod glance;
 pub mod grid;
 pub mod timeline;
+pub mod tokens;
 pub mod handoff;
 mod gfx;
 pub mod lang;
@@ -203,6 +204,13 @@ pub enum Event {
         minute: i32,
         what: timeline::What,
     },
+    /// News from a token field (revision 57, [`tokens`]): what the user did to the token at
+    /// `index` (from 0), one event per change.
+    Tokens {
+        id: u16,
+        index: i32,
+        what: tokens::What,
+    },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -264,6 +272,11 @@ impl Event {
                 row: e.value as i32,
                 col: x,
                 changed: e.key != 0,
+            },
+            sys::PDA_EVT_CONTROL if ctl::is_tokens(e.id) => Event::Tokens {
+                id: e.id,
+                index: e.value as i32,
+                what: tokens::What::from_raw(e.key),
             },
             sys::PDA_EVT_CONTROL if ctl::is_timeline(e.id) => Event::Timeline {
                 id: e.id,
