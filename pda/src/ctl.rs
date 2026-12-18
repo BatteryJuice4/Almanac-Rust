@@ -477,6 +477,7 @@ enum Slot {
     Draw,
     Widths,
     Heads,
+    Grid,
 }
 
 struct Kept(UnsafeCell<Option<BTreeMap<(u16, Slot), Box<dyn Any>>>>);
@@ -494,6 +495,17 @@ fn kept() -> &'static mut BTreeMap<(u16, Slot), Box<dyn Any>> {
 
 fn keep(id: u16, slot: Slot, v: Box<dyn Any>) {
     kept().insert((id, slot), v);
+}
+
+/// Whether control `id` is a grid made by [`crate::grid::add`] (its news is
+/// [`Event::Grid`](crate::Event::Grid)).
+pub(crate) fn is_grid(id: u16) -> bool {
+    kept().contains_key(&(id, Slot::Grid))
+}
+
+pub(crate) fn keep_grid(id: u16, widths: Box<[u8]>) {
+    keep(id, Slot::Grid, Box::new(()));
+    keep(id, Slot::Widths, Box::new(widths));
 }
 
 fn forget(id: u16) {

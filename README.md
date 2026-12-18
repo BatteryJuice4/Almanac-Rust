@@ -339,6 +339,10 @@ Revision 54: `pda::dialog::toast(message, Some("Undo"), 0)` shows a short messag
 action over the app; `Event::Toast { id, used }` says whether the action was tapped.
 `tests/crumbs.pda` draws the Lua Crumbs' pictures.
 
+Revision 55: `pda::grid` makes editable grids (`add`, `set`, `get`, `rows`, `set_rows`,
+`insert_row`, `delete_row`, `set_cursor`, `cursor`, `lock_column`); their news is
+`Event::Grid { id, row, col, changed }`. `tests/scores.pda` draws the Lua Scores' pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

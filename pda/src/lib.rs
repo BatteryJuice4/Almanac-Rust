@@ -46,6 +46,7 @@ pub mod dialog;
 mod feature;
 pub mod fs;
 pub mod glance;
+pub mod grid;
 pub mod handoff;
 mod gfx;
 pub mod lang;
@@ -185,6 +186,14 @@ pub enum Event {
     /// The short message [`dialog::toast`] returned `id` for is gone (revision 54): `used` if
     /// its action was tapped, else it went unused (its time, a tap beside it, a dialog).
     Toast { id: u16, used: bool },
+    /// News from a grid (revision 55, [`grid`]): the user typed into cell (`row`, `col`)
+    /// (`changed`), or made it the current one. From 0.
+    Grid {
+        id: u16,
+        row: i32,
+        col: i32,
+        changed: bool,
+    },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -241,6 +250,12 @@ impl Event {
             sys::PDA_EVT_KEY_DOWN => Event::KeyDown(Key::from_raw(e.key)),
             sys::PDA_EVT_KEY_UP => Event::KeyUp(Key::from_raw(e.key)),
             sys::PDA_EVT_CHAR => Event::Char(char::from_u32(e.key as u32).unwrap_or('?')),
+            sys::PDA_EVT_CONTROL if ctl::is_grid(e.id) => Event::Grid {
+                id: e.id,
+                row: e.value as i32,
+                col: x,
+                changed: e.key != 0,
+            },
             sys::PDA_EVT_CONTROL => Event::Control {
                 id: e.id,
                 value: e.value as i32,
