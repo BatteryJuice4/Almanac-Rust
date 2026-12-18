@@ -1,0 +1,35 @@
+# themes: both
+# Book Club in Rust (tests/bookclub.pda): revision 60, the same steps and pictures as the OS's
+# Lua example (os/tests/ui/fieldcheck.txt). tests/run.sh puts the package at @PKG@.
+copydir @PKG@ /sd/PDA/apps/bookclub.pda
+usb connect
+usb eject
+wait 100
+app bookclub
+wait 50
+check fieldcheck_start_$THEME
+type A
+tap 70 64                       # the cursor leaves Name: too short
+wait 20
+check fieldcheck_left_$THEME
+type 9
+tap 26 172                      # Join: every field checked, the cursor back in Name
+wait 20
+check fieldcheck_join_$THEME
+type da                         # mended as it is typed
+tap 80 64                       # Age
+type \b34
+tap 100 98                      # Email
+type ada@books
+wait 20
+check fieldcheck_mending_$THEME
+type .example
+tap 70 132                      # Code: one the club has already
+type book
+tap 26 172                      # Join: the club's own message
+wait 20
+check fieldcheck_taken_$THEME
+type \b\b\b\bpage               # typing again clears it
+tap 26 172                      # Join: all good
+wait 20
+check fieldcheck_welcome_$THEME

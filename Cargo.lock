@@ -16,6 +16,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "bookclub"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "browse"
 version = "0.1.0"
 dependencies = [

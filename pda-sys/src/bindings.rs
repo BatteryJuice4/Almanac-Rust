@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 59;
+pub const PDA_API_REVISION: u32 = 60;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -52,6 +52,11 @@ pub const PDA_STEP_DONE: u32 = 2;
 pub const PDA_SECTION_OPEN: u32 = 1;
 pub const PDA_SECTION_ALONE: u32 = 2;
 pub const PDA_SECTION_NOTE_MAX: u32 = 23;
+pub const PDA_CHECK_REQUIRED: u32 = 1;
+pub const PDA_CHECK_NUMBER: u32 = 2;
+pub const PDA_CHECK_LENGTH: u32 = 4;
+pub const PDA_CHECK_EMAIL: u32 = 8;
+pub const PDA_PROBLEM_MAX: u32 = 47;
 pub const PDA_MAX_MENUS: u32 = 4;
 pub const PDA_MAX_MENU_ITEMS: u32 = 10;
 pub const PDA_CHOSE_NONE: i32 = -1;
@@ -90,7 +95,7 @@ pub const PDA_GLANCE_MAX: u32 = 80;
 pub const PDA_MEDIA_QUEUE_MAX: u32 = 1000;
 pub const PDA_MEDIA_TEXT_MAX: u32 = 96;
 pub const PDA_MEDIA_FINISHED: u32 = 2147483647;
-pub const PDA_TABLE_COUNT: u32 = 240;
+pub const PDA_TABLE_COUNT: u32 = 244;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -1908,6 +1913,20 @@ pub struct pda_api_table {
         unsafe extern "C" fn(id: u16, note: *const ::core::ffi::c_char) -> ::core::ffi::c_int,
     >,
     pub section_head_height: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub ctl_set_check: ::core::option::Option<
+        unsafe extern "C" fn(id: u16, flags: u32, min: i32, max: i32) -> ::core::ffi::c_int,
+    >,
+    pub ctl_set_problem: ::core::option::Option<
+        unsafe extern "C" fn(id: u16, message: *const ::core::ffi::c_char) -> ::core::ffi::c_int,
+    >,
+    pub ctl_get_problem: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: u16,
+            buf: *mut ::core::ffi::c_char,
+            size: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub form_check: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

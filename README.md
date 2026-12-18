@@ -362,6 +362,10 @@ Revision 59: `pda::section` makes folding sections (`add`, `open`, `is_open`, `s
 `head_height`; controls join with `ctl::set_tab(control, section_id, Some(0))`); their news is
 `Event::Section { id, open }`. `tests/campsite.pda` draws the Lua Campsite's pictures.
 
+Revision 60: `pda::checks` gives fields checks (`set` with `REQUIRED`, `NUMBER`, `LENGTH`,
+`EMAIL`; `set_problem`, `problem`, `form`); no events. `tests/bookclub.pda` draws the Lua Book
+Club's pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

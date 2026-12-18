@@ -51,6 +51,7 @@ pub mod timeline;
 pub mod tokens;
 pub mod steps;
 pub mod section;
+pub mod checks;
 pub mod handoff;
 mod gfx;
 pub mod lang;
