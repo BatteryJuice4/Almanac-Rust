@@ -73,6 +73,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "dayplan"
+version = "0.1.0"
+dependencies = [
+ "pda",
+]
+
+[[package]]
 name = "doctest"
 version = "0.1.0"
 dependencies = [

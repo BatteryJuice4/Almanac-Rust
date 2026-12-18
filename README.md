@@ -343,6 +343,11 @@ Revision 55: `pda::grid` makes editable grids (`add`, `set`, `get`, `rows`, `set
 `insert_row`, `delete_row`, `set_cursor`, `cursor`, `lock_column`); their news is
 `Event::Grid { id, row, col, changed }`. `tests/scores.pda` draws the Lua Scores' pictures.
 
+Revision 56: `pda::timeline` makes day timelines (`add` with `NOW` / `MOVE`, `add_item` with
+`MARK` / `FIXED`, `set_item`, `item`, `remove`, `clear`, `count`, `choose`, `chosen`, `scroll`);
+their news is `Event::Timeline { id, item, minute, what }` (`what`: `Tapped`, `Chosen`, `Moved`,
+`Resized`). `tests/dayplan.pda` draws the Lua Day Plan's pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

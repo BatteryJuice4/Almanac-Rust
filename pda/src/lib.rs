@@ -47,6 +47,7 @@ mod feature;
 pub mod fs;
 pub mod glance;
 pub mod grid;
+pub mod timeline;
 pub mod handoff;
 mod gfx;
 pub mod lang;
@@ -194,6 +195,14 @@ pub enum Event {
         col: i32,
         changed: bool,
     },
+    /// News from a day timeline (revision 56, [`timeline`]): `item` (from 0; `None` for an
+    /// empty time) and a minute: the time tapped, the item's start, its new start or its new end.
+    Timeline {
+        id: u16,
+        item: Option<i32>,
+        minute: i32,
+        what: timeline::What,
+    },
     /// An event this version of the crate does not know.
     Other(u16),
 }
@@ -255,6 +264,12 @@ impl Event {
                 row: e.value as i32,
                 col: x,
                 changed: e.key != 0,
+            },
+            sys::PDA_EVT_CONTROL if ctl::is_timeline(e.id) => Event::Timeline {
+                id: e.id,
+                item: if e.value >= 0 { Some(e.value as i32) } else { None },
+                minute: x,
+                what: timeline::What::from_raw(e.key),
             },
             sys::PDA_EVT_CONTROL => Event::Control {
                 id: e.id,

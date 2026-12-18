@@ -478,6 +478,7 @@ enum Slot {
     Widths,
     Heads,
     Grid,
+    Timeline,
 }
 
 struct Kept(UnsafeCell<Option<BTreeMap<(u16, Slot), Box<dyn Any>>>>);
@@ -506,6 +507,16 @@ pub(crate) fn is_grid(id: u16) -> bool {
 pub(crate) fn keep_grid(id: u16, widths: Box<[u8]>) {
     keep(id, Slot::Grid, Box::new(()));
     keep(id, Slot::Widths, Box::new(widths));
+}
+
+/// Whether control `id` is a timeline made by [`crate::timeline::add`] (its news is
+/// [`Event::Timeline`](crate::Event::Timeline)).
+pub(crate) fn is_timeline(id: u16) -> bool {
+    kept().contains_key(&(id, Slot::Timeline))
+}
+
+pub(crate) fn keep_timeline(id: u16) {
+    keep(id, Slot::Timeline, Box::new(()));
 }
 
 fn forget(id: u16) {

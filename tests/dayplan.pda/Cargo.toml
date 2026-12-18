@@ -1,0 +1,13 @@
+[package]
+name = "dayplan"
+description = "A test app for day timelines (pda.h revision 56), in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }
