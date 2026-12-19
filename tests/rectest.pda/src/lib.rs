@@ -77,6 +77,9 @@ fn expenses() -> String {
     out.push(format!("delete a2: {:?}", records::delete(Kind::Expense, "00000000000000a2")));
     out.push(format!("not an expense: {:?}", records::put(Kind::Expense, "hello").err()));
     out.push(format!("expenses: {}", records::list(Kind::Expense).map(|l| l.len()).unwrap_or(0)));
+    let all = records::read_all(Kind::Expense).unwrap_or_default();
+    out.push(format!("read all: {}, first {}", all.len(), all.first().map_or("", |s| s.as_str())));
+    out.push(format!("from 1: {:?}", records::read_from(Kind::Expense, 1).map(|l| l.len())));
     out.join("\n")
 }
 

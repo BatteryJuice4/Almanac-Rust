@@ -103,7 +103,7 @@ pub const PDA_GLANCE_MAX: u32 = 80;
 pub const PDA_MEDIA_QUEUE_MAX: u32 = 1000;
 pub const PDA_MEDIA_TEXT_MAX: u32 = 96;
 pub const PDA_MEDIA_FINISHED: u32 = 2147483647;
-pub const PDA_TABLE_COUNT: u32 = 251;
+pub const PDA_TABLE_COUNT: u32 = 252;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -1971,6 +1971,14 @@ pub struct pda_api_table {
     >,
     pub days_between: ::core::option::Option<
         unsafe extern "C" fn(a: ::core::ffi::c_int, b: ::core::ffi::c_int) -> ::core::ffi::c_int,
+    >,
+    pub records_read: ::core::option::Option<
+        unsafe extern "C" fn(
+            kind: ::core::ffi::c_int,
+            first: ::core::ffi::c_int,
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
     >,
 }
 pub type pda_api_table_t = pda_api_table;

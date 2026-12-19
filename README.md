@@ -367,7 +367,7 @@ Revision 60: `pda::checks` gives fields checks (`set` with `REQUIRED`, `NUMBER`,
 Club's pictures.
 
 Revision 63: `records::Kind::Expense`, Expenses' rows (`id,date,category,amount,payment,vendor,note`)
-for budget apps. `tests/rectest.txt` checks them.
+for budget apps. `records::read_all` and `read_from` read many records' texts in a few calls. `tests/rectest.txt` checks them.
 
 Revision 62: `ctl::Kind::DateRange` and `pda::dates` (`set`, `get`, `prompt`, `add`, `between`)
 on `YYYYMMDD` dates. `tests/getaway.pda` draws the Lua Getaway's pictures.

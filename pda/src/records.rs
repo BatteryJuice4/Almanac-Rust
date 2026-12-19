@@ -117,6 +117,39 @@ pub fn get(kind: Kind, id: &str) -> Result<String> {
     }
 }
 
+/// Every record's text in [`list`]'s order (an empty text for a locked one), read in a few
+/// calls rather than a [`get`] for each (revision 63; `Err(Error::Invalid)` before).
+pub fn read_all(kind: Kind) -> Result<Vec<String>> {
+    read_from(kind, 0)
+}
+
+/// As [`read_all`], from the record numbered `first` (from 0) on.
+pub fn read_from(kind: Kind, first: usize) -> Result<Vec<String>> {
+    if crate::api_version().1 < 63 {
+        return Err(Error::Invalid);
+    }
+    let mut out = Vec::new();
+    let mut cap = 16 * 1024usize;
+    loop {
+        let mut buf = vec![0u8; cap];
+        let at = (first + out.len()) as c_int;
+        let r = pda_call!(records_read(kind.raw(), at, buf.as_mut_ptr() as *mut c_char, cap as c_int));
+        match check(r) {
+            Ok(0) => return Ok(out),
+            Ok(n) => {
+                let mut p = 0;
+                for _ in 0..n {
+                    let end = buf[p..].iter().position(|&b| b == 0).map_or(buf.len(), |e| p + e);
+                    out.push(String::from_utf8_lossy(&buf[p..end]).into_owned());
+                    p = (end + 1).min(buf.len());
+                }
+            }
+            Err(Error::Limit) if cap < 1024 * 1024 => cap *= 4,
+            Err(e) => return Err(e),
+        }
+    }
+}
+
 /// Adds a record, or replaces the one with the same ID (taken from the text; a record
 /// without one gets a new ID). Returns the ID. `Err(Error::Invalid)` for text that is not
 /// one record of that kind, `Err(Error::Limit)` when the list is full.
