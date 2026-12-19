@@ -1,17 +1,20 @@
 //! The built-in apps' records (pda.h revision 31), for apps that sync Date Book, Address
-//! and To Do with a server or another program: list, read, replace or add, and delete
-//! whole records by their stable IDs (the iCalendar or vCard UID, the to-do's `"id"`).
+//! and To Do with a server or another program, and (revision 63) budget apps that read
+//! Expenses: list, read, replace or add, and delete whole records by their stable IDs (the
+//! iCalendar or vCard UID, the to-do's `"id"`, the expense's 16 hex digits).
 //!
 //! Each record is text in its file's own format: an event is an iCalendar object
 //! (`BEGIN:VCALENDAR`, the zone it uses, the VEVENT and its moved dates), a contact one
-//! vCard, a to-do its JSON object as in `todo.json`. Lines the device doesn't use
-//! (attendees, photos, `X-` lines) are kept when a record is replaced.
+//! vCard, a to-do its JSON object as in `todo.json`, an expense one line of `expenses.csv`
+//! (`id,date,category,amount,payment,vendor,note`, CSV quoting, no line end; leave the ID
+//! out to add one). Lines the device doesn't use (attendees, photos, `X-` lines) are kept
+//! when a record is replaced. Expenses have no change times and are never private.
 //!
 //! The manifest needs `"records": true`, and the user is asked once; without it every call
 //! returns `Err(Error::Denied)`. A private record is [`Info::locked`] while private
 //! records are hidden: it can't be read, changed or deleted then, so leave it alone (don't
-//! take it as deleted). On a system older than revision 31 the calls return
-//! `Err(Error::Invalid)`.
+//! take it as deleted). On a system older than revision 31 (63 for [`Kind::Expense`]) the
+//! calls return `Err(Error::Invalid)`.
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -29,6 +32,8 @@ pub enum Kind {
     Contact,
     /// To Do: JSON objects.
     Todo,
+    /// Expenses (revision 63): lines of `expenses.csv`.
+    Expense,
 }
 
 impl Kind {
@@ -37,6 +42,7 @@ impl Kind {
             Kind::Event => sys::PDA_REC_EVENT,
             Kind::Contact => sys::PDA_REC_CONTACT,
             Kind::Todo => sys::PDA_REC_TODO,
+            Kind::Expense => sys::PDA_REC_EXPENSE,
         }) as c_int
     }
 }
@@ -60,8 +66,8 @@ pub struct Info {
 /// Records longer than this have no [`Info::sum`].
 pub const TEXT_MAX: usize = sys::PDA_REC_TEXT_MAX as usize;
 
-fn new_enough() -> Result<()> {
-    if crate::api_version().1 < 31 {
+fn new_enough(kind: Kind) -> Result<()> {
+    if crate::api_version().1 < if kind == Kind::Expense { 63 } else { 31 } {
         Err(Error::Invalid)
     } else {
         Ok(())
@@ -71,7 +77,7 @@ fn new_enough() -> Result<()> {
 /// Every record of a kind, in the file's order. `Err(Error::NotFound)` when there is no
 /// card, `Err(Error::Format)` when the file can't be read.
 pub fn list(kind: Kind) -> Result<Vec<Info>> {
-    new_enough()?;
+    new_enough(kind)?;
     let n = check(pda_call!(records(kind.raw(), core::ptr::null_mut(), 0)))? as usize;
     let mut raw: Vec<sys::pda_rec_info_t> = Vec::with_capacity(n);
     let got = check(pda_call!(records(kind.raw(), raw.as_mut_ptr(), n as c_int)))? as usize;
@@ -95,7 +101,7 @@ pub fn list(kind: Kind) -> Result<Vec<Info>> {
 /// The record with this ID, as text. `Err(Error::NotFound)` if there is none,
 /// `Err(Error::Denied)` for a locked one.
 pub fn get(kind: Kind, id: &str) -> Result<String> {
-    new_enough()?;
+    new_enough(kind)?;
     let mut cap = 4096usize;
     loop {
         let mut buf = vec![0u8; cap];
@@ -115,7 +121,7 @@ pub fn get(kind: Kind, id: &str) -> Result<String> {
 /// without one gets a new ID). Returns the ID. `Err(Error::Invalid)` for text that is not
 /// one record of that kind, `Err(Error::Limit)` when the list is full.
 pub fn put(kind: Kind, text: &str) -> Result<String> {
-    new_enough()?;
+    new_enough(kind)?;
     let mut id = [0u8; sys::PDA_REC_ID_MAX as usize];
     check(pda_call!(record_put(
         kind.raw(),
@@ -129,7 +135,7 @@ pub fn put(kind: Kind, text: &str) -> Result<String> {
 
 /// Deletes the record with this ID (an event with its moved dates).
 pub fn delete(kind: Kind, id: &str) -> Result<()> {
-    new_enough()?;
+    new_enough(kind)?;
     check(cstr::with(id, |i| pda_call!(record_delete(kind.raw(), i))))?;
     Ok(())
 }

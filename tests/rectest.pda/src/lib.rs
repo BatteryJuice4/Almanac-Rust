@@ -2,7 +2,8 @@
 //! the OS's test data (tests/ui/records/data): lists, reads, replaces, adds and deletes
 //! events, contacts and to-dos; once the script has hidden private records, the second run
 //! finds the private event locked. Writes one fact a line into `result.txt` (then
-//! `locked.txt`) for tests/rectest.txt's `filehas`.
+//! `locked.txt`) for tests/rectest.txt's `filehas`; Expenses' rows (revision 63) into
+//! `expense.txt`.
 #![no_std]
 
 extern crate alloc;
@@ -64,6 +65,21 @@ fn first_run() -> String {
     out.join("\n")
 }
 
+fn expenses() -> String {
+    let mut out: Vec<String> = Vec::new();
+    let e = records::list(Kind::Expense).unwrap_or_default();
+    out.push(format!("expenses: {}", ids(&e)));
+    let a1 = records::get(Kind::Expense, "00000000000000a1").unwrap_or_default();
+    out.push(format!("a1: {}", a1));
+    out.push(format!("put a1: {:?}", records::put(Kind::Expense, &a1.replace("42.10", "44.60"))));
+    let new = records::put(Kind::Expense, ",2026-12-09,Meals,4.50,Cash,Corner Cafe,Tea");
+    out.push(format!("new expense id: {:?}", new.as_ref().map(|i| i.len())));
+    out.push(format!("delete a2: {:?}", records::delete(Kind::Expense, "00000000000000a2")));
+    out.push(format!("not an expense: {:?}", records::put(Kind::Expense, "hello").err()));
+    out.push(format!("expenses: {}", records::list(Kind::Expense).map(|l| l.len()).unwrap_or(0)));
+    out.join("\n")
+}
+
 fn second_run() -> String {
     let ev = records::list(Kind::Event).unwrap_or_default();
     [
@@ -82,6 +98,9 @@ impl App for RecTest {
         let second = pda::fs::read("result.txt").is_ok();
         let text = if second { second_run() } else { first_run() };
         let _ = pda::fs::write(if second { "locked.txt" } else { "result.txt" }, format!("{}\n", text));
+        if !second {
+            let _ = pda::fs::write("expense.txt", format!("{}\n", expenses()));
+        }
         RecTest
     }
 

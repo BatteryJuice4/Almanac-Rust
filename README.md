@@ -221,7 +221,7 @@ title (never replacing one), and returns the name used. Fetch's Page ▸ Save fo
 uses it (`tests/savedoc.txt`, the OS's pictures).
 
 **The built-in apps' records** (revision 31, for sync apps): `pda::records::list(Kind::Event)`
-(or `Contact`, `Todo`) gives every record's ID, change time and checksum (`sum`, which
+(or `Contact`, `Todo`, and from revision 63 `Expense`: a line of `expenses.csv`) gives every record's ID, change time and checksum (`sum`, which
 changes whenever the record does), `records::get` its text in its file's format (an
 iCalendar object, a vCard, a to-do's JSON), `records::put` adds or replaces one by its ID,
 `records::delete` deletes one. The manifest needs `"records": true` (the user is asked
@@ -365,6 +365,9 @@ Revision 59: `pda::section` makes folding sections (`add`, `open`, `is_open`, `s
 Revision 60: `pda::checks` gives fields checks (`set` with `REQUIRED`, `NUMBER`, `LENGTH`,
 `EMAIL`; `set_problem`, `problem`, `form`); no events. `tests/bookclub.pda` draws the Lua Book
 Club's pictures.
+
+Revision 63: `records::Kind::Expense`, Expenses' rows (`id,date,category,amount,payment,vendor,note`)
+for budget apps. `tests/rectest.txt` checks them.
 
 Revision 62: `ctl::Kind::DateRange` and `pda::dates` (`set`, `get`, `prompt`, `add`, `between`)
 on `YYYYMMDD` dates. `tests/getaway.pda` draws the Lua Getaway's pictures.

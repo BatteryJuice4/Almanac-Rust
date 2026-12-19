@@ -1,6 +1,7 @@
-# Rec Test in Rust (tests/rectest.pda): the built-in apps' records (revision 31) through
-# pda::records, on the OS's test data; then the private event locked once private
-# records are hidden. tests/run.sh puts the built package at @PKG@ and the OS at @OS@.
+# Rec Test in Rust (tests/rectest.pda): the built-in apps' records (revision 31;
+# expenses, revision 63) through pda::records, on the OS's test data; then the private
+# event locked once private records are hidden. tests/run.sh puts the built package at
+# @PKG@ and the OS at @OS@.
 settime 2026-12-09T09:00
 copydir @OS@/tests/ui/records/data /sd/PDA
 copydir @PKG@ /sd/PDA/apps/rectest.pda
@@ -13,6 +14,8 @@ tap 30 220                      # Allow
 wait 200
 filehas /sd/PDA/appdata/rectest/result.txt events: a1 b2 c3(p)\nsummed: true\na1 keeps ATTENDEE: true\nput a1: Ok("a1")\na1 now: true, ATTENDEE true\na1's sum changed: true\nnew event id: Ok(36)\ndelete b2: Ok(())\nb2 again: Some(NotFound)\nnot an event: Some(Invalid)\ncontacts: u-ann u-bob\nann keeps X-PET: true\ndelete bob: Ok(())\ntodos: t1 t2\nput t1: Ok("t1")\ndelete t2: Ok(())\ntodos: 1\n
 filehas /sd/PDA/datebook.ics SUMMARY:Dentist moved
+filehas /sd/PDA/appdata/rectest/expense.txt expenses: 00000000000000a1 00000000000000a2\na1: 00000000000000a1,2026-12-02,Groceries,42.10,Card,Green\sMarket,"Fruit,\sbread"\nput a1: Ok("00000000000000a1")\nnew expense id: Ok(16)\ndelete a2: Ok(())\nnot an expense: Some(Invalid)\nexpenses: 2\n
+filehas /sd/PDA/expenses.csv 00000000000000a1,2026-12-02,Groceries,44.60
 app security
 wait 100
 tap 140 39                      # Password (needed before hiding): 1234, twice

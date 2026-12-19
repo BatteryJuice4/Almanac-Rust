@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 62;
+pub const PDA_API_REVISION: u32 = 63;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -596,6 +596,7 @@ pub type pda_doc_kind_t = ::core::ffi::c_uint;
 pub const PDA_REC_EVENT: pda_rec_kind_t = 1;
 pub const PDA_REC_CONTACT: pda_rec_kind_t = 2;
 pub const PDA_REC_TODO: pda_rec_kind_t = 3;
+pub const PDA_REC_EXPENSE: pda_rec_kind_t = 4;
 pub type pda_rec_kind_t = ::core::ffi::c_uint;
 pub const PDA_REC_F_PRIVATE: _bindgen_ty_17 = 1;
 pub const PDA_REC_F_LOCKED: _bindgen_ty_17 = 2;

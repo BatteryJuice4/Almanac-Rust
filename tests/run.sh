@@ -31,7 +31,7 @@
 #      data, written to a file and checked line by line, private records hidden too.
 #  10f. Crypt Test (tests/cryptest.pda): the cryptography (revision 21), a box sealed on a
 #      PC opened, its own sealed and opened, changes refused, checked with filehas
-#  10m. Rec Test (tests/rectest.pda): the built-in apps' records (revision 31) on the
+#  10m. Rec Test (tests/rectest.pda): the built-in apps' records (revisions 31 and 63) on the
 #      OS's test data, replaced, added and deleted, a private one locked; filehas
 #  10n. Doc Test (tests/doctest.pda): the card's maps, books and tracks and the app's own
 #      files read in parts (revision 32), the tracks asked for once; filehas
