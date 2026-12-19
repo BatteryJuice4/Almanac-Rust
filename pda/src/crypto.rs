@@ -57,6 +57,21 @@ pub fn random_bytes(out: &mut [u8]) -> Result<()> {
     Ok(())
 }
 
+/// 32 bytes that are this app's own on this device, the same each time (revision 64): a key
+/// for what should not be read off the card (a token), with nothing to type. Made from a
+/// secret in the device's internal memory, so what it sealed gives `Err(Error::Auth)` on
+/// another device, or once that memory was erased: keep only what can be had again. Somebody
+/// holding the device itself isn't kept out; mix in a password of the user's for that.
+/// `Err(Error::Invalid)` on an older system.
+pub fn app_key() -> Result<[u8; 32]> {
+    if api_version().1 < 64 {
+        return Err(Error::Invalid);
+    }
+    let mut out = [0u8; 32];
+    check(pda_call!(app_key(out.as_mut_ptr())))?;
+    Ok(out)
+}
+
 /// SHA-256 of `data`.
 pub fn sha256(data: &[u8]) -> Result<[u8; 32]> {
     ready()?;

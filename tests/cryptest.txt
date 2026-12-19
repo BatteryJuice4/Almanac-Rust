@@ -1,10 +1,11 @@
 # Crypt Test in Rust (tests/cryptest.pda): the cryptography (revision 21) through
 # pda::crypto: a box sealed on a PC opens, its own boxes open, changes and wrong keys
-# give Error::Auth. tests/run.sh puts the built package at @PKG@.
+# give Error::Auth; the app's own key (revision 64) from a known device secret. tests/run.sh puts the built package at @PKG@.
+putfile /flash/appkey.bin 0123456789abcdef0123456789abcdef
 copydir @PKG@ /sd/PDA/apps/cryptest.pda
 usb connect
 usb eject
 wait 100
 app cryptest
 wait 100
-filehas /sd/PDA/appdata/cryptest/result.txt sha256 ba7816bf8f01cfea\nhmac f7bc83f430538424\npbkdf2 matches PC: true\nPC box: Sealed on a PC\nsealed 42 bytes\nopened: Sealed in Rust\nnew IV each time: true\nchanged byte: Some(Auth)\nwrong key: Some(Auth)\nother aad: Some(Auth)\nshort: Some(Invalid)\nrandom tail set: true\nbad pbkdf2: Some(Invalid)\nwiped: true\n
+filehas /sd/PDA/appdata/cryptest/result.txt sha256 ba7816bf8f01cfea\nhmac f7bc83f430538424\npbkdf2 matches PC: true\nPC box: Sealed on a PC\nsealed 42 bytes\nopened: Sealed in Rust\nnew IV each time: true\nchanged byte: Some(Auth)\nwrong key: Some(Auth)\nother aad: Some(Auth)\nshort: Some(Invalid)\nrandom tail set: true\nbad pbkdf2: Some(Invalid)\nwiped: true\napp key: 25f88f46f7a5779217a8aace14ec253a9b90ef583ec3edf1b21855376d81a556\n

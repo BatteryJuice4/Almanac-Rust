@@ -160,6 +160,8 @@ seal, open, encrypt, decrypt, wipe}`: a key from a password with PBKDF2, then AE
 which hides data and detects changes (`Error::Auth` for a changed box or a wrong key).
 `encrypt`'s box (IV, ciphertext, tag) is the same as Lua's `pda.encrypt`. On older systems
 the calls give `Error::Invalid`. `tests/cryptest.pda` opens a box sealed on a PC.
+`pda::crypto::app_key()` (revision 64) is a key of the app's own, kept in the device: what it
+seals can't be read off the card or on another Almanac, with nothing to type.
 
 **Styled text and finding** (revision 22): `Kind::TextView` with
 `ctl::set_long_text` (light Markdown: headings, bullets, numbers, quotes, rules, bold,

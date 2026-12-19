@@ -80,6 +80,13 @@ impl App for CryptTest {
         let mut k = key;
         crypto::wipe(&mut k);
         out += &format!("wiped: {}\n", k.iter().all(|&b| b == 0));
+        out += &format!(
+            "app key: {}\n",
+            match crypto::app_key() {
+                Ok(k) => k.iter().map(|b| format!("{:02x}", b)).collect::<String>(),
+                Err(e) => format!("{:?}", e),
+            }
+        );
         let _ = Error::Auth;
         let _ = pda::fs::write("result.txt", out.as_bytes());
         CryptTest
