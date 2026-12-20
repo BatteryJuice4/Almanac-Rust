@@ -378,6 +378,13 @@ Revision 61: `ctl::flags::RICH` makes a rich-text field; `pda::rich` has `format
 `ITALIC`, `STRIKE`, `CODE`, `HEADING`, `LIST`, `QUOTE`) and `formats`. `tests/notebook.pda` draws
 the Lua Notebook's pictures.
 
+**Screens you draw, worked with keys** (revision 65): `pda::spots::show(&[Spot::new(x, y, w, h)
+.grid(8, 8)])` lists what is worth tapping on a screen the app draws itself. On a device without a
+touch screen the arrows move a frame between those places and OK sends the pen events of a tap
+there; `.edges(Edges::ALL)` hands the arrows on to the app at that side, for a map or a sheet.
+`spots::at()` is where the frame is (`None` while touch is used), `Event::Spot` says it moved and
+`spots::go` puts it somewhere. List them again after anything that moves them.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

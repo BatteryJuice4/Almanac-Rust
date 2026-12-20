@@ -68,6 +68,7 @@ pub mod records;
 pub mod rt;
 pub mod schedule;
 pub mod settings;
+pub mod spots;
 pub mod summary;
 pub mod time;
 pub mod title_icon;
@@ -193,6 +194,9 @@ pub enum Event {
     /// The short message [`dialog::toast`] returned `id` for is gone (revision 54): `used` if
     /// its action was tapped, else it went unused (its time, a tap beside it, a dialog).
     Toast { id: u16, used: bool },
+    /// On a device worked with keys, the arrows moved the frame to this place and cell of
+    /// [`spots::show`]'s, or to a control (`None`); revision 65.
+    Spot(Option<(usize, usize)>),
     /// News from a grid (revision 55, [`grid`]): the user typed into cell (`row`, `col`)
     /// (`changed`), or made it the current one. From 0.
     Grid {
@@ -355,6 +359,7 @@ impl Event {
                 id: e.id,
                 used: e.value != 0,
             },
+            sys::PDA_EVT_SPOT => Event::Spot((e.value >= 0).then_some((e.id as usize, e.value as usize))),
             t => Event::Other(t as u16),
         }
     }
