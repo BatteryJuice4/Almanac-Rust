@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 67;
+pub const PDA_API_REVISION: u32 = 68;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -114,7 +114,7 @@ pub const PDA_SCORES_MAX: u32 = 10;
 pub const PDA_PARTICLES_MAX: u32 = 256;
 pub const PDA_CTL_TILES_MAX: u32 = 64;
 pub const PDA_CTL_TILE_HELD: u32 = 1;
-pub const PDA_TABLE_COUNT: u32 = 309;
+pub const PDA_TABLE_COUNT: u32 = 310;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -889,6 +889,13 @@ pub struct pda_ctl_tile_t {
     pub flags: u8,
     pub pad: [u8; 2usize],
 }
+pub const PDA_SCAN_QR: _bindgen_ty_37 = 1;
+pub const PDA_SCAN_PRODUCT: _bindgen_ty_37 = 2;
+pub type _bindgen_ty_37 = ::core::ffi::c_uint;
+pub const PDA_CODE_QR: _bindgen_ty_38 = 1;
+pub const PDA_CODE_EAN13: _bindgen_ty_38 = 2;
+pub const PDA_CODE_EAN8: _bindgen_ty_38 = 4;
+pub type _bindgen_ty_38 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_api_table {
@@ -2446,6 +2453,14 @@ pub struct pda_api_table {
         unsafe extern "C" fn(id: u16, index: ::core::ffi::c_int) -> ::core::ffi::c_int,
     >,
     pub tiles_count: ::core::option::Option<unsafe extern "C" fn(id: u16) -> ::core::ffi::c_int>,
+    pub scan_code: ::core::option::Option<
+        unsafe extern "C" fn(
+            title: *const ::core::ffi::c_char,
+            kinds: ::core::ffi::c_int,
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

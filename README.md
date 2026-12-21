@@ -382,6 +382,10 @@ Revision 67: `pda::tiles` makes tiles (`add`, `set`, `push`, `get`, `remove`, `c
 a `Tile` is a name, a state, an icon from `ctl::icon` (new: `BULB` ... `POWER`), `on` and `dim`);
 their news is `Event::Tile { id, tile, held }`. `tests/rooms.pda` draws the Lua Rooms' pictures.
 
+Revision 68: `pda::scan::code("Scan Barcode", Want::Product)` shows the camera's viewfinder until a
+code is read: `Ok(Some(Code { kind, text }))` (`Kind::Ean13`, a UPC-A with a 0 in front;
+`Kind::Ean8`; `Kind::Qr`), `Ok(None)` if cancelled, `Err(Error::NotFound)` with no camera.
+
 **Screens you draw, worked with keys** (revision 65): `pda::spots::show(&[Spot::new(x, y, w, h)
 .grid(8, 8)])` lists what is worth tapping on a screen the app draws itself. On a device without a
 touch screen the arrows move a frame between those places and OK sends the pen events of a tap

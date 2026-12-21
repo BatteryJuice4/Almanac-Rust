@@ -67,6 +67,7 @@ pub mod net;
 pub mod records;
 #[doc(hidden)]
 pub mod rt;
+pub mod scan;
 pub mod schedule;
 pub mod settings;
 pub mod spots;
