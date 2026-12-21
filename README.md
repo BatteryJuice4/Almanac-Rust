@@ -378,6 +378,10 @@ Revision 61: `ctl::flags::RICH` makes a rich-text field; `pda::rich` has `format
 `ITALIC`, `STRIKE`, `CODE`, `HEADING`, `LIST`, `QUOTE`) and `formats`. `tests/notebook.pda` draws
 the Lua Notebook's pictures.
 
+Revision 67: `pda::tiles` makes tiles (`add`, `set`, `push`, `get`, `remove`, `clear`, `count`;
+a `Tile` is a name, a state, an icon from `ctl::icon` (new: `BULB` ... `POWER`), `on` and `dim`);
+their news is `Event::Tile { id, tile, held }`. `tests/rooms.pda` draws the Lua Rooms' pictures.
+
 **Screens you draw, worked with keys** (revision 65): `pda::spots::show(&[Spot::new(x, y, w, h)
 .grid(8, 8)])` lists what is worth tapping on a screen the app draws itself. On a device without a
 touch screen the arrows move a frame between those places and OK sends the pen events of a tap
