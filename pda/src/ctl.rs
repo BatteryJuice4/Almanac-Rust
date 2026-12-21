@@ -442,7 +442,16 @@ pub mod icon {
     pub const MINUS: i32 = sys::PDA_ICON_MINUS as i32;
     pub const FOLDER: i32 = sys::PDA_ICON_FOLDER as i32;
     pub const FLAG: i32 = sys::PDA_ICON_FLAG as i32;
-    /// How many there are in revision 9.
+    /// Revision 67: things in a home.
+    pub const BULB: i32 = sys::PDA_ICON_BULB as i32;
+    pub const PLUG: i32 = sys::PDA_ICON_PLUG as i32;
+    pub const THERMOMETER: i32 = sys::PDA_ICON_THERMOMETER as i32;
+    pub const BLINDS: i32 = sys::PDA_ICON_BLINDS as i32;
+    pub const PLAY: i32 = sys::PDA_ICON_PLAY as i32;
+    pub const FAN: i32 = sys::PDA_ICON_FAN as i32;
+    pub const DOOR: i32 = sys::PDA_ICON_DOOR as i32;
+    pub const POWER: i32 = sys::PDA_ICON_POWER as i32;
+    /// How many there are (24 before revision 67).
     pub const COUNT: i32 = sys::PDA_ICON_COUNT as i32;
 }
 
@@ -488,6 +497,7 @@ enum Slot {
     Tokens,
     Steps,
     Section,
+    Tiles,
 }
 
 struct Kept(UnsafeCell<Option<BTreeMap<(u16, Slot), Box<dyn Any>>>>);
@@ -522,6 +532,16 @@ pub(crate) fn keep_grid(id: u16, widths: Box<[u8]>) {
 /// [`Event::Timeline`](crate::Event::Timeline)).
 pub(crate) fn is_timeline(id: u16) -> bool {
     kept().contains_key(&(id, Slot::Timeline))
+}
+
+/// Whether control `id` is tiles made by [`crate::tiles::add`] (its news is
+/// [`Event::Tile`](crate::Event::Tile)).
+pub(crate) fn is_tiles(id: u16) -> bool {
+    kept().contains_key(&(id, Slot::Tiles))
+}
+
+pub(crate) fn keep_tiles(id: u16) {
+    keep(id, Slot::Tiles, Box::new(()));
 }
 
 pub(crate) fn keep_timeline(id: u16) {

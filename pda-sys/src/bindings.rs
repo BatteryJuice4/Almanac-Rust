@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 66;
+pub const PDA_API_REVISION: u32 = 67;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -112,7 +112,9 @@ pub const PDA_TUNE_VOICES: u32 = 3;
 pub const PDA_SAVE_MAX: u32 = 16384;
 pub const PDA_SCORES_MAX: u32 = 10;
 pub const PDA_PARTICLES_MAX: u32 = 256;
-pub const PDA_TABLE_COUNT: u32 = 304;
+pub const PDA_CTL_TILES_MAX: u32 = 64;
+pub const PDA_CTL_TILE_HELD: u32 = 1;
+pub const PDA_TABLE_COUNT: u32 = 309;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -263,6 +265,7 @@ pub const PDA_CTL_TOKENS: pda_ctl_kind_t = 32;
 pub const PDA_CTL_STEPS: pda_ctl_kind_t = 33;
 pub const PDA_CTL_SECTION: pda_ctl_kind_t = 34;
 pub const PDA_CTL_DATE_RANGE: pda_ctl_kind_t = 35;
+pub const PDA_CTL_TILES: pda_ctl_kind_t = 36;
 pub type pda_ctl_kind_t = ::core::ffi::c_uint;
 pub type pda_gadget_fn = ::core::option::Option<
     unsafe extern "C" fn(
@@ -390,7 +393,15 @@ pub const PDA_ICON_PLUS: _bindgen_ty_6 = 20;
 pub const PDA_ICON_MINUS: _bindgen_ty_6 = 21;
 pub const PDA_ICON_FOLDER: _bindgen_ty_6 = 22;
 pub const PDA_ICON_FLAG: _bindgen_ty_6 = 23;
-pub const PDA_ICON_COUNT: _bindgen_ty_6 = 24;
+pub const PDA_ICON_BULB: _bindgen_ty_6 = 24;
+pub const PDA_ICON_PLUG: _bindgen_ty_6 = 25;
+pub const PDA_ICON_THERMOMETER: _bindgen_ty_6 = 26;
+pub const PDA_ICON_BLINDS: _bindgen_ty_6 = 27;
+pub const PDA_ICON_PLAY: _bindgen_ty_6 = 28;
+pub const PDA_ICON_FAN: _bindgen_ty_6 = 29;
+pub const PDA_ICON_DOOR: _bindgen_ty_6 = 30;
+pub const PDA_ICON_POWER: _bindgen_ty_6 = 31;
+pub const PDA_ICON_COUNT: _bindgen_ty_6 = 32;
 pub type _bindgen_ty_6 = ::core::ffi::c_uint;
 pub const PDA_ALERT_INFO: pda_alert_kind_t = 0;
 pub const PDA_ALERT_CONFIRM: pda_alert_kind_t = 1;
@@ -865,6 +876,18 @@ pub struct pda_particle_style_t {
     pub life_ms: i16,
     pub size: u8,
     pub color: u8,
+}
+pub const PDA_CTL_TILE_ON: _bindgen_ty_36 = 1;
+pub const PDA_CTL_TILE_DIM: _bindgen_ty_36 = 2;
+pub type _bindgen_ty_36 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_ctl_tile_t {
+    pub name: [::core::ffi::c_char; 24usize],
+    pub state: [::core::ffi::c_char; 16usize],
+    pub icon: i8,
+    pub flags: u8,
+    pub pad: [u8; 2usize],
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -2395,6 +2418,34 @@ pub struct pda_api_table {
     pub particles_draw: ::core::option::Option<unsafe extern "C" fn(cam_x: i32, cam_y: i32)>,
     pub particles_count: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
     pub particles_clear: ::core::option::Option<unsafe extern "C" fn()>,
+    pub ctl_tiles: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: u16,
+            x: ::core::ffi::c_int,
+            y: ::core::ffi::c_int,
+            w: ::core::ffi::c_int,
+            h: ::core::ffi::c_int,
+            cols: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub tiles_set: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: u16,
+            index: ::core::ffi::c_int,
+            tile: *const pda_ctl_tile_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub tiles_get: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: u16,
+            index: ::core::ffi::c_int,
+            out: *mut pda_ctl_tile_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub tiles_remove: ::core::option::Option<
+        unsafe extern "C" fn(id: u16, index: ::core::ffi::c_int) -> ::core::ffi::c_int,
+    >,
+    pub tiles_count: ::core::option::Option<unsafe extern "C" fn(id: u16) -> ::core::ffi::c_int>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

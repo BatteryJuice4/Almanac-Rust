@@ -72,6 +72,7 @@ pub mod settings;
 pub mod spots;
 pub mod summary;
 pub mod time;
+pub mod tiles;
 pub mod title_icon;
 
 pub use feature::{feature, Feature, Source};
@@ -217,6 +218,8 @@ pub enum Event {
         minute: i32,
         what: timeline::What,
     },
+    /// A tile tapped, or held (`held`) for its details (revision 67, [`tiles`]); from 0.
+    Tile { id: u16, tile: i32, held: bool },
     /// News from a token field (revision 57, [`tokens`]): what the user did to the token at
     /// `index` (from 0), one event per change.
     Tokens {
@@ -308,6 +311,11 @@ impl Event {
                 id: e.id,
                 index: e.value as i32,
                 what: tokens::What::from_raw(e.key),
+            },
+            sys::PDA_EVT_CONTROL if ctl::is_tiles(e.id) => Event::Tile {
+                id: e.id,
+                tile: e.value as i32,
+                held: e.key as u32 == sys::PDA_CTL_TILE_HELD,
             },
             sys::PDA_EVT_CONTROL if ctl::is_timeline(e.id) => Event::Timeline {
                 id: e.id,
