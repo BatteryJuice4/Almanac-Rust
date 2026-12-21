@@ -9,7 +9,7 @@ wait 100
 app settings
 key down
 key down
-tap 60 191                      # App Settings
+tap 60 155                      # App Settings
 wait 50
 tap 60 46                       # Set Test (Mail, Set Test, Weather)
 wait 50

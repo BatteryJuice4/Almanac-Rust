@@ -60,6 +60,8 @@
 #      Lua sdk/examples/pulse.pda, against the simulator's heart-rate band
 #  11c. Fern (tests/fern.pda): glance cards (revision 51), the pictures of the OS's Lua
 #      sdk/examples/fern.pda
+#  11e. Hopper (tests/hopper.pda): games (revision 66), the pictures of the OS's Lua test game
+#      tests/ui/game/hopper.pda
 #  11d. Jukebox (tests/jukebox.pda): the music player (revision 53), the pictures of the OS's
 #      Lua sdk/examples/jukebox.pda
 #  10u. Water (tests/water.pda): icons in the launcher's title row (revision 42), the
@@ -518,6 +520,20 @@ for theme in mono color; do
         --data-dir "$out/sim-data-savedoc-$theme" --clean-data > "$out/sim-savedoc-$theme.log" 2>&1 \
         || { cat "$out/sim-savedoc-$theme.log"; echo "tests: savedoc ($theme) FAILED"; exit 1; }
     echo "tests: savedoc ($theme) ok"
+done
+# Hopper: games (revision 66): a Tiled map, sprites, frames and held buttons, against the
+# pictures of the OS's Lua test game tests/ui/game/hopper.pda (its art copied from there).
+mkdir -p "$out/pkg/hopper.pda"
+"$pda" build --sim --manifest-path tests/hopper.pda/Cargo.toml --out "$out/pkg/hopper.pda" >/dev/null
+cp tests/hopper.pda/manifest.json os/tests/ui/game/hopper.pda/icon.pbm os/tests/ui/game/hopper.pda/*.png \
+    os/tests/ui/game/hopper.pda/*.tsj os/tests/ui/game/hopper.pda/*.tmj "$out/pkg/hopper.pda/"
+sed -e "s#@PKG@#$out/pkg/hopper.pda#" tests/hopper.txt > "$out/hopper.txt"
+for theme in mono color; do
+    flag=""; [ $theme = color ] && flag="--color"
+    "$sim/pda-sim" --headless --script "$out/hopper.txt" $flag --panel jdi027 --out-dir "$out" \
+        --data-dir "$out/sim-data-hopper-$theme" --clean-data > "$out/sim-hopper-$theme.log" 2>&1 \
+        || { cat "$out/sim-hopper-$theme.log"; echo "tests: hopper ($theme) FAILED"; exit 1; }
+    echo "tests: hopper ($theme) ok"
 done
 # Birds side by side on the wider ls032 panel (black and white: one theme).
 sed "s#@PKG@#$out/pkg/birds.pda#" tests/birdswide.txt > "$out/birdswide.txt"

@@ -385,6 +385,17 @@ there; `.edges(Edges::ALL)` hands the arrows on to the app at that side, for a m
 `spots::at()` is where the frame is (`None` while touch is used), `Event::Spot` says it moved and
 `spots::go` puts it somewhere. List them again after anything that moves them.
 
+**Games** (revision 66, `pda::game`): `Map::load("pkg:level1.tmj")` reads a Tiled map (its tilesets
+from `.tsj` files), `Sheet::load("pkg:hero.tsj", 0, 0)` a sprite sheet with its animations and
+collision boxes, `Image::load` a picture kept whole. `game::frames(30)` sends `Event::Frame { dt, n }`;
+read `game::pad()` (the app buttons, a phone's number keys, OK and Back are the game's while frames
+run), move with `map.move_box(&mut b, dx, dy)` (a `Hit` with the sides that met a solid tile),
+follow with `map.camera(x, y, cam)`, draw with `map.draw(Layers::Below, cam)`, your sprites, then
+`map.draw(Layers::Above, cam)`. Also `map.path`, `map.objects(Some("coin"))`, `game::tune(voice,
+"T120 O4 C8 E8 G4", false)`, `game::save`/`load`, `game::add_score`/`scores` and
+`game::particles`. Layers and objects count from 0 (Lua from 1). `tests/hopper.pda` draws the
+OS's Lua test game's pictures.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

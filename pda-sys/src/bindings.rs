@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 65;
+pub const PDA_API_REVISION: u32 = 66;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -104,7 +104,15 @@ pub const PDA_MEDIA_QUEUE_MAX: u32 = 1000;
 pub const PDA_MEDIA_TEXT_MAX: u32 = 96;
 pub const PDA_MEDIA_FINISHED: u32 = 2147483647;
 pub const PDA_KEY_SPOTS_MAX: u32 = 64;
-pub const PDA_TABLE_COUNT: u32 = 256;
+pub const PDA_IMAGES_MAX: u32 = 32;
+pub const PDA_SHEETS_MAX: u32 = 32;
+pub const PDA_MAPS_MAX: u32 = 8;
+pub const PDA_TILE_FLIPS: u32 = 3758096384;
+pub const PDA_TUNE_VOICES: u32 = 3;
+pub const PDA_SAVE_MAX: u32 = 16384;
+pub const PDA_SCORES_MAX: u32 = 10;
+pub const PDA_PARTICLES_MAX: u32 = 256;
+pub const PDA_TABLE_COUNT: u32 = 304;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -191,6 +199,7 @@ pub const PDA_EVT_BLE: pda_event_type_t = 20;
 pub const PDA_EVT_MEDIA: pda_event_type_t = 21;
 pub const PDA_EVT_TOAST: pda_event_type_t = 22;
 pub const PDA_EVT_SPOT: pda_event_type_t = 23;
+pub const PDA_EVT_FRAME: pda_event_type_t = 24;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -770,6 +779,92 @@ pub struct pda_key_spot_t {
     pub cols: u16,
     pub rows: u16,
     pub flags: u16,
+}
+pub const PDA_DRAW_FLIP_X: _bindgen_ty_30 = 1;
+pub const PDA_DRAW_FLIP_Y: _bindgen_ty_30 = 2;
+pub const PDA_DRAW_TURN: _bindgen_ty_30 = 4;
+pub type _bindgen_ty_30 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_sheet_info_t {
+    pub frame_w: i16,
+    pub frame_h: i16,
+    pub frames: u16,
+    pub cols: u16,
+    pub anims: u16,
+    pub image: i16,
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_box_t {
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_map_info_t {
+    pub cols: i16,
+    pub rows: i16,
+    pub tile_w: i16,
+    pub tile_h: i16,
+    pub w: i32,
+    pub h: i32,
+    pub layers: u16,
+    pub objects: u16,
+}
+pub const PDA_MAP_BELOW: _bindgen_ty_31 = -1;
+pub const PDA_MAP_ABOVE: _bindgen_ty_31 = -2;
+pub type _bindgen_ty_31 = ::core::ffi::c_int;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_map_object_t {
+    pub name: [::core::ffi::c_char; 32usize],
+    pub type_: [::core::ffi::c_char; 32usize],
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
+    pub tile: u32,
+    pub id: u16,
+    pub layer: u8,
+    pub visible: u8,
+}
+pub const PDA_HIT_LEFT: _bindgen_ty_32 = 1;
+pub const PDA_HIT_RIGHT: _bindgen_ty_32 = 2;
+pub const PDA_HIT_TOP: _bindgen_ty_32 = 4;
+pub const PDA_HIT_BOTTOM: _bindgen_ty_32 = 8;
+pub type _bindgen_ty_32 = ::core::ffi::c_uint;
+pub const PDA_PATH_DIAGONAL: _bindgen_ty_33 = 1;
+pub type _bindgen_ty_33 = ::core::ffi::c_uint;
+pub const PDA_PAD_UP: _bindgen_ty_34 = 1;
+pub const PDA_PAD_DOWN: _bindgen_ty_34 = 2;
+pub const PDA_PAD_LEFT: _bindgen_ty_34 = 4;
+pub const PDA_PAD_RIGHT: _bindgen_ty_34 = 8;
+pub const PDA_PAD_A: _bindgen_ty_34 = 16;
+pub const PDA_PAD_B: _bindgen_ty_34 = 32;
+pub const PDA_PAD_START: _bindgen_ty_34 = 64;
+pub type _bindgen_ty_34 = ::core::ffi::c_uint;
+pub const PDA_SCORES_LOW: _bindgen_ty_35 = 1;
+pub type _bindgen_ty_35 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_score_t {
+    pub name: [::core::ffi::c_char; 16usize],
+    pub score: i32,
+    pub when: u32,
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_particle_style_t {
+    pub speed: i16,
+    pub angle: i16,
+    pub spread: i16,
+    pub gravity: i16,
+    pub life_ms: i16,
+    pub size: u8,
+    pub color: u8,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -2015,6 +2110,291 @@ pub struct pda_api_table {
             cell: ::core::ffi::c_int,
         ) -> ::core::ffi::c_int,
     >,
+    pub image_load: ::core::option::Option<
+        unsafe extern "C" fn(name: *const ::core::ffi::c_char) -> ::core::ffi::c_int,
+    >,
+    pub image_size: ::core::option::Option<
+        unsafe extern "C" fn(
+            image: ::core::ffi::c_int,
+            w: *mut ::core::ffi::c_int,
+            h: *mut ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub image_draw: ::core::option::Option<
+        unsafe extern "C" fn(
+            image: ::core::ffi::c_int,
+            sx: ::core::ffi::c_int,
+            sy: ::core::ffi::c_int,
+            w: ::core::ffi::c_int,
+            h: ::core::ffi::c_int,
+            x: ::core::ffi::c_int,
+            y: ::core::ffi::c_int,
+            flags: u32,
+        ),
+    >,
+    pub image_free: ::core::option::Option<unsafe extern "C" fn(image: ::core::ffi::c_int)>,
+    pub sheet_load: ::core::option::Option<
+        unsafe extern "C" fn(
+            name: *const ::core::ffi::c_char,
+            frame_w: ::core::ffi::c_int,
+            frame_h: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub sheet_info: ::core::option::Option<
+        unsafe extern "C" fn(
+            sheet: ::core::ffi::c_int,
+            out: *mut pda_sheet_info_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub sheet_draw: ::core::option::Option<
+        unsafe extern "C" fn(
+            sheet: ::core::ffi::c_int,
+            frame: ::core::ffi::c_int,
+            x: ::core::ffi::c_int,
+            y: ::core::ffi::c_int,
+            flags: u32,
+        ),
+    >,
+    pub sheet_anim: ::core::option::Option<
+        unsafe extern "C" fn(
+            sheet: ::core::ffi::c_int,
+            name: *const ::core::ffi::c_char,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub sheet_anim_frame: ::core::option::Option<
+        unsafe extern "C" fn(
+            sheet: ::core::ffi::c_int,
+            anim: ::core::ffi::c_int,
+            ms: u32,
+            loop_: bool,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub sheet_anim_ms: ::core::option::Option<
+        unsafe extern "C" fn(sheet: ::core::ffi::c_int, anim: ::core::ffi::c_int) -> i32,
+    >,
+    pub sheet_box: ::core::option::Option<
+        unsafe extern "C" fn(
+            sheet: ::core::ffi::c_int,
+            frame: ::core::ffi::c_int,
+            out: *mut pda_box_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub sheet_int: ::core::option::Option<
+        unsafe extern "C" fn(
+            sheet: ::core::ffi::c_int,
+            frame: ::core::ffi::c_int,
+            key: *const ::core::ffi::c_char,
+        ) -> i32,
+    >,
+    pub sheet_text: ::core::option::Option<
+        unsafe extern "C" fn(
+            sheet: ::core::ffi::c_int,
+            frame: ::core::ffi::c_int,
+            key: *const ::core::ffi::c_char,
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_load: ::core::option::Option<
+        unsafe extern "C" fn(name: *const ::core::ffi::c_char) -> ::core::ffi::c_int,
+    >,
+    pub map_info: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            out: *mut pda_map_info_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_free: ::core::option::Option<unsafe extern "C" fn(map: ::core::ffi::c_int)>,
+    pub map_layer: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            name: *const ::core::ffi::c_char,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_layer_show: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            layer: ::core::ffi::c_int,
+            visible: bool,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_draw: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            layer: ::core::ffi::c_int,
+            cam_x: ::core::ffi::c_int,
+            cam_y: ::core::ffi::c_int,
+            x: ::core::ffi::c_int,
+            y: ::core::ffi::c_int,
+            w: ::core::ffi::c_int,
+            h: ::core::ffi::c_int,
+        ),
+    >,
+    pub map_tile: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            layer: ::core::ffi::c_int,
+            col: ::core::ffi::c_int,
+            row: ::core::ffi::c_int,
+        ) -> u32,
+    >,
+    pub map_set_tile: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            layer: ::core::ffi::c_int,
+            col: ::core::ffi::c_int,
+            row: ::core::ffi::c_int,
+            tile: u32,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_tile_int: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            tile: u32,
+            key: *const ::core::ffi::c_char,
+        ) -> i32,
+    >,
+    pub map_tile_text: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            tile: u32,
+            key: *const ::core::ffi::c_char,
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_int: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            object: ::core::ffi::c_int,
+            key: *const ::core::ffi::c_char,
+        ) -> i32,
+    >,
+    pub map_text: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            object: ::core::ffi::c_int,
+            key: *const ::core::ffi::c_char,
+            out: *mut ::core::ffi::c_char,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_object: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            object: ::core::ffi::c_int,
+            out: *mut pda_map_object_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_find: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            what: *const ::core::ffi::c_char,
+            from: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_object_set: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            object: ::core::ffi::c_int,
+            x: i32,
+            y: i32,
+            visible: bool,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_solid: ::core::option::Option<
+        unsafe extern "C" fn(map: ::core::ffi::c_int, x: i32, y: i32) -> bool,
+    >,
+    pub map_move: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            box_: *mut pda_box_t,
+            dx: i32,
+            dy: i32,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub map_path: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            from_col: ::core::ffi::c_int,
+            from_row: ::core::ffi::c_int,
+            to_col: ::core::ffi::c_int,
+            to_row: ::core::ffi::c_int,
+            steps: *mut i16,
+            max: ::core::ffi::c_int,
+            flags: u32,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub camera_follow: ::core::option::Option<
+        unsafe extern "C" fn(
+            map: ::core::ffi::c_int,
+            x: i32,
+            y: i32,
+            view_w: ::core::ffi::c_int,
+            view_h: ::core::ffi::c_int,
+            cam_x: *mut i32,
+            cam_y: *mut i32,
+        ),
+    >,
+    pub game_frames:
+        ::core::option::Option<unsafe extern "C" fn(fps: ::core::ffi::c_int) -> ::core::ffi::c_int>,
+    pub game_pad: ::core::option::Option<unsafe extern "C" fn() -> u32>,
+    pub game_pen: ::core::option::Option<
+        unsafe extern "C" fn(x: *mut ::core::ffi::c_int, y: *mut ::core::ffi::c_int) -> bool,
+    >,
+    pub tune_play: ::core::option::Option<
+        unsafe extern "C" fn(
+            voice: ::core::ffi::c_int,
+            notes: *const ::core::ffi::c_char,
+            loop_: bool,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub tune_stop: ::core::option::Option<unsafe extern "C" fn(voice: ::core::ffi::c_int)>,
+    pub tune_playing:
+        ::core::option::Option<unsafe extern "C" fn(voice: ::core::ffi::c_int) -> bool>,
+    pub game_save: ::core::option::Option<
+        unsafe extern "C" fn(
+            slot: ::core::ffi::c_int,
+            data: *const ::core::ffi::c_void,
+            len: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub game_load: ::core::option::Option<
+        unsafe extern "C" fn(
+            slot: ::core::ffi::c_int,
+            out: *mut ::core::ffi::c_void,
+            cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub game_saved: ::core::option::Option<unsafe extern "C" fn(slot: ::core::ffi::c_int) -> u32>,
+    pub scores_add: ::core::option::Option<
+        unsafe extern "C" fn(
+            table: *const ::core::ffi::c_char,
+            name: *const ::core::ffi::c_char,
+            score: i32,
+            flags: u32,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub scores_get: ::core::option::Option<
+        unsafe extern "C" fn(
+            table: *const ::core::ffi::c_char,
+            out: *mut pda_score_t,
+            max: ::core::ffi::c_int,
+            flags: u32,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub particles_emit: ::core::option::Option<
+        unsafe extern "C" fn(
+            x: i32,
+            y: i32,
+            count: ::core::ffi::c_int,
+            style: *const pda_particle_style_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub particles_step: ::core::option::Option<unsafe extern "C" fn(ms: ::core::ffi::c_int)>,
+    pub particles_draw: ::core::option::Option<unsafe extern "C" fn(cam_x: i32, cam_y: i32)>,
+    pub particles_count: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub particles_clear: ::core::option::Option<unsafe extern "C" fn()>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

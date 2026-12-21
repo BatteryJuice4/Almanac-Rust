@@ -45,6 +45,7 @@ pub mod ctl;
 pub mod dialog;
 mod feature;
 pub mod fs;
+pub mod game;
 pub mod glance;
 pub mod grid;
 pub mod timeline;
@@ -197,6 +198,9 @@ pub enum Event {
     /// On a device worked with keys, the arrows moved the frame to this place and cell of
     /// [`spots::show`]'s, or to a control (`None`); revision 65.
     Spot(Option<(usize, usize)>),
+    /// The next frame of a game while [`game::frames`] runs (revision 66): `dt` ms since the
+    /// last (at most 250), `n` counts frames from 1.
+    Frame { dt: u32, n: u32 },
     /// News from a grid (revision 55, [`grid`]): the user typed into cell (`row`, `col`)
     /// (`changed`), or made it the current one. From 0.
     Grid {
@@ -359,6 +363,7 @@ impl Event {
                 id: e.id,
                 used: e.value != 0,
             },
+            sys::PDA_EVT_FRAME => Event::Frame { dt: e.x.max(0) as u32, n: e.value.max(0) as u32 },
             sys::PDA_EVT_SPOT => Event::Spot((e.value >= 0).then_some((e.id as usize, e.value as usize))),
             t => Event::Other(t as u16),
         }
