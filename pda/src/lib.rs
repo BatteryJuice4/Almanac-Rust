@@ -62,6 +62,7 @@ pub mod media;
 pub mod menu;
 pub mod mic;
 pub mod play;
+pub mod radio;
 pub mod module;
 pub mod net;
 pub mod records;
@@ -194,6 +195,9 @@ pub enum Event {
     Ble(ble::News),
     /// What the music player does (revision 53, [`media`]), for the app that started it.
     Media(media::News),
+    /// The radio changed (revision 69, [`radio`]), for an app that has used a radio call: read
+    /// [`radio::status`] for the parts that changed.
+    Radio(radio::Changed),
     /// The short message [`dialog::toast`] returned `id` for is gone (revision 54): `used` if
     /// its action was tapped, else it went unused (its time, a tap beside it, a dialog).
     Toast { id: u16, used: bool },
@@ -368,6 +372,7 @@ impl Event {
             sys::PDA_EVT_PLAYED => Event::Played(check(e.value as i32).map(|_| ())),
             sys::PDA_EVT_BLE => Event::Ble(ble::News::from_raw(e.key, e.value)),
             sys::PDA_EVT_MEDIA => Event::Media(media::News::from_raw(e.key, e.value)),
+            sys::PDA_EVT_RADIO => Event::Radio(radio::Changed::from_raw(e.key as i32)),
             sys::PDA_EVT_TOAST => Event::Toast {
                 id: e.id,
                 used: e.value != 0,

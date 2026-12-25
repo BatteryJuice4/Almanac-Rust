@@ -386,6 +386,12 @@ Revision 68: `pda::scan::code("Scan Barcode", Want::Product)` shows the camera's
 code is read: `Ok(Some(Code { kind, text }))` (`Kind::Ean13`, a UPC-A with a 0 in front;
 `Kind::Ean8`; `Kind::Qr`), `Ok(None)` if cancelled, `Err(Error::NotFound)` with no camera.
 
+Revision 69: `pda::radio` plays the FM / AM radio, built in or a module (`Feature::Radio`):
+`radio::play(Band::Fm, Some(101_100))` (kHz in every band; `None`: where that band was last), `seek(up)`,
+`step(up)`, `tune(khz)`, `stop()`; `status()` gives the state, frequency, signal and the station's RDS name and
+text; `presets()` and `add_preset()` the user's stations; `band_limits(band)` the region's. What changes comes as
+`Event::Radio(Changed { state, tuned, signal, name, text, error })`. It goes on after the app stops.
+
 **Screens you draw, worked with keys** (revision 65): `pda::spots::show(&[Spot::new(x, y, w, h)
 .grid(8, 8)])` lists what is worth tapping on a screen the app draws itself. On a device without a
 touch screen the arrows move a frame between those places and OK sends the pen events of a tap

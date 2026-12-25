@@ -11,7 +11,7 @@ key down
 key down
 tap 60 155                      # App Settings
 wait 50
-tap 60 46                       # Set Test (Mail, Set Test, Weather)
+tap 60 62                       # Set Test (Mail, Radio, Set Test, Weather)
 wait 50
 tap 160 47                      # Name
 type \b\b\b\b\b\bAnn

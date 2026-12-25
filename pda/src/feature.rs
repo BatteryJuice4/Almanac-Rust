@@ -57,6 +57,8 @@ pub enum Feature {
     Card,
     /// `modules`: The expansion connector.
     Modules,
+    /// `radio`: An FM / AM radio (revision 69, [`crate::radio`]).
+    Radio,
     /// One this version of the crate does not know.
     Other(u16),
 }
@@ -96,6 +98,7 @@ impl Feature {
             sys::PDA_FEAT_VIBRATE => Feature::Vibrate,
             sys::PDA_FEAT_CARD => Feature::Card,
             sys::PDA_FEAT_MODULES => Feature::Modules,
+            sys::PDA_FEAT_RADIO => Feature::Radio,
             _ => Feature::Other(f),
         }
     }
@@ -125,6 +128,7 @@ impl Feature {
             Feature::Vibrate => sys::PDA_FEAT_VIBRATE,
             Feature::Card => sys::PDA_FEAT_CARD,
             Feature::Modules => sys::PDA_FEAT_MODULES,
+            Feature::Radio => sys::PDA_FEAT_RADIO,
             Feature::Other(f) => f as u32,
         }
     }

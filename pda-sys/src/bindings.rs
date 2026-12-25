@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 68;
+pub const PDA_API_REVISION: u32 = 69;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -114,7 +114,9 @@ pub const PDA_SCORES_MAX: u32 = 10;
 pub const PDA_PARTICLES_MAX: u32 = 256;
 pub const PDA_CTL_TILES_MAX: u32 = 64;
 pub const PDA_CTL_TILE_HELD: u32 = 1;
-pub const PDA_TABLE_COUNT: u32 = 310;
+pub const PDA_RADIO_PRESETS_MAX: u32 = 40;
+pub const PDA_RADIO_NAME_MAX: u32 = 24;
+pub const PDA_TABLE_COUNT: u32 = 320;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -202,6 +204,7 @@ pub const PDA_EVT_MEDIA: pda_event_type_t = 21;
 pub const PDA_EVT_TOAST: pda_event_type_t = 22;
 pub const PDA_EVT_SPOT: pda_event_type_t = 23;
 pub const PDA_EVT_FRAME: pda_event_type_t = 24;
+pub const PDA_EVT_RADIO: pda_event_type_t = 25;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -655,7 +658,8 @@ pub const PDA_FEAT_CARD: _bindgen_ty_18 = 20;
 pub const PDA_FEAT_MODULES: _bindgen_ty_18 = 21;
 pub const PDA_FEAT_SOUND: _bindgen_ty_18 = 22;
 pub const PDA_FEAT_VIBRATE: _bindgen_ty_18 = 23;
-pub const PDA_FEAT_COUNT: _bindgen_ty_18 = 24;
+pub const PDA_FEAT_RADIO: _bindgen_ty_18 = 24;
+pub const PDA_FEAT_COUNT: _bindgen_ty_18 = 25;
 pub type _bindgen_ty_18 = ::core::ffi::c_uint;
 pub const PDA_HERE_NO: _bindgen_ty_19 = 0;
 pub const PDA_HERE_BUILTIN: _bindgen_ty_19 = 1;
@@ -896,6 +900,49 @@ pub const PDA_CODE_QR: _bindgen_ty_38 = 1;
 pub const PDA_CODE_EAN13: _bindgen_ty_38 = 2;
 pub const PDA_CODE_EAN8: _bindgen_ty_38 = 4;
 pub type _bindgen_ty_38 = ::core::ffi::c_uint;
+pub const PDA_RADIO_FM: _bindgen_ty_39 = 1;
+pub const PDA_RADIO_AM: _bindgen_ty_39 = 2;
+pub const PDA_RADIO_SW: _bindgen_ty_39 = 3;
+pub const PDA_RADIO_LW: _bindgen_ty_39 = 4;
+pub type _bindgen_ty_39 = ::core::ffi::c_uint;
+pub const PDA_RADIO_OFF: _bindgen_ty_40 = 0;
+pub const PDA_RADIO_STARTING: _bindgen_ty_40 = 1;
+pub const PDA_RADIO_TUNING: _bindgen_ty_40 = 2;
+pub const PDA_RADIO_SEEKING: _bindgen_ty_40 = 3;
+pub const PDA_RADIO_PLAYING: _bindgen_ty_40 = 4;
+pub type _bindgen_ty_40 = ::core::ffi::c_uint;
+pub const PDA_RADIO_EV_STATE: _bindgen_ty_41 = 1;
+pub const PDA_RADIO_EV_TUNED: _bindgen_ty_41 = 2;
+pub const PDA_RADIO_EV_SIGNAL: _bindgen_ty_41 = 4;
+pub const PDA_RADIO_EV_NAME: _bindgen_ty_41 = 8;
+pub const PDA_RADIO_EV_TEXT: _bindgen_ty_41 = 16;
+pub const PDA_RADIO_EV_ERROR: _bindgen_ty_41 = 32;
+pub type _bindgen_ty_41 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_radio_status_t {
+    pub state: i32,
+    pub band: i32,
+    pub khz: u32,
+    pub rssi: i32,
+    pub snr: i32,
+    pub valid: i32,
+    pub stereo: i32,
+    pub muted: i32,
+    pub sleep_s: i32,
+    pub pty: i32,
+    pub pi: u32,
+    pub name: [::core::ffi::c_char; 16usize],
+    pub text: [::core::ffi::c_char; 72usize],
+    pub owner: [::core::ffi::c_char; 32usize],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct pda_radio_preset_t {
+    pub band: i32,
+    pub khz: u32,
+    pub name: [::core::ffi::c_char; 24usize],
+}
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_api_table {
@@ -2459,6 +2506,42 @@ pub struct pda_api_table {
             kinds: ::core::ffi::c_int,
             out: *mut ::core::ffi::c_char,
             cap: ::core::ffi::c_int,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub radio_play: ::core::option::Option<
+        unsafe extern "C" fn(band: ::core::ffi::c_int, khz: u32) -> ::core::ffi::c_int,
+    >,
+    pub radio_tune: ::core::option::Option<unsafe extern "C" fn(khz: u32) -> ::core::ffi::c_int>,
+    pub radio_seek: ::core::option::Option<
+        unsafe extern "C" fn(direction: ::core::ffi::c_int) -> ::core::ffi::c_int,
+    >,
+    pub radio_step: ::core::option::Option<
+        unsafe extern "C" fn(direction: ::core::ffi::c_int) -> ::core::ffi::c_int,
+    >,
+    pub radio_stop: ::core::option::Option<unsafe extern "C" fn()>,
+    pub radio_status: ::core::option::Option<
+        unsafe extern "C" fn(out: *mut pda_radio_status_t) -> ::core::ffi::c_int,
+    >,
+    pub radio_band: ::core::option::Option<
+        unsafe extern "C" fn(
+            band: ::core::ffi::c_int,
+            lo: *mut u32,
+            hi: *mut u32,
+            step: *mut u32,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub radio_preset_count: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub radio_preset: ::core::option::Option<
+        unsafe extern "C" fn(
+            index: ::core::ffi::c_int,
+            out: *mut pda_radio_preset_t,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub radio_preset_add: ::core::option::Option<
+        unsafe extern "C" fn(
+            band: ::core::ffi::c_int,
+            khz: u32,
+            name: *const ::core::ffi::c_char,
         ) -> ::core::ffi::c_int,
     >,
 }
