@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 69;
+pub const PDA_API_REVISION: u32 = 70;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -116,7 +116,7 @@ pub const PDA_CTL_TILES_MAX: u32 = 64;
 pub const PDA_CTL_TILE_HELD: u32 = 1;
 pub const PDA_RADIO_PRESETS_MAX: u32 = 40;
 pub const PDA_RADIO_NAME_MAX: u32 = 24;
-pub const PDA_TABLE_COUNT: u32 = 320;
+pub const PDA_TABLE_COUNT: u32 = 321;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -2542,6 +2542,13 @@ pub struct pda_api_table {
             band: ::core::ffi::c_int,
             khz: u32,
             name: *const ::core::ffi::c_char,
+        ) -> ::core::ffi::c_int,
+    >,
+    pub ctl_set_qr_bytes: ::core::option::Option<
+        unsafe extern "C" fn(
+            id: u16,
+            data: *const ::core::ffi::c_void,
+            len: ::core::ffi::c_int,
         ) -> ::core::ffi::c_int,
     >,
 }

@@ -356,6 +356,18 @@ pub fn set_long_text(id: u16, text: &str) -> Result<()> {
     check(cstr::with(text, |t| pda_call!(ctl_set_long_text(id, t)))).map(drop)
 }
 
+/// A QR code's contents as any bytes, zeros too (revision 70): a binary code, such as a Matrix
+/// verification code ([`set_long_text`] stops at the first zero). Made at once (about 4 KB of
+/// the app heap); draw it again after. Empty clears it; past 2,953 bytes it shows "Too long".
+/// [`crate::Error::Invalid`] if `id` is not a QR code, or on a system before revision 70 (check
+/// [`crate::api_version`] to offer something else there).
+pub fn set_qr_bytes(id: u16, data: &[u8]) -> Result<()> {
+    if crate::api_version().1 < 70 || data.len() > i32::MAX as usize {
+        return Err(crate::Error::Invalid);
+    }
+    check(pda_call!(ctl_set_qr_bytes(id, data.as_ptr() as *const c_void, data.len() as i32))).map(drop)
+}
+
 /// The target of a text view's link `n` (from 1, as its control event gives it; up to 255
 /// bytes), or `None` if there is no link `n`.
 pub fn link(id: u16, n: i32) -> Option<String> {
