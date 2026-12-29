@@ -142,7 +142,10 @@ dragging it sends `Event::RowMoved { id, from, to }` (from 0), and the app moves
 and calls `ctl::set_items` again. `tests/rows.pda` and `tests/reorder.txt` check it.
 
 **Notifications** (revision 18): `pda::dialog::notify(title, text)` adds one to the
-system's list under the app's name; opening the app clears them.
+system's list under the app's name; opening the app clears them. Revision 71:
+`pda::dialog::notify_sound(title, text, sound)` plays the app's notification sound with it (a
+name from the manifest's `"sounds"`, `""` for its `"notify_sound"`, or `"none"`); the user may
+choose another for the app in Settings (the OS's `docs/alert-sounds.md`).
 
 **Settings pages** (revision 19): describe the page in `manifest.json` as `"settings"`
 (the OS SDK's `sdk/README.md`), and Settings ▸ App Settings shows it without starting the app.

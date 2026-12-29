@@ -202,6 +202,21 @@ pub fn notify(title: &str, text: &str) -> bool {
     cstr::with(title, |tp| cstr::with(text, |xp| pda_call!(notify(tp, xp)))) == 0
 }
 
+/// A notification as [`notify`], with the app's notification sound (revision 71): `sound` is
+/// `""` for the app's default (its manifest's `"notify_sound"`), a name from its manifest's
+/// `"sounds"`, a built-in one (`"chime"`, `"ping"`, `"chirp"`, `"drop"`, `"knock"`, `"trill"`,
+/// ...) or `"none"`. The sound the user chose for the app in Settings wins, except over
+/// `"none"`. On a system before revision 71 it adds the notification without a sound.
+pub fn notify_sound(title: &str, text: &str, sound: &str) -> bool {
+    if crate::api_version().1 < 71 {
+        return notify(title, text);
+    }
+    if title.is_empty() {
+        return false;
+    }
+    cstr::with3(title, text, sound, |tp, xp, sp| pda_call!(notify_sound(tp, xp, sp))) == 0
+}
+
 /// The symbol picker (revision 23): a grid of the punctuation and symbols that are hard to
 /// write. The one tapped, or `None` for Cancel (and on an older system). Fields have it
 /// in the system's Edit menu already.
