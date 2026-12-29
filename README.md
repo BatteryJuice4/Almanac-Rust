@@ -295,7 +295,8 @@ Revision 44: `pda::schedule::remind(slot, when, text)` sets one of four reminder
 while the app is closed or the device is off (`Event::Reminder(slot)` afterwards), `reminder`
 and `clear` read and clear them; `background_every(minutes)` runs the app while the device is
 off (the manifest's `"background": true`, asked once), and `launch_reason()` returns
-`Launch::Background` in such a run. `tests/nudge.pda` uses them.
+`Launch::Background` in such a run. `tests/nudge.pda` uses them. Revision 72 gives each app 64
+reminders (`REMINDERS_MAX`; `schedule::reminders()` says how many the system gives).
 
 Revision 45: `pda::handoff::open(what)` hands a link (`"mailto:..."`) or a file to the app
 that opens it, `share(text)` offers text to the apps that take it (Send To); an app listed in

@@ -11,8 +11,20 @@
 use crate::sys::{self, pda_call};
 use crate::{check, cstr, Error, Result};
 
-/// Reminders each app has, numbered from 0.
+/// Reminders each app has on a system before revision 72, numbered from 0.
 pub const REMINDERS: i32 = sys::PDA_REMINDERS as i32;
+/// Reminders each app has since revision 72 (0 to 63).
+pub const REMINDERS_MAX: i32 = sys::PDA_REMINDERS_MAX as i32;
+
+/// How many reminders this system gives the app: [`REMINDERS_MAX`] since revision 72, else
+/// [`REMINDERS`].
+pub fn reminders() -> i32 {
+    if crate::api_version().1 >= 72 {
+        REMINDERS_MAX
+    } else {
+        REMINDERS
+    }
+}
 /// The shortest time between background runs, in minutes.
 pub const BACKGROUND_MIN: i32 = sys::PDA_BACKGROUND_MIN as i32;
 
