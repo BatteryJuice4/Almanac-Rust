@@ -142,6 +142,8 @@ pub enum DocKind {
     /// `PDA/podcasts/` (revision 53), likewise; [`remove_document`] deletes an episode and
     /// [`crate::net::download`] fetches one.
     Podcast,
+    /// `PDA/audiobooks/` (revision 74): a folder a book, its files the chapters (read only).
+    Audiobook,
 }
 
 impl DocKind {
@@ -152,6 +154,7 @@ impl DocKind {
             DocKind::Track => sys::PDA_DOC_TRACK,
             DocKind::Music => sys::PDA_DOC_MUSIC,
             DocKind::Podcast => sys::PDA_DOC_PODCAST,
+            DocKind::Audiobook => sys::PDA_DOC_AUDIOBOOK,
         }) as c_int
     }
 }

@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 73;
+pub const PDA_API_REVISION: u32 = 74;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -117,7 +117,7 @@ pub const PDA_CTL_TILE_HELD: u32 = 1;
 pub const PDA_RADIO_PRESETS_MAX: u32 = 40;
 pub const PDA_RADIO_NAME_MAX: u32 = 24;
 pub const PDA_REMINDERS_MAX: u32 = 64;
-pub const PDA_TABLE_COUNT: u32 = 324;
+pub const PDA_TABLE_COUNT: u32 = 325;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -627,6 +627,7 @@ pub const PDA_DOC_MAP: pda_doc_kind_t = 2;
 pub const PDA_DOC_TRACK: pda_doc_kind_t = 3;
 pub const PDA_DOC_MUSIC: pda_doc_kind_t = 4;
 pub const PDA_DOC_PODCAST: pda_doc_kind_t = 5;
+pub const PDA_DOC_AUDIOBOOK: pda_doc_kind_t = 6;
 pub type pda_doc_kind_t = ::core::ffi::c_uint;
 pub const PDA_REC_EVENT: pda_rec_kind_t = 1;
 pub const PDA_REC_CONTACT: pda_rec_kind_t = 2;
@@ -2570,6 +2571,9 @@ pub struct pda_api_table {
     >,
     pub keys_borrow: ::core::option::Option<unsafe extern "C" fn(keys: u32) -> u32>,
     pub keys_held: ::core::option::Option<unsafe extern "C" fn() -> u32>,
+    pub media_speed: ::core::option::Option<
+        unsafe extern "C" fn(percent: ::core::ffi::c_int) -> ::core::ffi::c_int,
+    >,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

@@ -340,6 +340,9 @@ the app stops. `pda::net::download` fetches a big file to the card (`News::Progr
 `net::progress`, resuming); `fs::DocKind::Music` / `Podcast` list the card's songs and
 episodes, `fs::remove_document` deletes an episode. `tests/jukebox.pda` draws the Lua
 Jukebox's pictures.
+Revision 74 adds audiobooks: `media::Kind::Audiobook` and `fs::DocKind::Audiobook` (the card's
+`PDA/audiobooks/`, a folder a book, its files the chapters), places kept as for podcasts
+(`saved_position`), and `media::set_speed(percent)` (50 to 200, the pitch kept) / `media::speed()`.
 
 Revision 54: `pda::dialog::toast(message, Some("Undo"), 0)` shows a short message with an
 action over the app; `Event::Toast { id, used }` says whether the action was tapped.

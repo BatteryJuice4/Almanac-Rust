@@ -3,7 +3,9 @@
 //! app stops or the screen goes off. The note in the launcher's title row opens Now Playing.
 //!
 //! What it does comes to the app that started it as [`crate::Event::Media`]. Any app may
-//! pause, skip or stop it. Podcasts ([`Kind::Podcast`]) keep their place: [`saved_position`].
+//! pause, skip or stop it. Podcasts ([`Kind::Podcast`]) and audiobooks ([`Kind::Audiobook`],
+//! revision 74) keep their place: [`saved_position`]. [`set_speed`] plays faster or slower
+//! with the pitch kept (revision 74).
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -28,6 +30,8 @@ pub enum Kind {
     Music,
     /// The card's `PDA/podcasts/`, likewise.
     Podcast,
+    /// The card's `PDA/audiobooks/` (revision 74): a folder a book, its files the chapters.
+    Audiobook,
 }
 
 impl Kind {
@@ -36,12 +40,14 @@ impl Kind {
             Kind::App => 0,
             Kind::Music => sys::PDA_DOC_MUSIC,
             Kind::Podcast => sys::PDA_DOC_PODCAST,
+            Kind::Audiobook => sys::PDA_DOC_AUDIOBOOK,
         }) as c_int
     }
     fn from_raw(k: i32) -> Kind {
         match k as u32 {
             sys::PDA_DOC_MUSIC => Kind::Music,
             sys::PDA_DOC_PODCAST => Kind::Podcast,
+            sys::PDA_DOC_AUDIOBOOK => Kind::Audiobook,
             _ => Kind::App,
         }
     }
@@ -196,6 +202,21 @@ pub fn seek(ms: u32) -> bool {
     new_enough() && pda_call!(media_seek(ms.min(i32::MAX as u32) as i32)) == 0
 }
 
+/// The speed of the list playing in percent, 50 to 200, the pitch kept (revision 74), from
+/// where it is. A new list starts at 100. `false` on an older OS.
+pub fn set_speed(percent: u32) -> bool {
+    api_version().1 >= 74 && pda_call!(media_speed(percent.clamp(50, 200) as c_int)) > 0
+}
+
+/// The speed now, in percent (100 on an older OS).
+pub fn speed() -> u32 {
+    if api_version().1 >= 74 {
+        pda_call!(media_speed(0)).max(0) as u32
+    } else {
+        100
+    }
+}
+
 /// What plays now.
 pub fn status() -> Status {
     let mut st: sys::pda_media_status_t = unsafe { core::mem::zeroed() };
@@ -225,7 +246,7 @@ pub fn tags(kind: Kind, name: &str) -> Result<Tags> {
     Ok(Tags::from_raw(&t))
 }
 
-/// Where a podcast was left.
+/// Where a podcast or an audiobook's chapter was left.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Saved {
     Never,
