@@ -414,6 +414,14 @@ follow with `map.camera(x, y, cam)`, draw with `map.draw(Layers::Below, cam)`, y
 `game::particles`. Layers and objects count from 0 (Lua from 1). `tests/hopper.pda` draws the
 OS's Lua test game's pictures.
 
+**Borrowed buttons** (revision 73, `pda::keys`): `keys::borrow(Keys::APP | Keys::SOFT)` takes the
+front buttons (a phone's shortcut keys) and a phone's soft keys (`Keys::NUMBERS`: its number keys)
+while the app is open; they arrive as `Event::KeyDown(Key::App(1))` ... `Key::Soft(n)`,
+`Key::Number(n)`, `Key::Star`, `Key::Hash`, and `KeyUp`, instead of opening apps or the menu.
+It returns the keys lent; `keys::held()` says which are down; `Keys::NONE` gives them back, and
+closing the app does too. Home, Power, the volume keys, OK, Back, Call and End are never lent.
+`tests/keytest.pda`.
+
 **Large text** (revision 17): `pda::body_font()` is `Font::Large` when the user turned on
 Large text in Settings; multi-line fields and text lists follow it by themselves, and
 text an app draws (table cells) should use it.

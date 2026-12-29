@@ -46,6 +46,7 @@ pub mod dialog;
 mod feature;
 pub mod fs;
 pub mod game;
+pub mod keys;
 pub mod glance;
 pub mod grid;
 pub mod timeline;
@@ -259,7 +260,8 @@ pub enum ModuleEvent {
     Other(u16),
 }
 
-/// The keys an app gets (power, app and Home buttons belong to the system).
+/// The keys an app gets (power and Home belong to the system; the app buttons and a phone's
+/// soft and number keys too, unless borrowed with [`keys::borrow`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Key {
     Up,
@@ -269,6 +271,16 @@ pub enum Key {
     /// Only when the app has no menu.
     Menu,
     Find,
+    /// A front button, 1-4 from the left (a phone's shortcut keys 1-3); only when borrowed.
+    App(u8),
+    /// A phone's left (1) or right (2) soft key; only when borrowed.
+    Soft(u8),
+    /// A phone's number key 0-9; only when borrowed.
+    Number(u8),
+    /// A phone's * key; only when borrowed.
+    Star,
+    /// A phone's # key; only when borrowed.
+    Hash,
     Other(u16),
 }
 
@@ -281,7 +293,30 @@ impl Key {
             sys::PDA_KEY_RIGHT => Key::Right,
             sys::PDA_KEY_MENU => Key::Menu,
             sys::PDA_KEY_FIND => Key::Find,
+            sys::PDA_KEY_APP1..=sys::PDA_KEY_APP4 => Key::App((k as u32 - sys::PDA_KEY_APP1 + 1) as u8),
+            sys::PDA_KEY_SOFT1 | sys::PDA_KEY_SOFT2 => Key::Soft((k as u32 - sys::PDA_KEY_SOFT1 + 1) as u8),
+            sys::PDA_KEY_STAR => Key::Star,
+            sys::PDA_KEY_HASH => Key::Hash,
+            n if (sys::PDA_KEY_0..sys::PDA_KEY_0 + 10).contains(&n) => Key::Number((n - sys::PDA_KEY_0) as u8),
             _ => Key::Other(k),
+        }
+    }
+
+    /// The system's code for the key (`PDA_KEY_*`).
+    pub fn raw(self) -> u32 {
+        match self {
+            Key::Up => sys::PDA_KEY_UP,
+            Key::Down => sys::PDA_KEY_DOWN,
+            Key::Left => sys::PDA_KEY_LEFT,
+            Key::Right => sys::PDA_KEY_RIGHT,
+            Key::Menu => sys::PDA_KEY_MENU,
+            Key::Find => sys::PDA_KEY_FIND,
+            Key::App(n) => sys::PDA_KEY_APP1 + (n.clamp(1, 4) as u32 - 1),
+            Key::Soft(n) => sys::PDA_KEY_SOFT1 + (n.clamp(1, 2) as u32 - 1),
+            Key::Number(n) => sys::PDA_KEY_0 + n.min(9) as u32,
+            Key::Star => sys::PDA_KEY_STAR,
+            Key::Hash => sys::PDA_KEY_HASH,
+            Key::Other(k) => k as u32,
         }
     }
 }

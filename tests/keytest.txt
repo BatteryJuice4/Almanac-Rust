@@ -1,0 +1,17 @@
+# Borrowed buttons in Rust (pda.h revision 73, tests/keytest.pda): the four front buttons reach
+# the app as Key::App(1..4), down and up, instead of opening apps.
+settime 2026-12-29T09:00
+copydir @PKG@ /sd/PDA/apps/keytest.pda
+usb connect
+usb eject
+wait 100
+app keytest
+wait 300
+key app1 down
+wait 50
+key app1 up
+key app4
+wait 100
+filehas /sd/PDA/appdata/keytest/log.txt lent app1-4 true
+filehas /sd/PDA/appdata/keytest/log.txt down app1 held true
+filehas /sd/PDA/appdata/keytest/log.txt up app4

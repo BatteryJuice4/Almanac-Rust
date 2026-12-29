@@ -1,0 +1,13 @@
+[package]
+name = "keytest"
+description = "Borrowed buttons in Rust (revision 73), checked through the file it writes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../pda" }

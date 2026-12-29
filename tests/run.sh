@@ -62,6 +62,7 @@
 #      sdk/examples/fern.pda
 #  11e. Hopper (tests/hopper.pda): games (revision 66), the pictures of the OS's Lua test game
 #      tests/ui/game/hopper.pda
+#  11f. Key Test (tests/keytest.pda): borrowed buttons (revision 73), through its file
 #  11d. Jukebox (tests/jukebox.pda): the music player (revision 53), the pictures of the OS's
 #      Lua sdk/examples/jukebox.pda
 #  10u. Water (tests/water.pda): icons in the launcher's title row (revision 42), the
@@ -535,6 +536,15 @@ for theme in mono color; do
         || { cat "$out/sim-hopper-$theme.log"; echo "tests: hopper ($theme) FAILED"; exit 1; }
     echo "tests: hopper ($theme) ok"
 done
+# Key Test: borrowed buttons (revision 73), through the file it writes.
+mkdir -p "$out/pkg/keytest.pda"
+"$pda" build --sim --manifest-path tests/keytest.pda/Cargo.toml --out "$out/pkg/keytest.pda" >/dev/null
+cp tests/keytest.pda/manifest.json os/tests/ui/game/hopper.pda/icon.pbm "$out/pkg/keytest.pda/"
+sed -e "s#@PKG@#$out/pkg/keytest.pda#" tests/keytest.txt > "$out/keytest.txt"
+"$sim/pda-sim" --headless --script "$out/keytest.txt" --out-dir "$out" \
+    --data-dir "$out/sim-data-keytest" --clean-data > "$out/sim-keytest.log" 2>&1 \
+    || { cat "$out/sim-keytest.log"; echo "tests: keytest FAILED"; exit 1; }
+echo "tests: keytest ok"
 # Birds side by side on the wider ls032 panel (black and white: one theme).
 sed "s#@PKG@#$out/pkg/birds.pda#" tests/birdswide.txt > "$out/birdswide.txt"
 "$sim/pda-sim" --headless --script "$out/birdswide.txt" --panel ls032 --out-dir "$out" \

@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 72;
+pub const PDA_API_REVISION: u32 = 73;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -117,7 +117,7 @@ pub const PDA_CTL_TILE_HELD: u32 = 1;
 pub const PDA_RADIO_PRESETS_MAX: u32 = 40;
 pub const PDA_RADIO_NAME_MAX: u32 = 24;
 pub const PDA_REMINDERS_MAX: u32 = 64;
-pub const PDA_TABLE_COUNT: u32 = 322;
+pub const PDA_TABLE_COUNT: u32 = 324;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -213,6 +213,15 @@ pub const PDA_KEY_LEFT: pda_key_t = 3;
 pub const PDA_KEY_RIGHT: pda_key_t = 4;
 pub const PDA_KEY_MENU: pda_key_t = 5;
 pub const PDA_KEY_FIND: pda_key_t = 6;
+pub const PDA_KEY_APP1: pda_key_t = 7;
+pub const PDA_KEY_APP2: pda_key_t = 8;
+pub const PDA_KEY_APP3: pda_key_t = 9;
+pub const PDA_KEY_APP4: pda_key_t = 10;
+pub const PDA_KEY_SOFT1: pda_key_t = 11;
+pub const PDA_KEY_SOFT2: pda_key_t = 12;
+pub const PDA_KEY_0: pda_key_t = 16;
+pub const PDA_KEY_STAR: pda_key_t = 26;
+pub const PDA_KEY_HASH: pda_key_t = 27;
 pub type pda_key_t = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -2559,6 +2568,8 @@ pub struct pda_api_table {
             sound: *const ::core::ffi::c_char,
         ) -> ::core::ffi::c_int,
     >,
+    pub keys_borrow: ::core::option::Option<unsafe extern "C" fn(keys: u32) -> u32>,
+    pub keys_held: ::core::option::Option<unsafe extern "C" fn() -> u32>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]
