@@ -4,7 +4,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 
 pub const PDA_API_VERSION: u32 = 1;
-pub const PDA_API_REVISION: u32 = 76;
+pub const PDA_API_REVISION: u32 = 77;
 pub const PDA_CAT_ORGANIZER: &[u8; 10] = b"Organizer\0";
 pub const PDA_CAT_UTILITIES: &[u8; 10] = b"Utilities\0";
 pub const PDA_CAT_COMMUNICATION: &[u8; 14] = b"Communication\0";
@@ -118,7 +118,7 @@ pub const PDA_CTL_TILE_HELD: u32 = 1;
 pub const PDA_RADIO_PRESETS_MAX: u32 = 40;
 pub const PDA_RADIO_NAME_MAX: u32 = 24;
 pub const PDA_REMINDERS_MAX: u32 = 64;
-pub const PDA_TABLE_COUNT: u32 = 335;
+pub const PDA_TABLE_COUNT: u32 = 339;
 pub const PDA_BIN_MAGIC: u32 = 1313688641;
 pub const PDA_BIN_FORMAT: u32 = 1;
 pub const PDA_BIN_FORMAT_MACHINE: u32 = 2;
@@ -208,6 +208,7 @@ pub const PDA_EVT_SPOT: pda_event_type_t = 23;
 pub const PDA_EVT_FRAME: pda_event_type_t = 24;
 pub const PDA_EVT_RADIO: pda_event_type_t = 25;
 pub const PDA_EVT_SPEECH: pda_event_type_t = 26;
+pub const PDA_EVT_DESCRIBE: pda_event_type_t = 27;
 pub type pda_event_type_t = ::core::ffi::c_uint;
 pub const PDA_KEY_UP: pda_key_t = 1;
 pub const PDA_KEY_DOWN: pda_key_t = 2;
@@ -795,14 +796,18 @@ pub const PDA_SPEECH_EV_STOPPED: _bindgen_ty_28 = 3;
 pub type _bindgen_ty_28 = ::core::ffi::c_uint;
 pub const PDA_SPEECH_EV_WORD: _bindgen_ty_29 = 4;
 pub type _bindgen_ty_29 = ::core::ffi::c_uint;
-pub const PDA_DOWNLOAD_F_RESUME: _bindgen_ty_30 = 1;
+pub const PDA_SAY_OFF: _bindgen_ty_30 = 0;
+pub const PDA_SAY_ON: _bindgen_ty_30 = 1;
+pub const PDA_SAY_TOUCH: _bindgen_ty_30 = 2;
 pub type _bindgen_ty_30 = ::core::ffi::c_uint;
-pub const PDA_SPOT_F_UP: _bindgen_ty_31 = 1;
-pub const PDA_SPOT_F_DOWN: _bindgen_ty_31 = 2;
-pub const PDA_SPOT_F_LEFT: _bindgen_ty_31 = 4;
-pub const PDA_SPOT_F_RIGHT: _bindgen_ty_31 = 8;
-pub const PDA_SPOT_F_ARROWS: _bindgen_ty_31 = 15;
+pub const PDA_DOWNLOAD_F_RESUME: _bindgen_ty_31 = 1;
 pub type _bindgen_ty_31 = ::core::ffi::c_uint;
+pub const PDA_SPOT_F_UP: _bindgen_ty_32 = 1;
+pub const PDA_SPOT_F_DOWN: _bindgen_ty_32 = 2;
+pub const PDA_SPOT_F_LEFT: _bindgen_ty_32 = 4;
+pub const PDA_SPOT_F_RIGHT: _bindgen_ty_32 = 8;
+pub const PDA_SPOT_F_ARROWS: _bindgen_ty_32 = 15;
+pub type _bindgen_ty_32 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_key_spot_t {
@@ -814,10 +819,10 @@ pub struct pda_key_spot_t {
     pub rows: u16,
     pub flags: u16,
 }
-pub const PDA_DRAW_FLIP_X: _bindgen_ty_32 = 1;
-pub const PDA_DRAW_FLIP_Y: _bindgen_ty_32 = 2;
-pub const PDA_DRAW_TURN: _bindgen_ty_32 = 4;
-pub type _bindgen_ty_32 = ::core::ffi::c_uint;
+pub const PDA_DRAW_FLIP_X: _bindgen_ty_33 = 1;
+pub const PDA_DRAW_FLIP_Y: _bindgen_ty_33 = 2;
+pub const PDA_DRAW_TURN: _bindgen_ty_33 = 4;
+pub type _bindgen_ty_33 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_sheet_info_t {
@@ -848,9 +853,9 @@ pub struct pda_map_info_t {
     pub layers: u16,
     pub objects: u16,
 }
-pub const PDA_MAP_BELOW: _bindgen_ty_33 = -1;
-pub const PDA_MAP_ABOVE: _bindgen_ty_33 = -2;
-pub type _bindgen_ty_33 = ::core::ffi::c_int;
+pub const PDA_MAP_BELOW: _bindgen_ty_34 = -1;
+pub const PDA_MAP_ABOVE: _bindgen_ty_34 = -2;
+pub type _bindgen_ty_34 = ::core::ffi::c_int;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_map_object_t {
@@ -865,23 +870,23 @@ pub struct pda_map_object_t {
     pub layer: u8,
     pub visible: u8,
 }
-pub const PDA_HIT_LEFT: _bindgen_ty_34 = 1;
-pub const PDA_HIT_RIGHT: _bindgen_ty_34 = 2;
-pub const PDA_HIT_TOP: _bindgen_ty_34 = 4;
-pub const PDA_HIT_BOTTOM: _bindgen_ty_34 = 8;
-pub type _bindgen_ty_34 = ::core::ffi::c_uint;
-pub const PDA_PATH_DIAGONAL: _bindgen_ty_35 = 1;
+pub const PDA_HIT_LEFT: _bindgen_ty_35 = 1;
+pub const PDA_HIT_RIGHT: _bindgen_ty_35 = 2;
+pub const PDA_HIT_TOP: _bindgen_ty_35 = 4;
+pub const PDA_HIT_BOTTOM: _bindgen_ty_35 = 8;
 pub type _bindgen_ty_35 = ::core::ffi::c_uint;
-pub const PDA_PAD_UP: _bindgen_ty_36 = 1;
-pub const PDA_PAD_DOWN: _bindgen_ty_36 = 2;
-pub const PDA_PAD_LEFT: _bindgen_ty_36 = 4;
-pub const PDA_PAD_RIGHT: _bindgen_ty_36 = 8;
-pub const PDA_PAD_A: _bindgen_ty_36 = 16;
-pub const PDA_PAD_B: _bindgen_ty_36 = 32;
-pub const PDA_PAD_START: _bindgen_ty_36 = 64;
+pub const PDA_PATH_DIAGONAL: _bindgen_ty_36 = 1;
 pub type _bindgen_ty_36 = ::core::ffi::c_uint;
-pub const PDA_SCORES_LOW: _bindgen_ty_37 = 1;
+pub const PDA_PAD_UP: _bindgen_ty_37 = 1;
+pub const PDA_PAD_DOWN: _bindgen_ty_37 = 2;
+pub const PDA_PAD_LEFT: _bindgen_ty_37 = 4;
+pub const PDA_PAD_RIGHT: _bindgen_ty_37 = 8;
+pub const PDA_PAD_A: _bindgen_ty_37 = 16;
+pub const PDA_PAD_B: _bindgen_ty_37 = 32;
+pub const PDA_PAD_START: _bindgen_ty_37 = 64;
 pub type _bindgen_ty_37 = ::core::ffi::c_uint;
+pub const PDA_SCORES_LOW: _bindgen_ty_38 = 1;
+pub type _bindgen_ty_38 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_score_t {
@@ -900,9 +905,9 @@ pub struct pda_particle_style_t {
     pub size: u8,
     pub color: u8,
 }
-pub const PDA_CTL_TILE_ON: _bindgen_ty_38 = 1;
-pub const PDA_CTL_TILE_DIM: _bindgen_ty_38 = 2;
-pub type _bindgen_ty_38 = ::core::ffi::c_uint;
+pub const PDA_CTL_TILE_ON: _bindgen_ty_39 = 1;
+pub const PDA_CTL_TILE_DIM: _bindgen_ty_39 = 2;
+pub type _bindgen_ty_39 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_ctl_tile_t {
@@ -912,31 +917,31 @@ pub struct pda_ctl_tile_t {
     pub flags: u8,
     pub pad: [u8; 2usize],
 }
-pub const PDA_SCAN_QR: _bindgen_ty_39 = 1;
-pub const PDA_SCAN_PRODUCT: _bindgen_ty_39 = 2;
-pub type _bindgen_ty_39 = ::core::ffi::c_uint;
-pub const PDA_CODE_QR: _bindgen_ty_40 = 1;
-pub const PDA_CODE_EAN13: _bindgen_ty_40 = 2;
-pub const PDA_CODE_EAN8: _bindgen_ty_40 = 4;
+pub const PDA_SCAN_QR: _bindgen_ty_40 = 1;
+pub const PDA_SCAN_PRODUCT: _bindgen_ty_40 = 2;
 pub type _bindgen_ty_40 = ::core::ffi::c_uint;
-pub const PDA_RADIO_FM: _bindgen_ty_41 = 1;
-pub const PDA_RADIO_AM: _bindgen_ty_41 = 2;
-pub const PDA_RADIO_SW: _bindgen_ty_41 = 3;
-pub const PDA_RADIO_LW: _bindgen_ty_41 = 4;
+pub const PDA_CODE_QR: _bindgen_ty_41 = 1;
+pub const PDA_CODE_EAN13: _bindgen_ty_41 = 2;
+pub const PDA_CODE_EAN8: _bindgen_ty_41 = 4;
 pub type _bindgen_ty_41 = ::core::ffi::c_uint;
-pub const PDA_RADIO_OFF: _bindgen_ty_42 = 0;
-pub const PDA_RADIO_STARTING: _bindgen_ty_42 = 1;
-pub const PDA_RADIO_TUNING: _bindgen_ty_42 = 2;
-pub const PDA_RADIO_SEEKING: _bindgen_ty_42 = 3;
-pub const PDA_RADIO_PLAYING: _bindgen_ty_42 = 4;
+pub const PDA_RADIO_FM: _bindgen_ty_42 = 1;
+pub const PDA_RADIO_AM: _bindgen_ty_42 = 2;
+pub const PDA_RADIO_SW: _bindgen_ty_42 = 3;
+pub const PDA_RADIO_LW: _bindgen_ty_42 = 4;
 pub type _bindgen_ty_42 = ::core::ffi::c_uint;
-pub const PDA_RADIO_EV_STATE: _bindgen_ty_43 = 1;
-pub const PDA_RADIO_EV_TUNED: _bindgen_ty_43 = 2;
-pub const PDA_RADIO_EV_SIGNAL: _bindgen_ty_43 = 4;
-pub const PDA_RADIO_EV_NAME: _bindgen_ty_43 = 8;
-pub const PDA_RADIO_EV_TEXT: _bindgen_ty_43 = 16;
-pub const PDA_RADIO_EV_ERROR: _bindgen_ty_43 = 32;
+pub const PDA_RADIO_OFF: _bindgen_ty_43 = 0;
+pub const PDA_RADIO_STARTING: _bindgen_ty_43 = 1;
+pub const PDA_RADIO_TUNING: _bindgen_ty_43 = 2;
+pub const PDA_RADIO_SEEKING: _bindgen_ty_43 = 3;
+pub const PDA_RADIO_PLAYING: _bindgen_ty_43 = 4;
 pub type _bindgen_ty_43 = ::core::ffi::c_uint;
+pub const PDA_RADIO_EV_STATE: _bindgen_ty_44 = 1;
+pub const PDA_RADIO_EV_TUNED: _bindgen_ty_44 = 2;
+pub const PDA_RADIO_EV_SIGNAL: _bindgen_ty_44 = 4;
+pub const PDA_RADIO_EV_NAME: _bindgen_ty_44 = 8;
+pub const PDA_RADIO_EV_TEXT: _bindgen_ty_44 = 16;
+pub const PDA_RADIO_EV_ERROR: _bindgen_ty_44 = 32;
+pub type _bindgen_ty_44 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct pda_radio_status_t {
@@ -2619,6 +2624,10 @@ pub struct pda_api_table {
             nth: ::core::ffi::c_int,
         ) -> ::core::ffi::c_int,
     >,
+    pub say_mode: ::core::option::Option<unsafe extern "C" fn() -> ::core::ffi::c_int>,
+    pub say: ::core::option::Option<unsafe extern "C" fn(text: *const ::core::ffi::c_char)>,
+    pub say_more: ::core::option::Option<unsafe extern "C" fn(text: *const ::core::ffi::c_char)>,
+    pub say_describe: ::core::option::Option<unsafe extern "C" fn(on: ::core::ffi::c_int)>,
 }
 pub type pda_api_table_t = pda_api_table;
 #[repr(C)]

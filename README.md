@@ -350,6 +350,9 @@ boards.
 Revision 76: `speech::set_words(true)` brings `News::Word(tag)` as each word is reached and
 `speech::word()` gives its byte range in the part; `ctl::find_nth(id, text, n)` highlights a
 text view's nth match.
+Revision 77: `say::say(text)` / `say::say_more(text)` tell the screen reader what the app drew,
+`say::mode()` is `Off`, `On` or `Touch`; after `say::describe(true)`, touch to hear's first tap on
+the app's own drawing comes as `Event::Describe { x, y }`.
 
 Revision 54: `pda::dialog::toast(message, Some("Undo"), 0)` shows a short message with an
 action over the app; `Event::Toast { id, used }` says whether the action was tapped.
