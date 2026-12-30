@@ -7,6 +7,9 @@
 //! Text goes in as parts, a sentence or a verse each, with a number of the app's ([`say`]);
 //! [`crate::Event::Speech`] says when a part starts being heard ([`News::Now`]), when all is
 //! heard ([`News::Done`]) and when the sound stopped by itself ([`News::Stopped`]).
+//!
+//! Revision 76: after [`set_words`]`(true)`, [`News::Word`] comes as the voice reaches each
+//! word, and [`word`] says which: its place in the part's text, to highlight it.
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -31,6 +34,11 @@ pub enum News {
     Done,
     /// The sound stopped by itself (the headphones went, an alarm, a call).
     Stopped,
+    /// The voice reached a word of the part with this tag (revision 76, after
+    /// [`set_words`]): [`word`] says which.
+    Word(u16),
+    /// Something newer.
+    Other,
 }
 
 impl News {
@@ -38,7 +46,9 @@ impl News {
         match key as u32 {
             sys::PDA_SPEECH_EV_NOW => News::Now(value.max(0) as u16),
             sys::PDA_SPEECH_EV_DONE => News::Done,
-            _ => News::Stopped,
+            sys::PDA_SPEECH_EV_STOPPED => News::Stopped,
+            sys::PDA_SPEECH_EV_WORD => News::Word(value.max(0) as u16),
+            _ => News::Other,
         }
     }
 }
@@ -124,4 +134,26 @@ pub fn speed() -> u32 {
     } else {
         100
     }
+}
+
+/// [`News::Word`] wanted (revision 76; off when a voice is opened).
+pub fn set_words(on: bool) {
+    if api_version().1 >= 76 {
+        pda_call!(speech_words(on as c_int));
+    }
+}
+
+/// The word heard now: its part's tag, and where it is in that part's text (a byte range,
+/// without the punctuation around it). None between parts, or on an older system.
+pub fn word() -> Option<(u16, core::ops::Range<usize>)> {
+    if api_version().1 < 76 {
+        return None;
+    }
+    let (mut at, mut len): (c_int, c_int) = (0, 0);
+    let tag = pda_call!(speech_word(&mut at, &mut len));
+    if tag < 0 {
+        return None;
+    }
+    let at = at.max(0) as usize;
+    Some((tag as u16, at..at + len.max(0) as usize))
 }

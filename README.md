@@ -347,6 +347,9 @@ Revision 75: `pda::speech` reads text aloud with the system's voices (`open(None
 `open(Some("es"))` a language's; `say(text, tag)` a part at a time, `Event::Speech(News::Now(tag))`
 as each is heard, `stop`, `set_speed`, `close`); a voice takes 2-2.5 MB, so it opens on the 16 MB
 boards.
+Revision 76: `speech::set_words(true)` brings `News::Word(tag)` as each word is reached and
+`speech::word()` gives its byte range in the part; `ctl::find_nth(id, text, n)` highlights a
+text view's nth match.
 
 Revision 54: `pda::dialog::toast(message, Some("Undo"), 0)` shows a short message with an
 action over the app; `Event::Toast { id, used }` says whether the action was tapped.

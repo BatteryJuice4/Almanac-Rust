@@ -402,6 +402,17 @@ pub fn find(id: u16, text: &str, dir: Find) -> Option<(u32, u32)> {
 }
 
 /// Opens the system's find bar on a text view or field until the user closes it.
+/// Highlights the `nth` match (1..) of `text` in a text view, scrolled into view and drawn
+/// (revision 76). False if there are fewer matches (or an older system): the highlight goes.
+/// Matches are counted as [`find`] finds them: in the text as shown, case and accents
+/// ignored, one able to start inside the one before.
+pub fn find_nth(id: u16, text: &str, nth: u32) -> bool {
+    if crate::api_version().1 < 76 || nth == 0 {
+        return false;
+    }
+    cstr::with(text, |t| pda_call!(ctl_find_nth(id, t, nth.min(i32::MAX as u32) as c_int))) > 0
+}
+
 pub fn find_bar(id: u16) -> Result<()> {
     check(pda_call!(find_bar(id))).map(drop)
 }
