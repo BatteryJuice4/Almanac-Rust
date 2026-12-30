@@ -72,6 +72,7 @@ pub mod rt;
 pub mod scan;
 pub mod schedule;
 pub mod settings;
+pub mod speech;
 pub mod spots;
 pub mod summary;
 pub mod time;
@@ -199,6 +200,8 @@ pub enum Event {
     /// The radio changed (revision 69, [`radio`]), for an app that has used a radio call: read
     /// [`radio::status`] for the parts that changed.
     Radio(radio::Changed),
+    /// The speech moved on (revision 75, [`speech`]), for the app that opened a voice.
+    Speech(speech::News),
     /// The short message [`dialog::toast`] returned `id` for is gone (revision 54): `used` if
     /// its action was tapped, else it went unused (its time, a tap beside it, a dialog).
     Toast { id: u16, used: bool },
@@ -408,6 +411,7 @@ impl Event {
             sys::PDA_EVT_BLE => Event::Ble(ble::News::from_raw(e.key, e.value)),
             sys::PDA_EVT_MEDIA => Event::Media(media::News::from_raw(e.key, e.value)),
             sys::PDA_EVT_RADIO => Event::Radio(radio::Changed::from_raw(e.key as i32)),
+            sys::PDA_EVT_SPEECH => Event::Speech(speech::News::from_raw(e.key, e.value)),
             sys::PDA_EVT_TOAST => Event::Toast {
                 id: e.id,
                 used: e.value != 0,

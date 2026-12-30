@@ -343,6 +343,10 @@ Jukebox's pictures.
 Revision 74 adds audiobooks: `media::Kind::Audiobook` and `fs::DocKind::Audiobook` (the card's
 `PDA/audiobooks/`, a folder a book, its files the chapters), places kept as for podcasts
 (`saved_position`), and `media::set_speed(percent)` (50 to 200, the pitch kept) / `media::speed()`.
+Revision 75: `pda::speech` reads text aloud with the system's voices (`open(None)` the user's,
+`open(Some("es"))` a language's; `say(text, tag)` a part at a time, `Event::Speech(News::Now(tag))`
+as each is heard, `stop`, `set_speed`, `close`); a voice takes 2-2.5 MB, so it opens on the 16 MB
+boards.
 
 Revision 54: `pda::dialog::toast(message, Some("Undo"), 0)` shows a short message with an
 action over the app; `Event::Toast { id, used }` says whether the action was tapped.
